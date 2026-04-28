@@ -1,6 +1,8 @@
 {
   "seed": 42,
-  "indices": [
+  "format": "sentences",
+  "n_total_sentences_pre_shuffle": 99951,
+  "positions_in_shuffled_order": [
     23981,
     71912,
     86580,
