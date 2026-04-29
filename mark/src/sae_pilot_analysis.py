@@ -20,8 +20,8 @@ from pathlib import Path
 
 # ---- config ----
 N_SAMPLES = 100
-FEATURES_PATH = Path(f"data/sae_features_{N_SAMPLES}.npz")
-METRICS_PATH  = Path(f"data/results_metrics_{N_SAMPLES}.pkl")
+FEATURES_PATH = Path(f"data/sae_features_{N_SAMPLES}_newdata.npz")
+METRICS_PATH  = Path(f"data/results_metrics_{N_SAMPLES}_newdata.pkl")
 HF_FILTER_PCT = None     # set e.g. 0.5 to filter features active on >50% of sentences
 
 # Active-feature definition: pick one
