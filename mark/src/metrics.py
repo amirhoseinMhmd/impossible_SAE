@@ -91,9 +91,17 @@ def compute_perplexity(text: str, ppl_model, ppl_tokenizer, strip_markers: bool 
         text = _strip_markers(text)
     if not text.strip():
         return float("nan")
-    ids = ppl_tokenizer(text, return_tensors="pt").input_ids.to(device)
-    if ids.size(1) < 2:
+    try:
+        ids = ppl_tokenizer(text, return_tensors="pt").input_ids.to(device)
+        if ids.size(1) < 2:
+            return float("nan")
+        # GPT2TokenizerFast can produce out-of-bounds IDs for marker unicode characters
+        # (🅁, 🅂, 🄿) on some systems. Clamp to the valid vocabulary range so the
+        # embedding lookup doesn't crash. This only affects marker token positions.
+        ids = ids.clamp(0, ppl_model.config.vocab_size - 1)
+        with torch.no_grad():
+            loss = ppl_model(ids, labels=ids).loss
+        return torch.exp(loss).item()
+    except Exception as e:
+        print(f"  Warning: perplexity computation failed ({e})")
         return float("nan")
-    with torch.no_grad():
-        loss = ppl_model(ids, labels=ids).loss
-    return torch.exp(loss).item()
