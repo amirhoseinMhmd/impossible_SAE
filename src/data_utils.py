@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
 
-# utils/ lives at the repo root, one level above mark/
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+# utils/ lives at the repo root, one level above src/
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from utils.shuffle import local_shuffle
 from utils.reverse import partial_reverse

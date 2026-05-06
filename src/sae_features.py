@@ -7,7 +7,7 @@ from transformers import GPT2TokenizerFast
 from transformer_lens import HookedTransformer
 from sae_lens import SAE
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.utils import MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
 
 from config import OBSERVER_MODEL, SAE_RELEASE, SAE_HOOK, POOLING
