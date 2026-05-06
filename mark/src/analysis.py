@@ -18,7 +18,7 @@ from scipy.stats import spearmanr
 # analysis.py is intentionally standalone — it does not import from config.py so
 # it can be run independently of the pipeline. If you change SAE_LAYER or POOLING
 # in config.py, update RUN_TAG here to match.
-N_SAMPLES       = 10
+N_SAMPLES       = 100
 RUN_TAG         = "L6_mean"
 FEATURES_PATH   = Path(f"results/sae_features_{N_SAMPLES}_{RUN_TAG}.npz")
 METRICS_PATH    = Path(f"results/results_metrics_{N_SAMPLES}_{RUN_TAG}.csv")
