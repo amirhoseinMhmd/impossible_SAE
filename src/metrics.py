@@ -98,6 +98,9 @@ def compute_perplexity(text: str, ppl_model, ppl_tokenizer, strip_markers: bool 
         # Safety net: clamp token IDs to the valid vocabulary range.
         # The pipeline uses GPT2Tokenizer (slow) which should always produce valid IDs,
         # but guard here in case a different tokenizer is passed in.
+        oob = (ids >= ppl_model.config.vocab_size).sum().item()
+        if oob > 0:
+            print(f"  Warning: {oob} out-of-bounds token IDs detected — slow tokenizer may not be fixing the root cause")
         ids = ids.clamp(0, ppl_model.config.vocab_size - 1)
         with torch.no_grad():
             loss = ppl_model(ids, labels=ids).loss
