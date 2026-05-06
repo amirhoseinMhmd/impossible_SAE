@@ -1,21 +1,45 @@
 """
-diagnose.py — traces the GPU perplexity / tokenizer crash that occurred in full runs.
+diagnose.py  --  Traces the bnc_spoken CUDA crash from the full pipeline run.
 
-Checks, in order:
-  1. Whether slow vs fast GPT-2 tokenizer produce valid IDs for marker characters.
-  2. Whether ppl_model.forward() survives marker-containing texts on the active device.
-  3. Whether the CUDA context stays healthy after perplexity calls (i.e. no silent poison).
-  4. A mini stress-test: 20 marker-containing sentences, reports any bad IDs or exceptions.
+Error observed on cluster:
+    CUDA assert in vectorized_gather_kernel (ind >= ind_dim_size)
+    at extract_features(orig, ...) for the bnc_spoken condition.
+
+Background:
+    CUDA kernel asserts are ASYNCHRONOUS. The bad embedding lookup fires
+    silently, and the error only surfaces at the NEXT .to(device) call --
+    which happened to be inside HookedTransformer.to_tokens(). This means
+    the actual culprit is an earlier CUDA operation, not to_tokens() itself.
+
+    Timeline for bnc_spoken/partialReverse:
+      1. recover_batch()        <- GPU: recovery model (vocab resized to 50260)
+      2. compute_bertscore()    <- GPU: BERT model
+      3. loop: extract_features(orig, ...) <- .to(device) triggers async error
+
+    Candidates for the bad operation: (1) or (2).
+
+This script tests:
+  1. Character-set differences between bnc_spoken and gutenberg.
+  2. Whether slow vs fast GPT-2 tokenizer produces OOB IDs on any text.
+  3. Whether the recovery tokenizer (GPT-2 + 3 marker special tokens,
+     vocab=50260) produces IDs that are OOB for the PPL model (vocab=50257).
+  4. Whether observer.to_tokens() itself produces OOB IDs.
+
+ON THE CLUSTER, also run with CUDA_LAUNCH_BLOCKING=1:
+    CUDA_LAUNCH_BLOCKING=1 python src/diagnose.py --n 1000
+  This makes CUDA errors synchronous so the traceback points at the exact
+  bad line rather than the next arbitrary .to(device) call.
 
 Run from the repo root:
-    python src/diagnose.py
+    python src/diagnose.py [--n N]  (default N=50)
 """
 
+import argparse
 import sys
 from pathlib import Path
 
 import torch
-from transformers import GPT2LMHeadModel, GPT2Tokenizer, GPT2TokenizerFast
+from transformers import GPT2Tokenizer, GPT2TokenizerFast
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.utils import MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
@@ -23,186 +47,246 @@ from utils.reverse import partial_reverse
 from utils.shuffle import local_shuffle
 from utils.hop import wordhop
 
-MARKERS = [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
-device = "cuda" if torch.cuda.is_available() else "cpu"
+parser = argparse.ArgumentParser()
+parser.add_argument("--n", type=int, default=50, help="Sentences per dataset to test")
+args = parser.parse_args()
+N = args.n
 
-SAMPLE_SENTENCES = [
-    "The quick brown fox jumps over the lazy dog.",
-    "She sells seashells by the seashore.",
-    "How much wood would a woodchuck chuck.",
-    "To be or not to be that is the question.",
-    "All that glitters is not gold.",
-    "It was the best of times it was the worst of times.",
-    "Call me Ishmael some years ago never mind how long precisely.",
-    "It is a truth universally acknowledged.",
-    "In the beginning God created the heavens and the earth.",
-    "We hold these truths to be self-evident.",
-    "Four score and seven years ago our fathers brought forth.",
-    "The only thing we have to fear is fear itself.",
-    "Ask not what your country can do for you.",
-    "I have a dream that one day this nation will rise up.",
-    "That's one small step for man one giant leap for mankind.",
-    "Never in the field of human conflict was so much owed.",
-    "We shall fight on the beaches we shall fight on the landing grounds.",
-    "The truth is rarely pure and never simple.",
-    "To lose one parent may be regarded as a misfortune.",
-    "I am no bird and no net ensnares me.",
-]
-
-
-def sep(title):
-    print(f"\n{'='*60}")
-    print(f"  {title}")
-    print('='*60)
-
-
-# ── 1. Tokenizer ID range check ──────────────────────────────
-sep("1. TOKENIZER ID RANGE FOR MARKER CHARACTERS")
-
-slow = GPT2Tokenizer.from_pretrained("gpt2")
-fast = GPT2TokenizerFast.from_pretrained("gpt2")
-vocab_size = 50257
-
-print(f"Device: {device}  |  GPT-2 vocab size: {vocab_size}\n")
-print(f"{'Marker':<20} {'Slow IDs':<40} {'Fast IDs':<40} {'Slow OK':<10} {'Fast OK'}")
-print("-" * 120)
-
-slow_all_ok = True
-fast_all_ok = True
-for m in MARKERS:
-    s_ids = slow.encode(m, add_special_tokens=False)
-    f_ids = fast.encode(m, add_special_tokens=False)
-    s_ok = all(0 <= i < vocab_size for i in s_ids)
-    f_ok = all(0 <= i < vocab_size for i in f_ids)
-    slow_all_ok &= s_ok
-    fast_all_ok &= f_ok
-    # Use unicode escape so the output is safe on any terminal encoding
-    m_safe = m.encode("unicode_escape").decode("ascii")
-    print(f"{m_safe:<20} {str(s_ids):<40} {str(f_ids):<40} {'OK' if s_ok else 'OOB':<10} {'OK' if f_ok else 'OOB'}")
-
-print(f"\nSummary -> slow tokenizer: {'ALL OK' if slow_all_ok else 'HAS OOB IDs'}  |  "
-      f"fast tokenizer: {'ALL OK' if fast_all_ok else 'HAS OOB IDs'}")
-
-
-# ── 2. Perplexity on a marker-containing sentence ────────────
-sep("2. PPL FORWARD PASS WITH MARKER TEXT (slow tokenizer)")
-
-ppl_model = GPT2LMHeadModel.from_pretrained("gpt2").to(device).eval()
-
-def compute_ppl(text, tokenizer, label=""):
-    ids = tokenizer(text, return_tensors="pt").input_ids.to(device)
-    max_id = ids.max().item()
-    oob = (ids >= vocab_size).sum().item()
-    print(f"  [{label}] tokens={ids.shape[1]}  max_id={max_id}  oob={oob}", end="  ")
-    if oob > 0:
-        print("⚠ OOB — clamping")
-        ids = ids.clamp(0, vocab_size - 1)
-    try:
-        with torch.no_grad():
-            loss = ppl_model(ids, labels=ids).loss
-        ppl = torch.exp(loss).item()
-        # Explicit sync to catch async CUDA errors immediately
-        if device == "cuda":
-            torch.cuda.synchronize()
-        print(f"ppl={ppl:.2f}  OK")
-        return ppl, True
-    except Exception as e:
-        print(f"EXCEPTION: {e}")
-        return float("nan"), False
-
-
-test_text_rev  = partial_reverse("The quick brown fox jumps over the lazy dog.")
-test_text_shuf = local_shuffle("She sells seashells by the seashore.", window_size=3, seed=42)
-test_text_hop  = wordhop("How much wood would a woodchuck chuck.")
-
-for txt, label in [
-    (test_text_rev,  "partialReverse"),
-    (test_text_shuf, "localShuffle"),
-    (test_text_hop,  "wordHop"),
-]:
-    if txt is None:
-        print(f"  [{label}] skipped (None output)")
-        continue
-    print(f"  Input: {txt[:80].encode('unicode_escape').decode('ascii')}")
-    compute_ppl(txt, slow, label + "/slow")
-    compute_ppl(txt, fast, label + "/fast")
-    print()
-
-
-# ── 3. CUDA context health after error ───────────────────────
-sep("3. CUDA CONTEXT HEALTH CHECK")
-
-if device != "cuda":
-    print("  Skipped — not running on CUDA.")
-else:
-    print("  Injecting a deliberately OOB token ID to trigger CUDA assert...")
-    # Build a tensor with a known-bad ID
-    bad_ids = torch.tensor([[vocab_size + 5]], dtype=torch.long, device=device)
-    survived = True
-    try:
-        with torch.no_grad():
-            ppl_model(bad_ids, labels=bad_ids).loss.item()
-        torch.cuda.synchronize()
-        print("  No error fired (unexpected — OOB was not caught).")
-    except Exception as e:
-        print(f"  Exception caught: {type(e).__name__}: {str(e)[:200]}")
-
-    # Now check if subsequent valid operations still work
-    print("  Testing a clean forward pass after the error...")
-    clean_ids = slow("Hello world.", return_tensors="pt").input_ids.to(device)
-    try:
-        with torch.no_grad():
-            loss = ppl_model(clean_ids, labels=clean_ids).loss
-        torch.cuda.synchronize()
-        print(f"  Clean pass succeeded (ppl={torch.exp(loss).item():.2f}).  CUDA context: HEALTHY")
-    except Exception as e:
-        print(f"  Clean pass FAILED: {e}")
-        print("  CUDA context: POISONED ✗ — this is the root cause of cascading failures in long runs.")
-        survived = False
-
-    if not survived:
-        print("\n  → Fix: never let OOB IDs reach the model. The slow tokenizer + clamping must both be in place.")
-
-
-# ── 4. Stress test: 20 sentences × 3 perturbations ──────────
-sep("4. STRESS TEST: 20 sentences × 3 perturbations (slow tokenizer)")
-
-perturbations = {
+VOCAB_SIZE = 50257
+PERTURBATIONS = {
     "partialReverse": partial_reverse,
     "localShuffle":   lambda t: local_shuffle(t, window_size=3, seed=42),
     "wordHop":        wordhop,
 }
 
-n_ok = 0
-n_fail = 0
-n_skip = 0
-max_id_seen = 0
+slow_tok = GPT2Tokenizer.from_pretrained("gpt2")
+fast_tok = GPT2TokenizerFast.from_pretrained("gpt2")
 
-for sentence in SAMPLE_SENTENCES:
-    for pert_name, pert_fn in perturbations.items():
-        imp = pert_fn(sentence)
-        if imp is None:
-            n_skip += 1
-            continue
-        ids = slow(imp, return_tensors="pt").input_ids
-        mid = ids.max().item()
-        max_id_seen = max(max_id_seen, mid)
-        oob = (ids >= vocab_size).sum().item()
-        if oob > 0:
-            print(f"  OOB  {pert_name}: {imp[:60].encode('unicode_escape').decode('ascii')}  ids max={mid}")
-            n_fail += 1
-        else:
-            n_ok += 1
 
-print(f"\n  Sentences: {len(SAMPLE_SENTENCES)}  ×  perturbations: {len(perturbations)}")
-print(f"  Skipped (None output): {n_skip}")
-print(f"  OK (valid IDs):        {n_ok}")
-print(f"  OOB failures:          {n_fail}")
-print(f"  Max token ID seen:     {max_id_seen}  (limit: {vocab_size - 1})")
+def sep(title):
+    print(f"\n{'='*60}\n  {title}\n{'='*60}")
 
-if n_fail == 0:
-    print("\n  Slow tokenizer: CLEAN on all samples")
-else:
-    print(f"\n  ✗ {n_fail} samples had OOB IDs — clamping is load-bearing, not just a safety net.")
+
+def load(path, n):
+    with open(path, encoding="utf-8") as f:
+        lines = [l.strip().strip('"') for l in f if l.strip()]
+    return lines[:n]
+
+
+def check_ids(text, tokenizer, label):
+    """Return (max_id, n_oob, ids_list)."""
+    ids = tokenizer.encode(text, add_special_tokens=False)
+    oob = [i for i in ids if not (0 <= i < VOCAB_SIZE)]
+    return max(ids) if ids else -1, len(oob), ids
+
+
+# ── Load data ────────────────────────────────────────────────
+gutenberg  = load("data/1k_gutenberg.test",  N)
+bnc_spoken = load("data/1k_bnc_spoken.test", N)
+print(f"Loaded {len(gutenberg)} gutenberg and {len(bnc_spoken)} bnc_spoken sentences (N={N})")
+
+
+# ── 1. Character-set comparison ──────────────────────────────
+sep("1. CHARACTER SET: bnc_spoken vs gutenberg")
+
+gut_chars = set("".join(gutenberg))
+bnc_chars = set("".join(bnc_spoken))
+only_bnc  = bnc_chars - gut_chars
+only_gut  = gut_chars - bnc_chars
+
+print(f"  Unique chars in gutenberg:   {len(gut_chars)}")
+print(f"  Unique chars in bnc_spoken:  {len(bnc_chars)}")
+def char_repr(c):
+    return f"U+{ord(c):04X}" + (f" ({c})" if ord(c) < 128 else "")
+
+print(f"  Only in bnc_spoken ({len(only_bnc)}):  "
+      + ", ".join(char_repr(c) for c in sorted(only_bnc)[:30]))
+print(f"  Only in gutenberg  ({len(only_gut)}):  "
+      + ", ".join(char_repr(c) for c in sorted(only_gut)[:30]))
+
+# Any non-ASCII?
+bnc_non_ascii = [(i, s) for i, s in enumerate(bnc_spoken) if any(ord(c) > 127 for c in s)]
+gut_non_ascii = [(i, s) for i, s in enumerate(gutenberg)  if any(ord(c) > 127 for c in s)]
+print(f"\n  bnc_spoken non-ASCII sentences: {len(bnc_non_ascii)}")
+for idx, s in bnc_non_ascii[:5]:
+    chars = [c for c in s if ord(c) > 127]
+    print(f"    [{idx}] {s[:80].encode('unicode_escape').decode('ascii')}  "
+          f"  non-ASCII: {[c.encode('unicode_escape').decode('ascii') for c in chars]}")
+print(f"  gutenberg  non-ASCII sentences: {len(gut_non_ascii)}")
+for idx, s in gut_non_ascii[:5]:
+    chars = [c for c in s if ord(c) > 127]
+    print(f"    [{idx}] {s[:80].encode('unicode_escape').decode('ascii')}  "
+          f"  non-ASCII: {[c.encode('unicode_escape').decode('ascii') for c in chars]}")
+
+
+# ── 2. Tokenizer OOB check: original sentences ───────────────
+sep("2. OOB IDs IN ORIGINAL SENTENCES (slow vs fast tokenizer)")
+
+def scan_sentences(sentences, label):
+    slow_oob, fast_oob = [], []
+    slow_max = fast_max = 0
+    for i, s in enumerate(sentences):
+        s_max, s_n, _  = check_ids(s, slow_tok, "slow")
+        f_max, f_n, _  = check_ids(s, fast_tok, "fast")
+        slow_max = max(slow_max, s_max)
+        fast_max = max(fast_max, f_max)
+        if s_n > 0:
+            slow_oob.append((i, s, s_n, s_max))
+        if f_n > 0:
+            fast_oob.append((i, s, f_n, f_max))
+    print(f"\n  {label} ({len(sentences)} sentences)")
+    print(f"    slow: max_id={slow_max}  OOB sentences={len(slow_oob)}")
+    print(f"    fast: max_id={fast_max}  OOB sentences={len(fast_oob)}")
+    for i, s, n, mx in fast_oob[:5]:
+        print(f"      [fast OOB] idx={i}  n_oob={n}  max_id={mx}  "
+              f"text={s[:60].encode('unicode_escape').decode('ascii')}")
+    return slow_oob, fast_oob
+
+gut_s_oob, gut_f_oob = scan_sentences(gutenberg,  "gutenberg")
+bnc_s_oob, bnc_f_oob = scan_sentences(bnc_spoken, "bnc_spoken")
+
+
+# ── 3. Tokenizer OOB check: perturbed sentences ──────────────
+sep("3. OOB IDs IN PERTURBED SENTENCES (the ppl_imp_kept culprit)")
+
+print("  Testing fast tokenizer on impossible texts (old code path)...\n")
+
+fast_oob_total = {}
+slow_oob_total = {}
+
+for ds_name, sentences in [("gutenberg", gutenberg), ("bnc_spoken", bnc_spoken)]:
+    for pert_name, pert_fn in PERTURBATIONS.items():
+        fast_hits, slow_hits = [], []
+        for i, s in enumerate(sentences):
+            imp = pert_fn(s)
+            if imp is None:
+                continue
+            _, f_n, f_ids = check_ids(imp, fast_tok, "fast")
+            _, s_n, s_ids = check_ids(imp, slow_tok, "slow")
+            if f_n > 0:
+                fast_hits.append((i, s, imp, f_ids))
+            if s_n > 0:
+                slow_hits.append((i, s, imp, s_ids))
+        key = f"{ds_name}/{pert_name}"
+        fast_oob_total[key] = len(fast_hits)
+        slow_oob_total[key] = len(slow_hits)
+        status = "PROBLEM" if fast_hits else "OK"
+        print(f"  {key:<35}  fast OOB={len(fast_hits):3d}  slow OOB={len(slow_hits):3d}  [{status}]")
+        for i, orig, imp, ids in fast_hits[:3]:
+            oob_ids = [x for x in ids if x >= VOCAB_SIZE]
+            print(f"      orig: {orig[:50].encode('unicode_escape').decode('ascii')}")
+            print(f"      imp:  {imp[:70].encode('unicode_escape').decode('ascii')}")
+            print(f"      OOB token IDs: {oob_ids}")
+
+
+# ── 3b. Recovery tokenizer: IDs that are OOB for the PPL model ──
+sep("3b. RECOVERY TOKENIZER OOB FOR PPL MODEL (vocab=50257)")
+
+print("  The recovery tokenizer adds markers as special tokens (IDs 50257-50259).")
+print("  NOTE: in the live pipeline, perplexity uses ppl_tokenizer (GPT2Tokenizer),")
+print("  not the recovery tokenizer -- so these IDs never reach the PPL model.")
+print("  This check is purely diagnostic: it shows what WOULD happen if they did,")
+print("  and confirms markers always produce OOB IDs when treated as special tokens.\n")
+
+from utils.utils import get_gpt2_tokenizer_with_markers
+MARKERS = [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
+rec_tok = get_gpt2_tokenizer_with_markers(MARKERS)
+rec_vocab = len(rec_tok)  # 50260
+ppl_vocab = 50257
+
+print(f"  Recovery tokenizer vocab size: {rec_vocab}")
+print(f"  PPL model vocab size:          {ppl_vocab}")
+print(f"  Marker token IDs in rec_tok:   {[rec_tok.convert_tokens_to_ids(m) for m in MARKERS]}\n")
+
+for ds_name, sentences in [("gutenberg", gutenberg), ("bnc_spoken", bnc_spoken)]:
+    for pert_name, pert_fn in PERTURBATIONS.items():
+        hits = []
+        for i, s in enumerate(sentences):
+            imp = pert_fn(s)
+            if imp is None:
+                continue
+            ids = rec_tok.encode(imp, add_special_tokens=False)
+            oob_for_ppl = [x for x in ids if x >= ppl_vocab]
+            if oob_for_ppl:
+                hits.append((i, s, imp, oob_for_ppl))
+        key = f"{ds_name}/{pert_name}"
+        status = "markers=OOB (expected; not the live code path)" if hits else "no markers"
+        print(f"  {key:<35}  hits={len(hits):3d}  [{status}]")
+        for i, orig, imp, oob in hits[:3]:
+            print(f"      orig: {orig[:50].encode('unicode_escape').decode('ascii')}")
+            print(f"      imp:  {imp[:70].encode('unicode_escape').decode('ascii')}")
+            print(f"      OOB IDs (markers): {oob}")
+
+
+# ── 4. observer.to_tokens() OOB check (CPU safe) ────────────
+sep("4. observer.to_tokens() OOB CHECK (TransformerLens, CPU)")
+
+print("  Loading GPT-2 observer on CPU...")
+from transformer_lens import HookedTransformer
+observer = HookedTransformer.from_pretrained("gpt2", device="cpu")
+observer_vocab = observer.cfg.d_vocab
+print(f"  Observer vocab size: {observer_vocab}")
+
+tl_oob = {}
+for ds_name, sentences in [("gutenberg", gutenberg), ("bnc_spoken", bnc_spoken)]:
+    hits = []
+    for i, s in enumerate(sentences):
+        token_ids = observer.to_tokens(s, prepend_bos=True)[0].tolist()
+        oob = [x for x in token_ids if x >= observer_vocab]
+        if oob:
+            hits.append((i, s, oob))
+    tl_oob[ds_name] = hits
+    print(f"\n  {ds_name}: {len(hits)} sentences with OOB IDs from to_tokens()")
+    for i, s, oob in hits[:5]:
+        print(f"    [{i}] OOB IDs: {oob}  text: {s[:60].encode('unicode_escape').decode('ascii')}")
+
+# Also test perturbed texts
+print("\n  Testing perturbed texts through observer.to_tokens()...")
+for ds_name, sentences in [("gutenberg", gutenberg), ("bnc_spoken", bnc_spoken)]:
+    for pert_name, pert_fn in PERTURBATIONS.items():
+        hits = []
+        for i, s in enumerate(sentences):
+            imp = pert_fn(s)
+            if imp is None:
+                continue
+            token_ids = observer.to_tokens(imp, prepend_bos=True)[0].tolist()
+            oob = [x for x in token_ids if x >= observer_vocab]
+            if oob:
+                hits.append((i, s, imp, oob))
+        key = f"{ds_name}/{pert_name}"
+        print(f"  {key:<35}  OOB hits={len(hits)}")
+        for i, orig, imp, oob in hits[:3]:
+            print(f"      imp:  {imp[:60].encode('unicode_escape').decode('ascii')}")
+            print(f"      OOB IDs: {oob}")
+
+
+# ── 5. Summary ───────────────────────────────────────────────
+sep("5. SUMMARY")
+
+any_fast_oob = any(v > 0 for v in fast_oob_total.values())
+any_slow_oob = any(v > 0 for v in slow_oob_total.values())
+any_tl_oob   = any(len(v) > 0 for v in tl_oob.values())
+
+print(f"  Fast tokenizer produces OOB IDs on perturbed text: {'YES (root cause)' if any_fast_oob else 'No'}")
+print(f"  Slow tokenizer produces OOB IDs on perturbed text: {'YES' if any_slow_oob else 'No'}")
+print(f"  observer.to_tokens() produces OOB IDs: {'YES (direct cause)' if any_tl_oob else 'No'}")
+
+if any_fast_oob and not any_slow_oob:
+    print("\n  CONCLUSION: GPT2TokenizerFast produces OOB IDs for marker characters in")
+    print("  perturbed text. This poisons the CUDA context during ppl_imp_kept computation.")
+    print("  The error surfaces asynchronously at the next .to(device) call (to_tokens).")
+    print("  FIX: use GPT2Tokenizer (slow) for perplexity -- already applied in pipeline.py.")
+elif any_tl_oob:
+    print("\n  CONCLUSION: observer.to_tokens() itself produces OOB IDs for some sentences.")
+    print("  This is a direct (not async) crash. Add ID clamping before observer.run_with_cache().")
+elif not any_fast_oob and not any_slow_oob and not any_tl_oob:
+    print("\n  No OOB IDs reproduced locally. The bug is cluster-specific.")
+    print("  Most likely cause: GPT2TokenizerFast behaves differently on that system's")
+    print("  tokenizers build (e.g. different Rust version or unicode normalization).")
+    print("\n  Next step on the cluster:")
+    print("    CUDA_LAUNCH_BLOCKING=1 python src/diagnose.py --n 1000")
+    print("  This makes CUDA errors synchronous so the traceback shows the EXACT bad line.")
+    print("  The slow tokenizer + clamping fix in pipeline.py/metrics.py should prevent")
+    print("  the crash; CUDA_LAUNCH_BLOCKING=1 will confirm whether it does.")
 
 print("\nDiagnosis complete.")
