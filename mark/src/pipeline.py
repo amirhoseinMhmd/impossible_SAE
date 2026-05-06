@@ -6,7 +6,7 @@ import pandas as pd
 import spacy
 import torch
 from bert_score import BERTScorer
-from transformers import GPT2LMHeadModel, GPT2TokenizerFast
+from transformers import GPT2LMHeadModel, GPT2Tokenizer
 from tqdm.auto import tqdm
 
 from config import (
@@ -138,7 +138,11 @@ def run_all_conditions():
     )
 
     ppl_model = GPT2LMHeadModel.from_pretrained("gpt2").to(device).eval()
-    ppl_tokenizer = GPT2TokenizerFast.from_pretrained("gpt2")
+    # Use the slow tokenizer (GPT2Tokenizer, not GPT2TokenizerFast) so that marker
+    # unicode characters (🅁, 🅂, 🄿) are always tokenized via the byte-to-unicode
+    # mapping and produce valid IDs. The fast tokenizer has edge cases on some systems
+    # that produce out-of-bounds IDs, crashing the CUDA embedding kernel.
+    ppl_tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
 
     nlp = spacy.load("en_core_web_trf")
 

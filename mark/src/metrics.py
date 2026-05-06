@@ -95,9 +95,9 @@ def compute_perplexity(text: str, ppl_model, ppl_tokenizer, strip_markers: bool 
         ids = ppl_tokenizer(text, return_tensors="pt").input_ids.to(device)
         if ids.size(1) < 2:
             return float("nan")
-        # GPT2TokenizerFast can produce out-of-bounds IDs for marker unicode characters
-        # (🅁, 🅂, 🄿) on some systems. Clamp to the valid vocabulary range so the
-        # embedding lookup doesn't crash. This only affects marker token positions.
+        # Safety net: clamp token IDs to the valid vocabulary range.
+        # The pipeline uses GPT2Tokenizer (slow) which should always produce valid IDs,
+        # but guard here in case a different tokenizer is passed in.
         ids = ids.clamp(0, ppl_model.config.vocab_size - 1)
         with torch.no_grad():
             loss = ppl_model(ids, labels=ids).loss
