@@ -27,66 +27,71 @@ def load_translation_model(model_name):
     return tokenizer, model
 
 
-def recover_batch(model, tokenizer, texts):
-    """Recover a batch of perturbed texts.
+# ── chunk helpers (mirrors supervisor's finetune.py) ─────────────────────────
 
-    Matches the supervisor's process_single_chunk() generation settings:
-    - No input truncation (supervisor uses chunking instead; we keep full input)
-    - max_new_tokens = max across batch of (len(input_tokens) + 5)
-    - min_new_tokens = min across batch of (len(input_tokens) - 5), clamped to 1
-    - do_sample=True, temperature=0.3
-    - skip_special_tokens=True in decode
+def _split_into_chunks(text: str, tokenizer, max_chunk_size: int, overlap: int = 100) -> list[str]:
+    """Split text into overlapping token-level chunks.
 
-    The supervisor processes one sentence at a time; we batch for efficiency.
-    Per-sample max/min new token counts are approximated by taking the
-    batch-wide max and min respectively.
+    Mirrors supervisor's split_into_chunks().  Returns a list of decoded
+    string chunks; if the text is already short enough, returns [text].
     """
-    prompts = [f"Fix this text: {t}\nCorrected:" for t in texts]
+    tokens = tokenizer.encode(text, add_special_tokens=False)
+    if len(tokens) <= max_chunk_size:
+        return [text]
 
-    # Tokenize without truncation — matches supervisor's approach.
-    # Very long sequences (> ~900 tokens) may be slow, but truncating silently
-    # changes the input the model sees, which diverges from the supervisor.
-    inputs = tokenizer(
-        prompts, return_tensors="pt", padding=True, truncation=False,
-    ).to(device)
+    chunks = []
+    start = 0
+    while start < len(tokens):
+        end = min(start + max_chunk_size, len(tokens))
+        chunk_tokens = tokens[start:end]
+        chunk_text = tokenizer.decode(chunk_tokens, skip_special_tokens=True)
+        chunks.append(chunk_text)
+        if end >= len(tokens):
+            break
+        start = end - overlap
+    return chunks
 
-    # Guard: flag any input IDs that exceed the model's embedding table size.
-    model_vocab = model.config.vocab_size
-    max_id = int(inputs["input_ids"].max())
-    if max_id >= model_vocab:
-        bad_ids = inputs["input_ids"][inputs["input_ids"] >= model_vocab].unique().tolist()
-        raise RuntimeError(
-            f"recover_batch: input contains token IDs {bad_ids} which are >= "
-            f"model vocab size {model_vocab}. "
-            "Marker tokens in the prompt were not stripped before tokenisation."
-        )
 
-    input_len = inputs["input_ids"].shape[1]  # padded length (worst-case sequence)
+def _merge_chunks(chunks: list[str]) -> str:
+    """Join recovered chunks with a single space.
+
+    Mirrors supervisor's merge_chunks().
+    """
+    if not chunks:
+        return ""
+    if len(chunks) == 1:
+        return chunks[0]
+    result = chunks[0]
+    for chunk in chunks[1:]:
+        result = result.rstrip() + " " + chunk.lstrip()
+    return result
+
+
+def _process_single_chunk(text: str, model, tokenizer) -> str:
+    """Recover one short text without batching.
+
+    Mirrors supervisor's process_single_chunk().  Used for texts that are
+    individually too long to include in a padded batch, and for each piece
+    produced by the chunker.
+    """
     max_positions = getattr(model.config, "max_position_embeddings", _GPT2_MAX_POSITIONS)
+    prompt = f"Fix this text: {text}\nCorrected:"
+    encoding = tokenizer(prompt, return_tensors="pt").to(device)
+    input_len = encoding["input_ids"].shape[1]
 
     if input_len >= max_positions:
-        # Entire batch is too long even without generating anything — skip it.
-        print(f"  Warning: batch input length {input_len} >= max_positions {max_positions}; "
-              "returning empty strings for this batch.")
-        return [""] * len(texts)
+        return ""
 
-    # Compute per-sample token counts (supervisor bases new-token budget on
-    # the length of just the perturbed text, not the full prompt).
-    text_lengths = [len(tokenizer.encode(t)) for t in texts]
-    # max_new is hard-capped by the remaining position budget so we never
-    # exceed the model's context window (which would cause a position-embedding
-    # OOB → vectorized_gather_kernel assert on the GPU).
-    max_new = min(max(text_lengths) + 5, max_positions - input_len - 1)
-    # min_new must never exceed max_new — if it did, the generation loop would
-    # be forced to produce more tokens than the position budget allows.
-    min_new = min(max(1, min(text_lengths) - 5), max_new)
+    text_tokens = len(tokenizer.encode(text, add_special_tokens=False))
+    max_new = min(text_tokens + 5, max_positions - input_len - 1)
+    min_new = min(max(1, text_tokens - 5), max_new)  # cap so min ≤ max
 
     if max_new <= 0:
-        return [""] * len(texts)
+        return ""
 
     with torch.no_grad():
         out = model.generate(
-            **inputs,
+            **encoding,
             max_new_tokens=max_new,
             min_new_tokens=min_new,
             temperature=0.3,
@@ -95,22 +100,136 @@ def recover_batch(model, tokenizer, texts):
             eos_token_id=tokenizer.eos_token_id,
         )
 
-    # Force any pending device-side asserts (e.g. embedding OOB) to surface here
-    # rather than at an unrelated CUDA call later in the pipeline.
-    if torch.cuda.is_available():
+    generated = tokenizer.decode(out[0], skip_special_tokens=True)
+    if "Corrected:" in generated:
+        return generated.split("Corrected:", 1)[-1].strip()
+    return generated.strip()
+
+
+def _process_long_text(text: str, model, tokenizer) -> str:
+    """Recover a text that may be too long for batched generation.
+
+    Mirrors supervisor's process_long_text().  Texts that fit within
+    max_input_size are processed in one shot; longer texts are chunked,
+    each chunk recovered independently, then merged.
+    """
+    max_positions = getattr(model.config, "max_position_embeddings", _GPT2_MAX_POSITIONS)
+    # Prompt overhead: "Fix this text: \nCorrected:"
+    prompt_overhead = len(tokenizer.encode("Fix this text: \nCorrected:", add_special_tokens=False))
+    max_input_size = max_positions - prompt_overhead - 50  # ≈ 962 tokens
+
+    token_len = len(tokenizer.encode(text, add_special_tokens=False))
+    if token_len <= max_input_size:
+        return _process_single_chunk(text, model, tokenizer)
+
+    chunks = _split_into_chunks(text, tokenizer, max_chunk_size=max_input_size, overlap=100)
+    recovered_chunks = [_process_single_chunk(chunk, model, tokenizer) for chunk in chunks]
+    return _merge_chunks(recovered_chunks)
+
+
+# ── main entry point ──────────────────────────────────────────────────────────
+
+def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
+    """Recover a batch of perturbed texts.
+
+    Mirrors supervisor's generate_full_samples() strategy:
+    1. Separate texts into "short" (fit in a padded batch) vs "long" (need
+       chunked single-item processing).
+    2. Sort short texts by token length before batching to minimise padding.
+    3. Process long texts one at a time via _process_long_text().
+    4. Batch short texts with left-padding (already set on the tokenizer).
+
+    Generation settings match supervisor's _batched_generate_predictions():
+    - truncation=True (safety net; all short texts are already under the limit)
+    - max_new_tokens = max(input_token_lengths) + 5, capped by position budget
+    - min_new_tokens = min(input_token_lengths) - 5, clamped to [1, max_new]
+    - do_sample=True, temperature=0.3
+    """
+    max_positions = getattr(model.config, "max_position_embeddings", _GPT2_MAX_POSITIONS)
+    prompt_overhead = len(tokenizer.encode("Fix this text: \nCorrected:", add_special_tokens=False))
+    max_input_size = max_positions - prompt_overhead - 50  # ≈ 962 tokens
+
+    results: list[str | None] = [None] * len(texts)
+
+    # ── 1. Separate short vs long ────────────────────────────────────────────
+    short = []  # (original_idx, text, token_len)
+    long  = []  # (original_idx, text)
+
+    for i, text in enumerate(texts):
+        token_len = len(tokenizer.encode(text, add_special_tokens=False))
+        if token_len <= max_input_size:
+            short.append((i, text, token_len))
+        else:
+            long.append((i, text))
+
+    # ── 2. Process long texts one by one with chunking ───────────────────────
+    for i, text in long:
+        try:
+            results[i] = _process_long_text(text, model, tokenizer)
+        except Exception as exc:
+            print(f"  Warning: long-text recovery failed ({exc}); returning empty.")
+            results[i] = ""
+
+    if torch.cuda.is_available() and long:
         torch.cuda.synchronize()
 
-    # skip_special_tokens=True matches supervisor's decode call and automatically
-    # strips marker tokens (🅁, 🅂, 🄿) from the output.
-    decoded = tokenizer.batch_decode(out, skip_special_tokens=True)
-    cleaned = []
-    for d in decoded:
-        if "Corrected:" in d:
-            tail = d.split("Corrected:", 1)[-1]
+    # ── 3. Sort short texts by token length (minimises padding) ─────────────
+    short.sort(key=lambda x: x[2])
+
+    if short:
+        idxs       = [x[0] for x in short]
+        batch_texts = [x[1] for x in short]
+        prompts    = [f"Fix this text: {t}\nCorrected:" for t in batch_texts]
+
+        inputs = tokenizer(
+            prompts, return_tensors="pt", padding=True, truncation=True,
+        ).to(device)
+
+        # Guard: flag any input IDs that exceed the model's embedding table.
+        model_vocab = model.config.vocab_size
+        max_id = int(inputs["input_ids"].max())
+        if max_id >= model_vocab:
+            bad_ids = inputs["input_ids"][inputs["input_ids"] >= model_vocab].unique().tolist()
+            raise RuntimeError(
+                f"recover_batch: input contains token IDs {bad_ids} which are >= "
+                f"model vocab size {model_vocab}. "
+                "Marker tokens in the prompt were not stripped before tokenisation."
+            )
+
+        # Use attention_mask sum (= actual token count, ignoring left-padding)
+        # to compute the position budget — mirrors supervisor exactly.
+        input_len   = int(inputs["attention_mask"].sum(dim=1).max().item())
+        text_lengths = [x[2] for x in short]
+        max_new = min(max(text_lengths) + 5, max_positions - input_len - 1)
+        min_new = min(max(1, min(text_lengths) - 5), max_new)
+
+        if max_new <= 0:
+            for idx in idxs:
+                results[idx] = ""
         else:
-            tail = d
-        cleaned.append(tail.strip())
-    return cleaned
+            with torch.no_grad():
+                out = model.generate(
+                    **inputs,
+                    max_new_tokens=max_new,
+                    min_new_tokens=min_new,
+                    temperature=0.3,
+                    do_sample=True,
+                    pad_token_id=tokenizer.eos_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
+                )
+
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+
+            decoded = tokenizer.batch_decode(out, skip_special_tokens=True)
+            for idx, d in zip(idxs, decoded):
+                if "Corrected:" in d:
+                    tail = d.split("Corrected:", 1)[-1]
+                else:
+                    tail = d
+                results[idx] = tail.strip()
+
+    return results  # type: ignore[return-value]  — all slots filled above
 
 
 def unload(model):
