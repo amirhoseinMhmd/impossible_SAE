@@ -73,9 +73,13 @@ def recover_batch(model, tokenizer, texts):
     # Compute per-sample token counts (supervisor bases new-token budget on
     # the length of just the perturbed text, not the full prompt).
     text_lengths = [len(tokenizer.encode(t)) for t in texts]
+    # max_new is hard-capped by the remaining position budget so we never
+    # exceed the model's context window (which would cause a position-embedding
+    # OOB → vectorized_gather_kernel assert on the GPU).
     max_new = min(max(text_lengths) + 5, max_positions - input_len - 1)
-    min_new = max(1, min(text_lengths) - 5)
-    max_new = max(max_new, min_new)  # ensure max >= min
+    # min_new must never exceed max_new — if it did, the generation loop would
+    # be forced to produce more tokens than the position budget allows.
+    min_new = min(max(1, min(text_lengths) - 5), max_new)
 
     if max_new <= 0:
         return [""] * len(texts)
