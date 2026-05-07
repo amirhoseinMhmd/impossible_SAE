@@ -12,9 +12,19 @@ from config import N_SAMPLES
 
 
 def load_sentences(path, n=N_SAMPLES):
+    """Load up to n sentences from path.
+
+    Matches the supervisor's load_sentences_from_file() filter exactly:
+    - Strip surrounding whitespace (but NOT quotes — data files are unquoted)
+    - Require at least 3 whitespace-separated tokens
+    """
+    sentences = []
     with open(path, encoding="utf-8") as f:
-        lines = [l.strip().strip('"') for l in f if l.strip()]
-    return lines[:n]
+        for line in f:
+            line = line.strip()
+            if line and len(line.split()) >= 3:
+                sentences.append(line)
+    return sentences[:n]
 
 
 def apply_perturbation(text, mode):
