@@ -30,4 +30,7 @@ MODELS = {
     ("bnc_spoken", "localShuffle"):   "the-amirhosein/bnc_spoken-localShuffle-w3",
     ("bnc_spoken", "wordHop"):        "the-amirhosein/bnc_spoken-wordHop",
 }
-RESULTS_DIR = "results"
+RESULTS_BASE = "results"   # top-level results folder
+# Per-run subfolder: results/N{n}_{pooling}/
+# Computed here so pipeline.py and analysis.py can import it directly.
+RESULTS_DIR  = f"{RESULTS_BASE}/N{N_SAMPLES}_{POOLING}"

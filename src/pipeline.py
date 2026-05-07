@@ -44,14 +44,33 @@ from sae_features import extract_features, hook_for_layer, load_observer, load_s
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-# ── file-name helpers ────────────────────────────────────────────────────────
+# ── path helpers ─────────────────────────────────────────────────────────────
+#
+# Folder layout:
+#   results/
+#   └── N{n}_{pooling}/          ← RESULTS_DIR (one per run config)
+#       ├── surface.csv
+#       ├── features/
+#       │   ├── L1.npz ... L12.npz
+#       └── analysis/
+#           └── L{layer}/
+#               ├── distributions.png
+#               └── metrics.csv
+
+def run_dir() -> Path:
+    return Path(RESULTS_DIR)
 
 def surface_path() -> Path:
-    return Path(RESULTS_DIR) / f"surface_{N_SAMPLES}.csv"
+    return run_dir() / "surface.csv"
 
+def features_dir() -> Path:
+    return run_dir() / "features"
 
 def features_path(layer: int) -> Path:
-    return Path(RESULTS_DIR) / f"sae_features_{N_SAMPLES}_L{layer}_{POOLING}.npz"
+    return features_dir() / f"L{layer}.npz"
+
+def analysis_dir(layer: int) -> Path:
+    return run_dir() / "analysis" / f"L{layer}"
 
 
 # ── Phase 1: surface pipeline ────────────────────────────────────────────────
@@ -151,7 +170,7 @@ def run_surface_pipeline() -> pd.DataFrame:
     Skips saving if the surface file already exists — pass force=True (edit
     the call below) to overwrite.
     """
-    os.makedirs(RESULTS_DIR, exist_ok=True)
+    os.makedirs(run_dir(), exist_ok=True)
     out = surface_path()
 
     if out.exists():
@@ -196,6 +215,7 @@ def run_features_for_layer(layer: int, df_surface: pd.DataFrame, observer) -> No
         df_surface: DataFrame produced by run_surface_pipeline().
         observer:   Shared HookedTransformer, loaded once by the caller.
     """
+    os.makedirs(features_dir(), exist_ok=True)
     out = features_path(layer)
     hook = hook_for_layer(layer)
     print(f"\n=== Phase 2: layer {layer} ({hook}) ===")
@@ -260,4 +280,4 @@ def run_all(layers: list[int]) -> None:
     for layer in layers:
         run_features_for_layer(layer, df_surface, observer)
 
-    print(f"\nDone. Results in {RESULTS_DIR}/")
+    print(f"\nDone. Results in {run_dir()}/")

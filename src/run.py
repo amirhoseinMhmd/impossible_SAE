@@ -29,7 +29,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from config import SAE_LAYERS, RESULTS_DIR, N_SAMPLES
-from pipeline import run_surface_pipeline, run_features_for_layer, run_all, surface_path
+from pipeline import run_surface_pipeline, run_features_for_layer, run_all, surface_path, run_dir
 from sae_features import load_observer
 
 
@@ -89,7 +89,7 @@ def main():
         observer = load_observer()
         for layer in layers:
             run_features_for_layer(layer, df_surface, observer)
-        print(f"\nDone. Results in {RESULTS_DIR}/")
+        print(f"\nDone. Results in {run_dir()}/")
 
     # ── all ──────────────────────────────────────────────────
     else:

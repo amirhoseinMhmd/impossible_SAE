@@ -39,18 +39,25 @@ ACTIVE_MODE     = args.mode
 THRESHOLD_VALUE = args.threshold
 TOPK            = args.topk
 
-FEATURES_PATH = Path(f"results/sae_features_{N_SAMPLES}_L{LAYER}_{POOLING}.npz")
-SURFACE_PATH  = Path(f"results/surface_{N_SAMPLES}.csv")
+RUN_DIR       = Path(f"results/N{N_SAMPLES}_{POOLING}")
+FEATURES_PATH = RUN_DIR / "features" / f"L{LAYER}.npz"
+SURFACE_PATH  = RUN_DIR / "surface.csv"
+ANALYSIS_DIR  = RUN_DIR / "analysis" / f"L{LAYER}"
 
 print(f"Layer {LAYER} | N={N_SAMPLES} | pooling={POOLING} | mode={ACTIVE_MODE}")
+print(f"  run dir:  {RUN_DIR}")
 print(f"  features: {FEATURES_PATH}")
 print(f"  surface:  {SURFACE_PATH}")
+print(f"  analysis: {ANALYSIS_DIR}")
 
 for p in [FEATURES_PATH, SURFACE_PATH]:
     if not p.exists():
         print(f"\nError: file not found: {p}")
-        print("Run the pipeline first:  python src/run.py --layers <layer>")
+        print(f"Run the pipeline first:  python src/run.py --layers {LAYER}")
         sys.exit(1)
+
+import os
+os.makedirs(ANALYSIS_DIR, exist_ok=True)
 
 # ── load ────────────────────────────────────────────────────────────────────
 data = np.load(FEATURES_PATH, allow_pickle=True)
@@ -347,13 +354,15 @@ plt.tight_layout()
 
 hf_tag  = f"hf{HF_FILTER_PCT}" if HF_FILTER_PCT is not None else "hfNone"
 thr_tag = f"thr{THRESHOLD_VALUE}" if ACTIVE_MODE == "threshold" else f"k{TOPK}"
-plot_path = f"results/distributions_{N_SAMPLES}_L{LAYER}_{ACTIVE_MODE}_{thr_tag}_{hf_tag}.png"
+tag     = f"{ACTIVE_MODE}_{thr_tag}_{hf_tag}"
+
+plot_path = ANALYSIS_DIR / f"distributions_{tag}.png"
 plt.savefig(plot_path, dpi=120)
 print(f"\nSaved plot: {plot_path}")
 plt.show()
 
 
 # ---- save per-sentence metrics -------------------------------------------
-out_path = f"results/feature_set_metrics_{N_SAMPLES}_L{LAYER}_{ACTIVE_MODE}_{thr_tag}_{hf_tag}.csv"
+out_path = ANALYSIS_DIR / f"metrics_{tag}.csv"
 per_sent.to_csv(out_path, index=False)
 print(f"Per-sentence metrics saved to {out_path}")
