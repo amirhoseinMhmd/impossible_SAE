@@ -106,11 +106,19 @@ def _run_surface_condition(
                   desc=f"{dataset_name}-{perturbation}"):
         batch = impossibles[i : i + BATCH_SIZE]
         recovered.extend(recover_batch(model, tokenizer, batch))
+    # Synchronise after all recovery batches so any CUDA device-side assert
+    # (e.g. embedding OOB from the recovery model) surfaces here with a clear
+    # traceback rather than at an unrelated CUDA call later in the pipeline.
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
     unload(model)
 
     # Batch BERTScore
     bert_rec = compute_bertscore(sentences, recovered, bert_scorer)
     bert_imp = compute_bertscore(sentences, impossibles, bert_scorer)
+    # Synchronise after BERTScore GPU work for the same reason.
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
 
     # Batch spaCy parsing
     docs_orig = list(nlp.pipe(sentences))
