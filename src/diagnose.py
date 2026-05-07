@@ -103,10 +103,10 @@ for batch_idx, i in enumerate(range(0, len(impossibles), BS)):
     else:
         print(f"\nBatch {batch_idx+1:3d}  [sentences {global_start}–{global_end-1}]")
 
-    # ── tokenise ─────────────────────────────────────────────────────────────
+    # ── tokenise (no truncation — matches supervisor) ─────────────────────────
     prompts = [f"Fix this text: {t}\nCorrected:" for t in batch_imps]
     inputs  = tokenizer(
-        prompts, return_tensors="pt", padding=True, truncation=True, max_length=512
+        prompts, return_tensors="pt", padding=True, truncation=False,
     ).to(device)
 
     ids = inputs["input_ids"]
@@ -119,16 +119,28 @@ for batch_idx, i in enumerate(range(0, len(impossibles), BS)):
         print(f"  *** OOB INPUT IDs DETECTED: {bad} (vocab={model_vocab}) ***")
         n_errors += 1
 
-    # ── generate ─────────────────────────────────────────────────────────────
-    input_len = ids.shape[1]
-    max_new   = min(100, 1024 - input_len - 1)
+    # ── generate (supervisor settings) ───────────────────────────────────────
+    input_len   = ids.shape[1]
+    max_positions = getattr(model.config, "max_position_embeddings", 1024)
+
+    if input_len >= max_positions:
+        print(f"  *** BATCH TOO LONG ({input_len} tokens >= {max_positions}) — skipping ***")
+        n_errors += 1
+        continue
+
+    text_lengths = [len(tokenizer.encode(t)) for t in batch_imps]
+    max_new = min(max(text_lengths) + 5, max_positions - input_len - 1)
+    min_new = max(1, min(text_lengths) - 5)
+    max_new = max(max_new, min_new)
 
     try:
         with torch.no_grad():
             out = model.generate(
                 **inputs,
                 max_new_tokens=max_new,
-                do_sample=False,
+                min_new_tokens=min_new,
+                temperature=0.3,
+                do_sample=True,
                 pad_token_id=tokenizer.eos_token_id,
                 eos_token_id=tokenizer.eos_token_id,
             )
@@ -147,10 +159,10 @@ for batch_idx, i in enumerate(range(0, len(impossibles), BS)):
             print(f"  *** OOB OUTPUT IDs DETECTED: {bad_out} (vocab={model_vocab}) ***")
             n_errors += 1
 
-        # ── decode ───────────────────────────────────────────────────────────
-        decoded = tokenizer.batch_decode(out, skip_special_tokens=False)
+        # ── decode (skip_special_tokens=True matches supervisor) ─────────────
+        decoded = tokenizer.batch_decode(out, skip_special_tokens=True)
         for j, (orig, imp, dec) in enumerate(zip(batch_origs, batch_imps, decoded)):
-            tail = dec.split("Corrected:", 1)[-1].split("<|endoftext|>")[0].strip()
+            tail = dec.split("Corrected:", 1)[-1].strip() if "Corrected:" in dec else dec.strip()
             if not tail:
                 print(f"  [sentence {global_start+j}] WARNING: empty recovery output")
                 print(f"    orig: {orig[:80]!r}")
