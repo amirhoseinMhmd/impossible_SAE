@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import torch
-from transformers import AutoModelForCausalLM
+from transformers import AutoConfig, AutoModelForCausalLM
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.utils import get_gpt2_tokenizer_with_markers, MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
@@ -15,15 +15,56 @@ _MARKERS = [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
 # GPT-2's maximum context window
 _GPT2_MAX_POSITIONS = 1024
 
+# Maps model vocab size → the marker list used when fine-tuning that model.
+# Mirrors the supervisor's per-perturbation tokenizer setup in utils.py:
+#   localShuffle  base: plain GPT-2                                            → 50257
+#   partialReverse base: get_gpt2_tokenizer_with_markers([MARKER_REV])         → 50258
+#   wordHop       base: get_gpt2_tokenizer_with_markers([HOP_SING, HOP_PLUR]) → 50259
+_VOCAB_SIZE_TO_MARKERS = {
+    50257: [],                                   # localShuffle — no markers
+    50258: [MARKER_REV],                         # partialReverse
+    50259: [MARKER_HOP_SING, MARKER_HOP_PLUR],  # wordHop
+}
 
-def load_translation_model(model_name):
-    tokenizer = get_gpt2_tokenizer_with_markers(_MARKERS)
+
+def load_translation_model(model_name: str):
+    """Load a recovery model with the tokenizer that matches its training vocab.
+
+    The supervisor fine-tuned each model from a different base:
+      - localShuffle  base vocab 50257 (no added markers)
+      - partialReverse base vocab 50258 (MARKER_REV at 50257)
+      - wordHop       base vocab 50259 (HOP_SING at 50257, HOP_PLUR at 50258)
+
+    Using a universal 50260-vocab tokenizer and then resizing the embedding
+    table adds randomly-initialised rows that pollute the generation
+    distribution.  Instead we detect the model's true vocab size from its
+    config and build a matching tokenizer — no resize needed.
+    """
+    cfg = AutoConfig.from_pretrained(model_name)
+    model_vocab_size = cfg.vocab_size
+
+    markers = _VOCAB_SIZE_TO_MARKERS.get(model_vocab_size)
+    if markers is None:
+        print(f"  Warning: unexpected model vocab size {model_vocab_size} "
+              f"for {model_name}; falling back to all markers.")
+        markers = _MARKERS
+
+    tokenizer = get_gpt2_tokenizer_with_markers(markers)
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
+    if len(tokenizer) != model_vocab_size:
+        raise RuntimeError(
+            f"Tokenizer size {len(tokenizer)} != model vocab size {model_vocab_size} "
+            f"for {model_name}.  Marker list mapping may be wrong."
+        )
+
     model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float32)
-    model.resize_token_embeddings(len(tokenizer))
+    # No resize — tokenizer and model vocab are already aligned.
     model.to(device).eval()
+    n_markers = len(markers)
+    print(f"  Loaded {model_name} — vocab {model_vocab_size}, "
+          f"{n_markers} marker token(s)")
     return tokenizer, model
 
 
