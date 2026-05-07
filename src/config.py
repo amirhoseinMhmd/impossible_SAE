@@ -1,4 +1,4 @@
-N_SAMPLES  = 10
+N_SAMPLES  = 100
 BATCH_SIZE = 16
 
 OBSERVER_MODEL = "gpt2"
@@ -9,7 +9,7 @@ POOLING        = "mean"   # "mean" | "max" | "sum"
 # Single layer:  SAE_LAYERS = [6]
 # Specific set:  SAE_LAYERS = [3, 6, 9, 12]
 # All layers:    SAE_LAYERS = list(range(1, 13))
-SAE_LAYERS = list(range(1, 13))
+SAE_LAYERS = [6]
 
 # Analysis thresholds (used by analysis.py)
 THRESHOLD_VALUE = 0.01
