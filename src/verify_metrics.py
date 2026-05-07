@@ -209,9 +209,7 @@ print("""
     → dep_f1_rec (recovery vs original) is computed identically. ✅
 
   Perplexity tokenizer:
-    Supervisor uses GPT2TokenizerFast (Rust-based).
-    We use GPT2Tokenizer (slow, Python) to avoid marker-token OOB issues.
-    → Should produce identical token IDs for standard text; minor edge-case diffs.
+    Both use GPT2TokenizerFast (Rust-based). ✅
 
   BERTScore:
     We add this; supervisor did not include it. Not a discrepancy.

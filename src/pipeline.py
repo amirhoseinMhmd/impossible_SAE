@@ -26,7 +26,7 @@ import pandas as pd
 import spacy
 import torch
 from bert_score import BERTScorer
-from transformers import GPT2LMHeadModel, GPT2Tokenizer
+from transformers import GPT2LMHeadModel, GPT2TokenizerFast
 from tqdm.auto import tqdm
 
 from config import (
@@ -194,7 +194,7 @@ def run_surface_pipeline() -> pd.DataFrame:
         device=device, rescale_with_baseline=True,
     )
     ppl_model = GPT2LMHeadModel.from_pretrained("gpt2").to(device).eval()
-    ppl_tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
+    ppl_tokenizer = GPT2TokenizerFast.from_pretrained("gpt2")
     nlp = spacy.load("en_core_web_trf")
 
     all_rows = []
