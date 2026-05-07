@@ -10,7 +10,7 @@ from sae_lens import SAE
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.utils import MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
 
-from config import OBSERVER_MODEL, SAE_RELEASE, SAE_HOOK, POOLING
+from config import OBSERVER_MODEL, SAE_RELEASE, POOLING
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -26,6 +26,26 @@ _MARKER_SEQS = [
 ]
 
 
+def hook_for_layer(layer: int) -> str:
+    """Return the TransformerLens hook name for a given GPT-2 layer."""
+    return f"blocks.{layer}.hook_resid_pre"
+
+
+def load_observer() -> HookedTransformer:
+    """Load the GPT-2 observer model. Shared across all layers."""
+    observer = HookedTransformer.from_pretrained(OBSERVER_MODEL).to(device)
+    observer.eval()
+    return observer
+
+
+def load_sae(layer: int) -> SAE:
+    """Load the SAE for a specific layer."""
+    hook = hook_for_layer(layer)
+    result = SAE.from_pretrained(release=SAE_RELEASE, sae_id=hook)
+    sae = result[0] if isinstance(result, tuple) else result
+    return sae.to(device)
+
+
 def _build_keep_mask(token_ids: list[int]) -> torch.BoolTensor:
     """Return a boolean tensor (True = include in pooling) for a token sequence."""
     keep = [True] * len(token_ids)
@@ -39,15 +59,6 @@ def _build_keep_mask(token_ids: list[int]) -> torch.BoolTensor:
     return torch.tensor(keep, dtype=torch.bool)
 
 
-def load_observer_and_sae():
-    observer = HookedTransformer.from_pretrained(OBSERVER_MODEL).to(device)
-    observer.eval()
-    result = SAE.from_pretrained(release=SAE_RELEASE, sae_id=SAE_HOOK)
-    sae = result[0] if isinstance(result, tuple) else result
-    sae = sae.to(device)
-    return observer, sae
-
-
 def pool_features(activations: torch.Tensor, strategy: str, keep_mask: torch.BoolTensor) -> np.ndarray:
     """
     Pool token-level SAE activations to a sentence vector, skipping marker positions.
@@ -58,11 +69,11 @@ def pool_features(activations: torch.Tensor, strategy: str, keep_mask: torch.Boo
 
     Returns np.ndarray of shape (n_features,).
     """
-    acts = activations.squeeze(0)                   # (n_tokens, n_features)
+    acts = activations.squeeze(0)           # (n_tokens, n_features)
     mask = keep_mask.to(acts.device)
-    kept = acts[mask]                               # (n_keep, n_features)
+    kept = acts[mask]                       # (n_keep, n_features)
 
-    if kept.shape[0] == 0:                          # safety: all positions were markers
+    if kept.shape[0] == 0:                  # safety: all positions were markers
         kept = acts
 
     if strategy == "mean":
@@ -75,17 +86,26 @@ def pool_features(activations: torch.Tensor, strategy: str, keep_mask: torch.Boo
         raise ValueError(f"Unknown pooling strategy: {strategy!r}")
 
 
-def extract_features(text: str, observer, sae) -> np.ndarray | None:
-    """Extract a pooled SAE feature vector for one sentence. Returns None if text is empty."""
+def extract_features(text: str, observer: HookedTransformer, sae: SAE, hook: str) -> np.ndarray | None:
+    """Extract a pooled SAE feature vector for one sentence.
+
+    Args:
+        text:     Input sentence (may contain marker characters).
+        observer: Shared HookedTransformer (GPT-2) — loaded once for all layers.
+        sae:      SAE for a specific layer — swapped out per layer.
+        hook:     Hook name matching the SAE (e.g. "blocks.6.hook_resid_pre").
+
+    Returns None if text is empty.
+    """
     if not text.strip():
         return None
 
-    tokens = observer.to_tokens(text)               # (1, n_tokens), BOS at position 0
+    tokens = observer.to_tokens(text)       # (1, n_tokens), BOS at position 0
     token_ids = tokens[0].tolist()
-    keep_mask = _build_keep_mask(token_ids)         # BOS won't match any marker sequence
+    keep_mask = _build_keep_mask(token_ids) # BOS won't match any marker sequence
 
     with torch.no_grad():
-        _, cache = observer.run_with_cache(tokens, names_filter=[SAE_HOOK])
-        activations = sae.encode(cache[SAE_HOOK])   # (1, n_tokens, n_features)
+        _, cache = observer.run_with_cache(tokens, names_filter=[hook])
+        activations = sae.encode(cache[hook])   # (1, n_tokens, n_features)
 
     return pool_features(activations, POOLING, keep_mask)

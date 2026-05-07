@@ -1,15 +1,21 @@
-N_SAMPLES = 10
+N_SAMPLES  = 10
 BATCH_SIZE = 16
+
 OBSERVER_MODEL = "gpt2"
-SAE_RELEASE = "gpt2-small-res-jb"
-SAE_LAYER = 6
-SAE_HOOK = f"blocks.{SAE_LAYER}.hook_resid_pre"
-POOLING = "mean"          # "mean" | "max" | "sum"
+SAE_RELEASE    = "gpt2-small-res-jb"
+POOLING        = "mean"   # "mean" | "max" | "sum"
+
+# Layers to run feature extraction on.
+# Single layer:  SAE_LAYERS = [6]
+# Specific set:  SAE_LAYERS = [3, 6, 9, 12]
+# All layers:    SAE_LAYERS = list(range(1, 13))
+SAE_LAYERS = list(range(1, 13))
+
+# Analysis thresholds (used by analysis.py)
 THRESHOLD_VALUE = 0.01
-ACTIVE_MODE = "threshold" # "threshold" | "topk"
-TOPK = 100
-HF_FILTER_PCT = None
-RUN_TAG = f"L{SAE_LAYER}_{POOLING}"
+ACTIVE_MODE     = "threshold"   # "threshold" | "topk"
+TOPK            = 100
+HF_FILTER_PCT   = None
 
 DATASETS = {
     "gutenberg":  "data/1k_gutenberg.test",
