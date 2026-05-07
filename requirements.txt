@@ -19,7 +19,8 @@ sae-lens
 
 # NLP / evaluation
 spacy>=3.7
-en-core-web-trf
+# en_core_web_trf is not pip-installable — run separately:
+#   python -m spacy download en_core_web_trf
 
 nltk>=3.8
 bert-score>=0.3.13
