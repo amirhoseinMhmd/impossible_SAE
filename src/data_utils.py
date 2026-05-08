@@ -29,7 +29,7 @@ def load_sentences(path, n=N_SAMPLES):
 
 def apply_perturbation(text, mode):
     if mode == "localShuffle":
-        return local_shuffle(text, window_size=3, seed=42)
+        return local_shuffle(text, window_size=3)  # no seed — matches supervisor's local_shuffle_batch()
     if mode == "partialReverse":
         return partial_reverse(text)
     if mode == "wordHop":
