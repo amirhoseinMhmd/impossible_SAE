@@ -79,7 +79,7 @@ def safe_div(num: np.ndarray, den: np.ndarray) -> np.ndarray:
 def jaccard_binary(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     inter = (A & B).sum(axis=1).astype(float)
     union = (A | B).sum(axis=1).astype(float)
-    return safe_div(inter, union)
+    return np.where(union > 0, inter / np.maximum(union, 1e-12), 1.0)
 
 
 def jaccard_weighted(A: np.ndarray, B: np.ndarray) -> np.ndarray:

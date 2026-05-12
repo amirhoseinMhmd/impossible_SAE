@@ -175,18 +175,33 @@ def _run_surface_condition(
 def run_surface_pipeline() -> pd.DataFrame:
     """Phase 1: run all conditions, save surface CSV. Returns the DataFrame.
 
-    Skips saving if the surface file already exists — pass force=True (edit
-    the call below) to overwrite.
+    Checkpointing: saves after every (dataset, perturbation) condition so a
+    crash mid-run only loses the condition currently in progress.  On re-run
+    the completed conditions are loaded from disk and skipped automatically.
+    Delete surface.csv to start from scratch.
     """
     os.makedirs(run_dir(), exist_ok=True)
     out = surface_path()
 
+    # Load any already-completed conditions
     if out.exists():
-        print(f"Surface file already exists: {out}")
-        print("Loading from disk. Delete the file and re-run to regenerate.")
-        return pd.read_csv(out)
+        df_existing = pd.read_csv(out)
+        done = set(zip(df_existing["dataset"], df_existing["perturbation"]))
+        print(f"Found existing surface file with {len(df_existing)} rows.")
+        print(f"  Completed conditions: {done}")
+    else:
+        df_existing = pd.DataFrame()
+        done = set()
+
+    all_conditions = [(ds, pt) for ds in DATASETS for pt in PERTURBATIONS]
+    todo = [(ds, pt) for ds, pt in all_conditions if (ds, pt) not in done]
+
+    if not todo:
+        print(f"All surface conditions already complete. Loading from {out}")
+        return df_existing
 
     print("=== Phase 1: surface pipeline ===")
+    print(f"  {len(done)} condition(s) already done, {len(todo)} remaining.")
     print("Loading shared models (BERTScorer, GPT-2 PPL, spaCy)...")
 
     bert_scorer = BERTScorer(
@@ -197,18 +212,20 @@ def run_surface_pipeline() -> pd.DataFrame:
     ppl_tokenizer = GPT2TokenizerFast.from_pretrained("gpt2")
     nlp = spacy.load("en_core_web_trf")
 
-    all_rows = []
-    for dataset_name in DATASETS:
-        for perturbation in PERTURBATIONS:
-            print(f"\n[{dataset_name} / {perturbation}]")
-            rows = _run_surface_condition(
-                dataset_name, perturbation,
-                bert_scorer, ppl_model, ppl_tokenizer, nlp,
-            )
-            all_rows.extend(rows)
+    all_rows = list(df_existing.to_dict("records"))
+
+    for dataset_name, perturbation in todo:
+        print(f"\n[{dataset_name} / {perturbation}]")
+        rows = _run_surface_condition(
+            dataset_name, perturbation,
+            bert_scorer, ppl_model, ppl_tokenizer, nlp,
+        )
+        all_rows.extend(rows)
+        # Checkpoint: save after every condition
+        pd.DataFrame(all_rows).to_csv(out, index=False)
+        print(f"  Checkpoint saved ({len(all_rows)} rows total → {out})")
 
     df = pd.DataFrame(all_rows)
-    df.to_csv(out, index=False)
     print(f"\nPhase 1 complete — {len(df)} rows saved to {out}")
     return df
 
@@ -227,6 +244,10 @@ def run_features_for_layer(layer: int, df_surface: pd.DataFrame, observer) -> No
     out = features_path(layer)
     hook = hook_for_layer(layer)
     print(f"\n=== Phase 2: layer {layer} ({hook}) ===")
+
+    if out.exists():
+        print(f"  Features already exist at {out}, skipping.")
+        return
 
     print(f"  Loading SAE for layer {layer}...")
     sae = load_sae(layer)

@@ -47,8 +47,14 @@ def load_sae(layer: int) -> SAE:
 
 
 def _build_keep_mask(token_ids: list[int]) -> torch.BoolTensor:
-    """Return a boolean tensor (True = include in pooling) for a token sequence."""
+    """Return a boolean tensor (True = include in pooling) for a token sequence.
+
+    Position 0 (BOS) is always excluded — it is the same token across all
+    conditions and carries no sentence-specific information.
+    Marker token positions are also excluded.
+    """
     keep = [True] * len(token_ids)
+    keep[0] = False  # exclude BOS
     for seq in _MARKER_SEQS:
         n = len(seq)
         seq_l = list(seq)
