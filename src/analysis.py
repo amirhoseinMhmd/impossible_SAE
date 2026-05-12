@@ -285,6 +285,7 @@ corr_pairs = [
     ("recovery_rate", "dep_f1_rec"),
     ("J_orig_rec",    "bleu_rec"),
     ("J_orig_rec",    "bert_f1_rec"),
+    ("J_orig_rec",    "dep_f1_rec"),
 ]
 
 corr_rows = []

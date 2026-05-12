@@ -12,79 +12,111 @@ originals.
 
 ```
 Impossible_projects/
-├── src/               Source code
-│   ├── config.py      Central configuration (N_SAMPLES, layers, datasets, …)
-│   ├── run.py         Entry point — run the pipeline from the command line
-│   ├── pipeline.py    Two-phase pipeline logic (surface + feature extraction)
-│   ├── sae_features.py  Observer model, SAE loading, feature extraction
-│   ├── data_utils.py  Dataset loading and perturbation helpers
-│   ├── metrics.py     Surface metrics: BLEU, BERTScore, dep F1, perplexity
-│   ├── recovery.py    Translation-model loading and batch recovery
-│   ├── analysis.py    Post-hoc analysis and plots for a single layer
-│   └── diagnose.py    Diagnostic script for tokenizer / CUDA OOB issues
-├── utils/             Shared perturbation utilities (used by src/)
-│   ├── utils.py       Marker constants, tokenizer helpers
-│   ├── reverse.py     partial_reverse perturbation
-│   ├── shuffle.py     local_shuffle perturbation
-│   └── hop.py         wordhop perturbation
-├── data/              Test sentence files (1k sentences each)
+├── src/
+│   ├── config.py          Central configuration (N_SAMPLES, layers, datasets, …)
+│   ├── run.py             Pipeline entry point
+│   ├── pipeline.py        Two-phase pipeline logic (surface + feature extraction)
+│   ├── sae_features.py    Observer model, SAE loading, feature extraction + pooling
+│   ├── recovery.py        Recovery model loading and batched generation
+│   ├── data_utils.py      Dataset loading and perturbation helpers
+│   ├── metrics.py         Surface metrics: BLEU, BERTScore, dep F1, perplexity
+│   ├── build_dataset.py   Combine surface CSV + feature npz files into dataset.csv
+│   ├── plot.py            Generate all thesis figures from dataset.csv
+│   └── analysis.py        Per-layer diagnostic tool (single-layer exploration)
+├── utils/
+│   ├── utils.py           Marker constants and tokenizer helpers
+│   ├── reverse.py         partialReverse perturbation
+│   ├── shuffle.py         localShuffle perturbation
+│   └── hop.py             wordHop perturbation
+├── data/
 │   ├── 1k_gutenberg.test
 │   └── 1k_bnc_spoken.test
-└── results/           Pipeline output (gitignored large files)
-    ├── surface_{N}.csv                     Phase 1 output — shared across layers
-    ├── sae_features_{N}_L{layer}_{pool}.npz  Phase 2 output — one per layer
-    └── feature_set_metrics_…csv            Analysis output
+└── results/               Pipeline output (gitignored large files)
+    └── N{n}_{pooling}/    One subfolder per run configuration
+        ├── surface.csv
+        ├── features/
+        │   ├── L1.npz … L12.npz
+        ├── dataset.csv
+        └── figures/
 ```
 
 ---
 
 ## How the pipeline works
 
-The pipeline is split into two phases so that the expensive surface work
-(recovery, BERTScore, perplexity, dependency parsing) is only done once,
-and SAE feature extraction can be added or re-run for individual layers
-without repeating phase 1.
+The pipeline has two phases so that the expensive surface work (recovery,
+BERTScore, perplexity, dependency parsing) is done only once. SAE feature
+extraction can then be run or extended for individual layers without repeating
+phase 1.
 
 ### Phase 1 — surface pipeline
 
 For each `(dataset, perturbation)` condition:
 
-1. Load sentences from `data/`.
-2. Apply the perturbation (`partialReverse`, `localShuffle`, or `wordHop`)
-   to produce *impossible* texts with marker tokens (`🅁`, `🅂`, `🄿`).
-3. Run the fine-tuned HuggingFace recovery model (`the-amirhosein/…`) to
-   produce *recovered* texts.
-4. Compute surface metrics for each sentence triple (orig / imp / rec):
+1. Load up to `N_SAMPLES` sentences from `data/`.
+2. Apply the perturbation to produce *impossible* texts.
+3. Run the fine-tuned HuggingFace recovery model to produce *recovered* texts.
+4. Compute surface metrics for each (orig / imp / rec) triple:
    - **BLEU** and **exact match**
    - **BERTScore F1** (bert-base-uncased, rescaled)
-   - **Dependency F1** and **average dependency length (ADL)** via spaCy
-     (`en_core_web_trf`)
-   - **Perplexity** under GPT-2 (slow tokenizer; computed with and without
-     markers stripped for the impossible condition)
+   - **Dependency F1** and **average dependency length (ADL)** via spaCy `en_core_web_trf`
+   - **Perplexity** under GPT-2 (with and without markers stripped for the impossible condition)
 
-Output: `results/surface_{N_SAMPLES}.csv`
+Output: `results/N{n}_{pooling}/surface.csv`
 
-This file is read by phase 2 and by `analysis.py`. If it already exists,
-phase 1 is skipped automatically.
+**Checkpointing:** saved after every condition. If the job crashes mid-run, re-running picks up from the last completed condition. Delete `surface.csv` to start from scratch.
 
 ### Phase 2 — SAE feature extraction (per layer)
 
 For each requested SAE layer:
 
-1. Load the GPT-2 observer (`transformer_lens.HookedTransformer`) — shared
-   across all layers.
-2. Load the SAE for this layer from `sae_lens` (`gpt2-small-res-jb`,
-   hook `blocks.{layer}.hook_resid_pre`).
-3. For every row in `surface_{N_SAMPLES}.csv`, run the observer on
-   `original`, `impossible`, and `recovered` text and encode the residual
-   stream activations through the SAE.
-4. Pool token-level feature vectors to a single sentence vector (mean / max
-   / sum, set in `config.py`).
-5. Save the three feature matrices to
-   `results/sae_features_{N_SAMPLES}_L{layer}_{POOLING}.npz`.
+1. Load the GPT-2 observer (`transformer_lens.HookedTransformer`) — shared across all layers.
+2. Load the SAE for this layer (`gpt2-small-res-jb`, hook `blocks.{layer}.hook_resid_pre`).
+3. For every row in `surface.csv`, run the observer on `original`, `impossible`, and `recovered` text and encode the residual stream activations through the SAE.
+4. Pool token-level feature vectors to a sentence vector (mean / max / sum, set in `config.py`). BOS and marker token positions are excluded from pooling.
+5. Save the three feature matrices to `results/N{n}_{pooling}/features/L{layer}.npz`.
 
-Marker token positions are masked out before pooling so they do not distort
-the feature vectors.
+**Checkpointing:** skips any layer whose npz already exists. Re-running after a crash only processes the remaining layers.
+
+### Building the combined dataset
+
+After running both phases, combine everything into one flat CSV:
+
+```bash
+python src/build_dataset.py
+```
+
+Output: `results/N{n}_{pooling}/dataset.csv` — one row per (sentence × layer), containing all surface metrics and all SAE metrics side by side. This is the input to `plot.py` and any downstream modelling.
+
+Optional arguments:
+
+```bash
+python src/build_dataset.py --layers 3,6,9,12   # subset of layers
+python src/build_dataset.py --layers all         # all 12 layers
+python src/build_dataset.py --threshold 0.05     # active-feature threshold (default 0.01)
+python src/build_dataset.py --topk 100           # use top-k instead of threshold
+```
+
+### Plotting
+
+```bash
+python src/plot.py              # all figures, focal layer = median available layer
+python src/plot.py --layer 6   # specify focal layer for per-layer figures
+python src/plot.py --no-show   # save without displaying (use on cluster)
+```
+
+Output: `results/N{n}_{pooling}/figures/`
+
+| Figure | Description |
+|---|---|
+| `replication_table.csv` | Our surface metrics vs Mohammadi et al. values |
+| `recovery_contamination_by_layer.png` | Recovery and contamination rate across layers |
+| `jaccard_by_layer.png` | J(O,I) and J(O,R) across layers |
+| `correlation_heatmap.png` | Spearman ρ between SAE and surface metrics |
+| `recovery_distributions.png` | Violin plots of recovery rate per perturbation |
+| `scatter_recovery_vs_surface.png` | Recovery rate vs BLEU and Dep-F1, coloured by perturbation |
+
+To add Mohammadi et al. paper values to the replication table, fill in the `MOHAMMADI` dict at the top of `plot.py`.
 
 ---
 
@@ -92,7 +124,7 @@ the feature vectors.
 
 All commands are run from the **repo root**.
 
-### Full run (surface + all layers in `config.SAE_LAYERS`)
+### Full run
 
 ```bash
 python src/run.py
@@ -101,48 +133,39 @@ python src/run.py
 ### Specific layers only
 
 ```bash
-python src/run.py --layers 6          # single layer
-python src/run.py --layers 3,6,9      # comma-separated
-python src/run.py --layers all        # all 12 layers (1-12)
+python src/run.py --layers 6
+python src/run.py --layers 3,6,9
+python src/run.py --layers all        # all 12 layers (1–12)
 ```
 
 ### Run phases separately
 
-Useful on a cluster where you want to run phase 1 on a CPU node and
-phase 2 on a GPU node, or add new layers later without re-running recovery.
-
 ```bash
-# Phase 1 only (no GPU needed for SAE extraction, but BERTScore benefits from one)
 python src/run.py --phase surface
-
-# Phase 2 only — surface CSV must already exist
 python src/run.py --phase features --layers 6
 python src/run.py --phase features --layers all
 ```
 
-### Analysis (single layer)
+### Single-layer diagnostic
+
+`analysis.py` is a development tool for quickly inspecting one layer's output.
+It prints aggregated metrics, Spearman correlations, and saves distribution
+plots. It reads directly from the npz and surface CSV — no dataset.csv needed.
 
 ```bash
 python src/analysis.py --layer 6
-python src/analysis.py --layer 6 --n 1000 --pooling mean
+python src/analysis.py --layer 6 --mode topk --topk 100 --hf-filter 0.5
 ```
-
-Full argument list:
 
 | Argument | Default | Description |
 |---|---|---|
 | `--layer` | 6 | SAE layer to analyse |
-| `--n` | 1000 | `N_SAMPLES` used when running the pipeline |
-| `--pooling` | mean | Pooling strategy (`mean` / `max` / `sum`) |
+| `--n` | 1000 | N_SAMPLES used when running the pipeline |
+| `--pooling` | mean | Pooling strategy |
 | `--mode` | threshold | Active-feature mode (`threshold` / `topk`) |
 | `--threshold` | 0.01 | Activation threshold |
 | `--topk` | 100 | k for top-k mode |
 | `--hf-filter` | None | Filter high-frequency features (e.g. `0.5`) |
-
-`analysis.py` reads `results/surface_{N}.csv` and
-`results/sae_features_{N}_L{layer}_{pooling}.npz` and prints aggregated
-metrics, Spearman correlations between SAE and surface metrics, a sanity
-check table, and saves distribution plots.
 
 ---
 
@@ -150,18 +173,13 @@ check table, and saves distribution plots.
 
 | Variable | Default | Description |
 |---|---|---|
-| `N_SAMPLES` | 10 | Sentences per dataset (set to 1000 for a full run) |
+| `N_SAMPLES` | 100 | Sentences per dataset |
 | `BATCH_SIZE` | 16 | Recovery batch size |
-| `SAE_LAYERS` | `[1..12]` | Layers to extract features for |
-| `POOLING` | `"mean"` | Token pooling strategy |
+| `SAE_LAYERS` | `[3, 6]` | Layers to extract features for (override with `--layers`) |
+| `POOLING` | `"mean"` | Token pooling strategy (`mean` / `max` / `sum`) |
 | `OBSERVER_MODEL` | `"gpt2"` | HookedTransformer model |
 | `SAE_RELEASE` | `"gpt2-small-res-jb"` | SAE release name in sae_lens |
-| `DATASETS` | gutenberg + bnc_spoken | Paths to test files |
-| `PERTURBATIONS` | partialReverse, localShuffle, wordHop | Active perturbations |
-| `RESULTS_DIR` | `"results"` | Output directory |
-
-To run on a subset of layers, edit `SAE_LAYERS` in `config.py` or pass
-`--layers` on the command line (the CLI takes precedence).
+| `RESULTS_DIR` | `"results/N{n}_{pooling}"` | Output directory (computed from N_SAMPLES and POOLING) |
 
 ---
 
@@ -183,14 +201,17 @@ To run on a subset of layers, edit `SAE_LAYERS` in `config.py` or pass
 | `wordHop` | `🅂` / `🄿` | Moves a word to a new position (singular / plural marker) |
 
 Marker tokens are inserted to signal the perturbation type to the recovery
-model. They are stripped before perplexity computation and masked before
-SAE pooling.
+model. They are excluded from SAE pooling and stripped before perplexity
+computation.
 
 ---
 
 ## Recovery models
 
-Fine-tuned GPT-2 models hosted on HuggingFace (`the-amirhosein/…`):
+Fine-tuned GPT-2 models hosted on HuggingFace (`the-amirhosein/…`).
+The model repos do not ship a valid tokenizer, so `recovery.py` reconstructs
+the correct tokenizer from the model's vocab size (50257 → no markers,
+50258 → `🅁`, 50259 → `🅂` + `🄿`).
 
 | Condition | Model |
 |---|---|
@@ -203,26 +224,12 @@ Fine-tuned GPT-2 models hosted on HuggingFace (`the-amirhosein/…`):
 
 ---
 
-## Diagnostics
-
-If you encounter CUDA out-of-bounds errors on the cluster, run:
-
-```bash
-CUDA_LAUNCH_BLOCKING=1 python src/diagnose.py --n 1000
-```
-
-This checks both tokenizers (slow vs fast GPT-2) for OOB token IDs on all
-perturbed texts and tests `observer.to_tokens()` directly. With
-`CUDA_LAUNCH_BLOCKING=1`, asynchronous CUDA errors surface at the correct
-line rather than at an unrelated `.to(device)` call later in the run.
-
----
-
 ## Output files
 
 | File | Produced by | Description |
 |---|---|---|
-| `results/surface_{N}.csv` | Phase 1 | Texts + all surface metrics, shared across layers |
-| `results/sae_features_{N}_L{layer}_{pool}.npz` | Phase 2 | SAE feature arrays (`orig`, `imp`, `rec`) |
-| `results/distributions_{N}_L{layer}_….png` | analysis.py | Delta-J and recovery rate histograms |
-| `results/feature_set_metrics_{N}_L{layer}_….csv` | analysis.py | Per-sentence SAE metrics |
+| `results/N{n}_{pool}/surface.csv` | Phase 1 | Texts + surface metrics, one row per sentence × condition |
+| `results/N{n}_{pool}/features/L{layer}.npz` | Phase 2 | SAE feature arrays (`orig`, `imp`, `rec`) per layer |
+| `results/N{n}_{pool}/dataset.csv` | build_dataset.py | Combined flat CSV, one row per sentence × layer |
+| `results/N{n}_{pool}/figures/` | plot.py | All thesis figures |
+| `results/N{n}_{pool}/analysis/L{layer}/` | analysis.py | Per-layer diagnostic plots and metrics CSV |

@@ -1,5 +1,6 @@
 import gc
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 import torch
@@ -10,61 +11,46 @@ from utils.utils import get_gpt2_tokenizer_with_markers, MARKER_REV, MARKER_HOP_
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-_MARKERS = [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
-
 # GPT-2's maximum context window
 _GPT2_MAX_POSITIONS = 1024
 
-# Maps model vocab size → the marker list used when fine-tuning that model.
-# Mirrors the supervisor's per-perturbation tokenizer setup in utils.py:
-#   localShuffle  base: plain GPT-2                                            → 50257
-#   partialReverse base: get_gpt2_tokenizer_with_markers([MARKER_REV])         → 50258
-#   wordHop       base: get_gpt2_tokenizer_with_markers([HOP_SING, HOP_PLUR]) → 50259
-_VOCAB_SIZE_TO_MARKERS = {
-    50257: [],                                   # localShuffle — no markers
-    50258: [MARKER_REV],                         # partialReverse
-    50259: [MARKER_HOP_SING, MARKER_HOP_PLUR],  # wordHop
+# Maps model vocab size → marker tokens added during fine-tuning.
+# The the-amirhosein models do not ship a saved tokenizer, so we reconstruct
+# the correct one from the model's vocab size.
+#   localShuffle   vocab 50257 — no markers
+#   partialReverse vocab 50258 — MARKER_REV added
+#   wordHop        vocab 50259 — MARKER_HOP_SING + MARKER_HOP_PLUR added
+_VOCAB_TO_MARKERS = {
+    50257: [],
+    50258: [MARKER_REV],
+    50259: [MARKER_HOP_SING, MARKER_HOP_PLUR],
 }
 
 
 def load_translation_model(model_name: str):
-    """Load a recovery model with the tokenizer that matches its training vocab.
+    """Load a recovery model with a tokenizer matched to its training vocab.
 
-    The supervisor fine-tuned each model from a different base:
-      - localShuffle  base vocab 50257 (no added markers)
-      - partialReverse base vocab 50258 (MARKER_REV at 50257)
-      - wordHop       base vocab 50259 (HOP_SING at 50257, HOP_PLUR at 50258)
-
-    Using a universal 50260-vocab tokenizer and then resizing the embedding
-    table adds randomly-initialised rows that pollute the generation
-    distribution.  Instead we detect the model's true vocab size from its
-    config and build a matching tokenizer — no resize needed.
+    The the-amirhosein model repos do not contain a valid saved tokenizer
+    (vocab size comes back as 1), so we detect the correct vocab size from
+    the model config and reconstruct the tokenizer from scratch.
     """
     cfg = AutoConfig.from_pretrained(model_name)
     model_vocab_size = cfg.vocab_size
 
-    markers = _VOCAB_SIZE_TO_MARKERS.get(model_vocab_size)
+    markers = _VOCAB_TO_MARKERS.get(model_vocab_size)
     if markers is None:
-        print(f"  Warning: unexpected model vocab size {model_vocab_size} "
-              f"for {model_name}; falling back to all markers.")
-        markers = _MARKERS
+        raise RuntimeError(
+            f"Unexpected vocab size {model_vocab_size} for {model_name}. "
+            f"Expected one of {list(_VOCAB_TO_MARKERS)}."
+        )
 
     tokenizer = get_gpt2_tokenizer_with_markers(markers)
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
-    if len(tokenizer) != model_vocab_size:
-        raise RuntimeError(
-            f"Tokenizer size {len(tokenizer)} != model vocab size {model_vocab_size} "
-            f"for {model_name}.  Marker list mapping may be wrong."
-        )
-
     model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float32)
-    # No resize — tokenizer and model vocab are already aligned.
     model.to(device).eval()
-    n_markers = len(markers)
-    print(f"  Loaded {model_name} — vocab {model_vocab_size}, "
-          f"{n_markers} marker token(s)")
+    print(f"  Loaded {model_name} — vocab {model_vocab_size}, {len(markers)} marker(s)")
     return tokenizer, model
 
 
@@ -130,7 +116,7 @@ def _process_single_chunk(text: str, model, tokenizer) -> str:
     if max_new <= 0:
         return ""
 
-    with torch.no_grad():
+    with torch.inference_mode():
         out = model.generate(
             **encoding,
             max_new_tokens=max_new,
@@ -223,19 +209,9 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
         prompts    = [f"Fix this text: {t}\nCorrected:" for t in batch_texts]
 
         inputs = tokenizer(
-            prompts, return_tensors="pt", padding=True, truncation=True,
+            prompts, return_tensors="pt", padding=True,
+            truncation=True, max_length=max_positions,
         ).to(device)
-
-        # Guard: flag any input IDs that exceed the model's embedding table.
-        model_vocab = model.config.vocab_size
-        max_id = int(inputs["input_ids"].max())
-        if max_id >= model_vocab:
-            bad_ids = inputs["input_ids"][inputs["input_ids"] >= model_vocab].unique().tolist()
-            raise RuntimeError(
-                f"recover_batch: input contains token IDs {bad_ids} which are >= "
-                f"model vocab size {model_vocab}. "
-                "Marker tokens in the prompt were not stripped before tokenisation."
-            )
 
         # Use attention_mask sum (= actual token count, ignoring left-padding)
         # to compute the position budget — mirrors supervisor exactly.
@@ -248,16 +224,22 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
             for idx in idxs:
                 results[idx] = ""
         else:
-            with torch.no_grad():
-                out = model.generate(
-                    **inputs,
-                    max_new_tokens=max_new,
-                    min_new_tokens=min_new,
-                    temperature=0.3,
-                    do_sample=True,
-                    pad_token_id=tokenizer.eos_token_id,
-                    eos_token_id=tokenizer.eos_token_id,
-                )
+            autocast_ctx = (
+                torch.autocast(device_type="cuda", dtype=torch.bfloat16)
+                if torch.cuda.is_available()
+                else nullcontext()
+            )
+            with torch.inference_mode():
+                with autocast_ctx:
+                    out = model.generate(
+                        **inputs,
+                        max_new_tokens=max_new,
+                        min_new_tokens=min_new,
+                        temperature=0.3,
+                        do_sample=True,
+                        pad_token_id=tokenizer.eos_token_id,
+                        eos_token_id=tokenizer.eos_token_id,
+                    )
 
             if torch.cuda.is_available():
                 torch.cuda.synchronize()

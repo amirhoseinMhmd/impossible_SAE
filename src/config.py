@@ -9,7 +9,7 @@ POOLING        = "mean"   # "mean" | "max" | "sum"
 # Single layer:  SAE_LAYERS = [6]
 # Specific set:  SAE_LAYERS = [3, 6, 9, 12]
 # All layers:    SAE_LAYERS = list(range(1, 13))
-SAE_LAYERS = [3,6]  # smoke test: single layer
+SAE_LAYERS = [6] 
 
 # Analysis thresholds (used by analysis.py)
 THRESHOLD_VALUE = 0.01
