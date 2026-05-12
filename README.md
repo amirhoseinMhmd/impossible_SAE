@@ -1,4 +1,4 @@
-# Impossible Projects — SAE Feature Recovery Pipeline
+# Impossible Projects: SAE Feature Recovery Pipeline
 
 This project investigates whether sparse autoencoder (SAE) features in GPT-2
 are recoverable after deliberate syntactic perturbations. Sentences are
