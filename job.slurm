@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --job-name=impossible_run
-#SBATCH --time=02:00:00
+#SBATCH --time=03:00:00
 #SBATCH --gpus=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
-#SBATCH --partition=gpu_a100
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --partition=gpu_h100
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --output=out_%j.txt
