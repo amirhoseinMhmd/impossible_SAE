@@ -11,3 +11,10 @@ __pycache__/
 .venv
 env/
 venv/
+
+# Large binary result files (SAE feature vectors — too big for GitHub)
+results/**/features/**
+*.npz
+
+# IDE / tool config
+.claude/
