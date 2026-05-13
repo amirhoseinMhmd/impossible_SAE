@@ -1,0 +1,7 @@
+Dataset,Perturbation,BLEU (ours),BLEU (paper),EM (ours),EM (paper),Dep-F1 (ours),Dep-F1 (paper),BERT-F1 (ours),BERT-F1 (paper)
+BNC Spoken,Partial Reverse,0.449,,0.16,,0.533,,0.62,
+BNC Spoken,Local Shuffle,0.266,,0.09,,0.356,,0.429,
+BNC Spoken,Word Hop,0.654,,0.51,,0.744,,0.85,
+Gutenberg,Partial Reverse,0.392,,0.09,,0.473,,0.531,
+Gutenberg,Local Shuffle,0.258,,0.06,,0.375,,0.499,
+Gutenberg,Word Hop,0.806,,0.52,,0.849,,0.866,
