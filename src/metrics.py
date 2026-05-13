@@ -95,11 +95,10 @@ def compute_perplexity(text: str, ppl_model, ppl_tokenizer, strip_markers: bool 
         ids = ppl_tokenizer(text, return_tensors="pt").input_ids.to(device)
         if ids.size(1) < 2:
             return float("nan")
-        # Safety net: clamp token IDs to the valid vocabulary range.
-        oob = (ids >= ppl_model.config.vocab_size).sum().item()
-        if oob > 0:
-            print(f"  Warning: {oob} out-of-bounds token IDs detected — slow tokenizer may not be fixing the root cause")
-        ids = ids.clamp(0, ppl_model.config.vocab_size - 1)
+        # Truncate to GPT-2's maximum context window to avoid position OOB.
+        max_len = ppl_model.config.max_position_embeddings  # 1024 for GPT-2
+        if ids.size(1) > max_len:
+            ids = ids[:, :max_len]
         with torch.no_grad():
             loss = ppl_model(ids, labels=ids).loss
         return torch.exp(loss).item()

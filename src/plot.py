@@ -109,17 +109,52 @@ for ds in DATASETS:
     for pt in PERTURBATIONS:
         sub = df_focal[(df_focal["dataset"] == ds) & (df_focal["perturbation"] == pt)]
         m   = MOHAMMADI.get((ds, pt), {})
+        ds_label = DATASET_LABELS.get(ds, ds)
+        pt_label = PERT_LABELS.get(pt, pt)
+
+        # Original (quality metrics are 1.0 by definition; PPL is measured)
         rows.append({
-            "Dataset":         DATASET_LABELS.get(ds, ds),
-            "Perturbation":    PERT_LABELS.get(pt, pt),
-            "BLEU (ours)":     round(sub["bleu_rec"].mean(), 3),
-            "BLEU (paper)":    m.get("bleu", np.nan),
-            "EM (ours)":       round(sub["em_rec"].mean(), 3),
-            "EM (paper)":      m.get("em", np.nan),
-            "Dep-F1 (ours)":   round(sub["dep_f1_rec"].mean(), 3),
-            "Dep-F1 (paper)":  m.get("dep_f1", np.nan),
-            "BERT-F1 (ours)":  round(sub["bert_f1_rec"].mean(), 3),
-            "BERT-F1 (paper)": m.get("bert_f1", np.nan),
+            "Dataset":      ds_label,
+            "Perturbation": pt_label,
+            "Text":         "Original",
+            "BLEU":         1.000,
+            "EM":           1.000,
+            "Dep-F1":       1.000,
+            "BERT-F1":      1.000,
+            "PPL":          round(sub["ppl_orig"].mean(), 1),
+        })
+        # Impossible
+        rows.append({
+            "Dataset":      ds_label,
+            "Perturbation": pt_label,
+            "Text":         "Impossible",
+            "BLEU":         round(sub["bleu_imp"].mean(), 3),
+            "EM":           round(sub["em_imp"].mean(), 3),
+            "Dep-F1":       round(sub["dep_f1_imp"].mean(), 3),
+            "BERT-F1":      round(sub["bert_f1_imp"].mean(), 3),
+            "PPL":          round(sub["ppl_imp_stripped"].mean(), 1),
+        })
+        # Recovered (ours)
+        rows.append({
+            "Dataset":      ds_label,
+            "Perturbation": pt_label,
+            "Text":         "Recovered (ours)",
+            "BLEU":         round(sub["bleu_rec"].mean(), 3),
+            "EM":           round(sub["em_rec"].mean(), 3),
+            "Dep-F1":       round(sub["dep_f1_rec"].mean(), 3),
+            "BERT-F1":      round(sub["bert_f1_rec"].mean(), 3),
+            "PPL":          round(sub["ppl_rec"].mean(), 1),
+        })
+        # Paper values (recovered only; PPL not reported in paper)
+        rows.append({
+            "Dataset":      ds_label,
+            "Perturbation": pt_label,
+            "Text":         "Recovered (paper)",
+            "BLEU":         m.get("bleu",    np.nan),
+            "EM":           m.get("em",      np.nan),
+            "Dep-F1":       m.get("dep_f1",  np.nan),
+            "BERT-F1":      m.get("bert_f1", np.nan),
+            "PPL":          np.nan,
         })
 
 repl_df = pd.DataFrame(rows)
@@ -313,5 +348,158 @@ for r, ds in enumerate(DATASETS):
 
 plt.tight_layout()
 savefig("scatter_recovery_vs_surface")
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EMPIRICAL CHECK 1 — active feature counts across layers
+# Shows how perturbation changes the size of the active feature set.
+# ══════════════════════════════════════════════════════════════════════════════
+print("Plotting: active feature counts across layers …")
+
+active_agg = (
+    df.groupby(["layer", "dataset", "perturbation"])[["n_active_orig", "n_active_imp", "n_active_rec"]]
+    .mean()
+    .reset_index()
+)
+
+fig, axes = plt.subplots(n_rows, n_cols,
+                         figsize=(4.5 * n_cols, 3.5 * n_rows),
+                         sharey=True, sharex=True)
+fig.suptitle("Mean active feature count across layers", fontsize=13)
+
+for r, ds in enumerate(DATASETS):
+    for c, pt in enumerate(PERTURBATIONS):
+        ax  = axes[r, c]
+        sub = active_agg[(active_agg["dataset"] == ds) & (active_agg["perturbation"] == pt)]
+        ax.plot(sub["layer"], sub["n_active_orig"], marker="o", linewidth=1.8,
+                label="Original",   color="#4C72B0")
+        ax.plot(sub["layer"], sub["n_active_imp"],  marker="s", linewidth=1.8,
+                label="Impossible", color="#DD8452", linestyle="--")
+        ax.plot(sub["layer"], sub["n_active_rec"],  marker="^", linewidth=1.8,
+                label="Recovered",  color="#55A868", linestyle=":")
+        ax.set_title(f"{DATASET_LABELS.get(ds, ds)} / {PERT_LABELS.get(pt, pt)}", fontsize=10)
+        ax.set_xlabel("Layer")
+        ax.set_ylabel("Mean active features" if c == 0 else "")
+        ax.set_xticks(available_layers)
+        if r == 0 and c == 0:
+            ax.legend(fontsize=8)
+
+plt.tight_layout()
+savefig("active_feature_counts_by_layer")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EMPIRICAL CHECK 2 — sentence length vs recovery rate
+# Reveals whether long sentences are harder to recover (known issue with
+# Gutenberg sentences causing repetitive output in the recovery model).
+# ══════════════════════════════════════════════════════════════════════════════
+print("Plotting: sentence length vs recovery rate …")
+
+fig, axes = plt.subplots(1, len(DATASETS), figsize=(5.5 * len(DATASETS), 4.5), sharey=True)
+fig.suptitle(f"Sentence length vs recovery rate  (layer {focal_layer})", fontsize=13)
+
+for col, ds in enumerate(DATASETS):
+    ax = axes[col]
+    for pt in PERTURBATIONS:
+        sub = df_focal[
+            (df_focal["dataset"] == ds) & (df_focal["perturbation"] == pt)
+        ][["orig_wlen", "recovery_rate"]].dropna()
+        ax.scatter(sub["orig_wlen"], sub["recovery_rate"],
+                   label=PERT_LABELS.get(pt, pt),
+                   color=PERT_PALETTE[pt], alpha=0.35, s=18, linewidths=0)
+    ax.set_xlabel("Sentence length (words)")
+    ax.set_ylabel("Recovery rate" if col == 0 else "")
+    ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
+    ax.set_ylim(0, 1)
+    if col == 0:
+        ax.legend(fontsize=8, markerscale=2)
+
+plt.tight_layout()
+savefig("sentence_length_vs_recovery")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EMPIRICAL CHECK 3 — n_lost distribution per perturbation
+# How many features are actually lost? Distributions with many zeros mean
+# recovery_rate means little for those sentences.
+# ══════════════════════════════════════════════════════════════════════════════
+print("Plotting: n_lost distributions …")
+
+fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 5), sharey=True)
+fig.suptitle(f"Lost feature count distribution by perturbation  (layer {focal_layer})", fontsize=13)
+
+for col, ds in enumerate(DATASETS):
+    ax  = axes[col]
+    sub = df_focal[df_focal["dataset"] == ds][["perturbation", "n_lost"]].dropna().copy()
+    sub["perturbation"] = sub["perturbation"].map(PERT_LABELS)
+    sns.violinplot(data=sub, x="perturbation", y="n_lost",
+                   order=pert_order, palette=pert_colors,
+                   inner="box", ax=ax)
+    ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
+    ax.set_xlabel("")
+    ax.set_ylabel("n_lost" if col == 0 else "")
+    ax.tick_params(axis="x", labelrotation=15)
+
+plt.tight_layout()
+savefig("lost_feature_distributions")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EMPIRICAL CHECK 4 — weighted vs binary recovery rate scatter
+# If they diverge, a few large activations are dominating the weighted metric.
+# Should lie roughly on the diagonal; systematic deviations are informative.
+# ══════════════════════════════════════════════════════════════════════════════
+print("Plotting: weighted vs binary recovery rate …")
+
+fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 4.5), sharey=True)
+fig.suptitle(f"Binary vs magnitude-weighted recovery rate  (layer {focal_layer})", fontsize=13)
+
+for col, ds in enumerate(DATASETS):
+    ax = axes[col]
+    for pt in PERTURBATIONS:
+        sub = df_focal[
+            (df_focal["dataset"] == ds) & (df_focal["perturbation"] == pt)
+        ][["recovery_rate", "mag_recovery_rate"]].dropna()
+        ax.scatter(sub["recovery_rate"], sub["mag_recovery_rate"],
+                   label=PERT_LABELS.get(pt, pt),
+                   color=PERT_PALETTE[pt], alpha=0.35, s=18, linewidths=0)
+    # diagonal reference line
+    ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
+    ax.set_xlabel("Binary recovery rate")
+    ax.set_ylabel("Mag. recovery rate" if col == 0 else "")
+    ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    if col == 0:
+        ax.legend(fontsize=8, markerscale=2)
+
+plt.tight_layout()
+savefig("weighted_vs_binary_recovery")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EMPIRICAL CHECK 5 — ΔJ distribution per perturbation
+# Positive = recovery pulled the representation back toward original.
+# How consistent is this, and does it vary by perturbation type?
+# ══════════════════════════════════════════════════════════════════════════════
+print("Plotting: delta-J distributions …")
+
+fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 5), sharey=True)
+fig.suptitle(f"ΔJ distribution by perturbation  (layer {focal_layer})", fontsize=13)
+
+for col, ds in enumerate(DATASETS):
+    ax  = axes[col]
+    sub = df_focal[df_focal["dataset"] == ds][["perturbation", "delta_J"]].dropna().copy()
+    sub["perturbation"] = sub["perturbation"].map(PERT_LABELS)
+    sns.violinplot(data=sub, x="perturbation", y="delta_J",
+                   order=pert_order, palette=pert_colors,
+                   inner="box", ax=ax)
+    ax.axhline(0, color="red", linestyle="--", linewidth=0.9)
+    ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
+    ax.set_xlabel("")
+    ax.set_ylabel("ΔJ  [J(O,R) − J(O,I)]" if col == 0 else "")
+    ax.tick_params(axis="x", labelrotation=15)
+
+plt.tight_layout()
+savefig("delta_j_distributions")
 
 print(f"\nDone. All figures saved to {FIGURES_DIR}")
