@@ -9,8 +9,8 @@ from transformers import GPT2Tokenizer, GPT2LMHeadModel
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from evaluation.exact_match import exact_match
-from evaluation.bleu import bleu_score
+from utils.exact_match import exact_match
+from utils.bleu import bleu_score
 from utils.utils import load_sentences_from_file, save_dataset, get_device
 from utils.reverse import partial_reverse_batch
 from utils.hop import wordhop_batch

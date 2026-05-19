@@ -115,5 +115,8 @@ if __name__ == "__main__":
     parser.add_argument("-t", '--type', type=str, required=True, choices=['localShuffle3', 'localShuffle5', 'fullShuffle'], default='local3')
 
     args = parser.parse_args()
-
-    pre_process(args.input, f"training_data_{os.path.basename(args.input).split('.')[0]}_{args.type}.json", type= args.type)
+    print(os.path.splitext(args.input))
+    if '.test' in os.path.splitext(args.input):
+        pre_process(args.input, f"test_data_{os.path.basename(args.input).split('.')[0]}_{args.type}.json", type= args.type)
+    else:
+        pre_process(args.input, f"training_data_{os.path.basename(args.input).split('.')[0]}_{args.type}.json", type= args.type)
