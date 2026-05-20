@@ -142,7 +142,8 @@ def _process_long_text(text: str, model, tokenizer) -> str:
     """
     max_positions = getattr(model.config, "max_position_embeddings", _GPT2_MAX_POSITIONS)
     # Prompt overhead: "Fix this text: \nCorrected:"
-    prompt_overhead = len(tokenizer.encode("Fix this text: \nCorrected:", add_special_tokens=False))
+    prompt_template = "Fix this text: {}\nCorrected:"
+    prompt_overhead = len(tokenizer.encode(prompt_template.format("")))
     max_input_size = max_positions - prompt_overhead - 50  # ≈ 962 tokens
 
     token_len = len(tokenizer.encode(text, add_special_tokens=False))
@@ -173,7 +174,8 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
     - do_sample=True, temperature=0.3
     """
     max_positions = getattr(model.config, "max_position_embeddings", _GPT2_MAX_POSITIONS)
-    prompt_overhead = len(tokenizer.encode("Fix this text: \nCorrected:", add_special_tokens=False))
+    prompt_template = "Fix this text: {}\nCorrected:"
+    prompt_overhead = len(tokenizer.encode(prompt_template.format("")))
     max_input_size = max_positions - prompt_overhead - 50  # ≈ 962 tokens
 
     results: list[str | None] = [None] * len(texts)

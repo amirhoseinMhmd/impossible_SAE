@@ -16,5 +16,8 @@ venv/
 results/**/features/**
 *.npz
 
+# Reproducibility lock file (platform-specific, not portable across OS)
+requirements_lock.txt
+
 # IDE / tool config
 .claude/

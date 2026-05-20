@@ -1,35 +1,54 @@
+# See README Setup section for the full install sequence.
+# sae-lens and transformer-lens are installed separately to avoid
+# a pip conflict with transformers==4.53.1.
+
 # Core scientific stack
-numpy>=1.24
-pandas>=2.0
-scipy>=1.10
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.13.1
+matplotlib==3.10.1
+sympy>=1.13.3
 
 # PyTorch (GPU inference)
-torch>=2.1
-torchvision>=0.16
+# Install the CUDA build manually — pip's default index only has the CPU build:
+#   pip install torch==2.7.1 torchaudio --index-url https://download.pytorch.org/whl/cu126
+# If your driver is too old for cu126, use torch==2.6.0 with cu124 instead.
+torch==2.7.1
 torchaudio>=2.1
 
 # Hugging Face ecosystem (GPT-2 + tokenization + generation)
-transformers>=4.38
-tokenizers>=0.15
-accelerate>=0.26
-
-# Transformer interpretability stack
-transformer-lens>=1.15
-sae-lens
+# Note: transformers is pinned to 4.53.1 for correct GPT-2 recovery generation.
+# Install via the steps in the README, not directly from this file.
+accelerate==1.10.0
+huggingface-hub==0.33.2
+safetensors==0.5.3
+datasets==4.0.0
 
 # NLP / evaluation
-spacy>=3.7
-# en_core_web_trf is not pip-installable — run separately:
-#   python -m spacy download en_core_web_trf
-
-nltk>=3.8
+spacy==3.8.7
+en_core_web_trf @ https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl#sha256=272a31e9d8530d1e075351d30a462d7e80e31da23574f1b274e200f3fff35bf5
+nltk==3.9.1
 bert-score>=0.3.13
+sentence-transformers==5.1.0
+benepar==0.2.0
+stanza==1.10.1
 
-# utilities
-tqdm
-pyyaml
-scikit-learn
+# Utilities
+tqdm==4.67.1
+PyYAML==6.0.2
+scikit-learn==1.7.0
+regex==2024.11.6
+packaging==25.0
+rich==14.1.0
+typer==0.16.1
+requests==2.32.4
+sentencepiece==0.2.1
+protobuf>=6.32.1
+psutil==7.0.0
 
-# optional but often required by SAELens pipelines
+# Optional but often required by SAELens pipelines
 einops
-datasets
+xxhash==3.5.0
+pyarrow==20.0.0
+multiprocess==0.70.16
+dill==0.3.8
