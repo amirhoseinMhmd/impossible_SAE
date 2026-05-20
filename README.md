@@ -22,7 +22,7 @@ Impossible_projects/
 │   ├── metrics.py         Surface metrics: BLEU, BERTScore, dep F1, perplexity
 │   ├── build_dataset.py   Combine surface CSV + feature npz files into dataset.csv
 │   ├── plot.py            Generate all thesis figures from dataset.csv
-│   └── analysis.py        Per-layer diagnostic tool (single-layer exploration)
+│   └── qualitative.py     Export top features per condition for Neuronpedia inspection
 ├── utils/
 │   ├── utils.py           Marker constants and tokenizer helpers
 │   ├── reverse.py         partialReverse perturbation
@@ -120,6 +120,41 @@ To add Mohammadi et al. paper values to the replication table, fill in the `MOHA
 
 ---
 
+## Setup
+
+All commands are run from the **repo root**.
+
+### Install dependencies
+
+Run these commands in order — the sequence matters:
+
+```bash
+pip install torch==2.7.1 torchaudio --index-url https://download.pytorch.org/whl/cu126
+pip install -r requirements.txt
+pip uninstall torchvision -y
+pip install sae-lens==6.39.0
+pip install transformers==4.53.1 tokenizers==0.21.2
+pip install transformer-lens==3.0.0 --no-deps
+python fix_env.py
+```
+
+> **PyTorch CUDA build:** pip's default index only has the CPU-only torch build. The first command installs the CUDA 12.6 version explicitly. If your GPU driver is too old for CUDA 12.6, use `cu124` and `torch==2.6.0` instead.
+
+**Why the order matters:**
+
+1. `requirements.txt` installs all stable packages (torch, spacy, nltk, etc.)
+2. `sae-lens==6.39.0` installs sae-lens and lets it pull in a compatible `transformers` version
+3. `transformers==4.53.1 tokenizers==0.21.2` downgrades to the version required for correct GPT-2 recovery generation — this is the version the fine-tuned models were built against
+4. `transformer-lens==3.0.0 --no-deps` installs transformer-lens while bypassing its declared `transformers>=4.56` constraint (it works with 4.53.1 after the patch in step 5)
+5. `fix_env.py` patches transformer-lens to use `torch_dtype=` instead of `dtype=` when calling HuggingFace `from_pretrained()`, which is required for transformers 4.53.1 compatibility. Safe to run multiple times.
+
+> **Note:** if you have `tensorflow` installed in your environment, uninstall it before running the pipeline — it conflicts with the protobuf version used here and will crash on import:
+> ```bash
+> pip uninstall tensorflow tensorflow-estimator keras tensorboard -y
+> ```
+
+---
+
 ## Running the pipeline
 
 All commands are run from the **repo root**.
@@ -145,27 +180,6 @@ python src/run.py --phase surface
 python src/run.py --phase features --layers 6
 python src/run.py --phase features --layers all
 ```
-
-### Single-layer diagnostic
-
-`analysis.py` is a development tool for quickly inspecting one layer's output.
-It prints aggregated metrics, Spearman correlations, and saves distribution
-plots. It reads directly from the npz and surface CSV — no dataset.csv needed.
-
-```bash
-python src/analysis.py --layer 6
-python src/analysis.py --layer 6 --mode topk --topk 100 --hf-filter 0.5
-```
-
-| Argument | Default | Description |
-|---|---|---|
-| `--layer` | 6 | SAE layer to analyse |
-| `--n` | 1000 | N_SAMPLES used when running the pipeline |
-| `--pooling` | mean | Pooling strategy |
-| `--mode` | threshold | Active-feature mode (`threshold` / `topk`) |
-| `--threshold` | 0.01 | Activation threshold |
-| `--topk` | 100 | k for top-k mode |
-| `--hf-filter` | None | Filter high-frequency features (e.g. `0.5`) |
 
 ---
 

@@ -17,4 +17,4 @@ cd /home/mvdenhoorn/Impossible_projects
 
 source .venv/bin/activate
 
-CUDA_LAUNCH_BLOCKING=1 python src/run.py
+python src/run.py
