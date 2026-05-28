@@ -1,0 +1,21 @@
+feature_id,set,group,peak_layer,max_frequency,n_sentences_max,neuronpedia_url,description,category
+8656,LOST,early,0,0.7948,794,https://www.neuronpedia.org/gpt2-small/0-res-jb/8656,"Comma's, periods, dashes, 's, /, in sentences sometimes related to negative events such as crimes, or political problems.",Punctuation
+13203,LOST,early,0,0.7508,750,https://www.neuronpedia.org/gpt2-small/0-res-jb/13203,"Comma's, periods, dashes, 's, /, often in sentences seemingly from news articles.",Punctuation
+7101,LOST,early,0,0.7317,731,https://www.neuronpedia.org/gpt2-small/0-res-jb/7101,Periods - no other obvious patterns.,Punctuation
+22351,LOST,early,0,0.7007,700,https://www.neuronpedia.org/gpt2-small/0-res-jb/22351,"Comma's, often in sentences related to dates, people, organizations or brands.",Punctuation
+16162,LOST,early,1,0.6817,681,https://www.neuronpedia.org/gpt2-small/1-res-jb/16162,"Comma's, often in journalistic context, in sentences where items or clauses are listed.",Punctuation
+5457,LOST,early,1,0.6567,656,https://www.neuronpedia.org/gpt2-small/1-res-jb/5457,"Comma's after words like 'surely, undoubtedly, So, First, likewise, of course, meanwhile'.",Punctuation
+13303,LOST,early,0,0.5986,598,https://www.neuronpedia.org/gpt2-small/0-res-jb/13303,"Comma's, dashes, 's, periods. In sentences sometimes related to finance or manufacturing.",Punctuation
+14544,LOST,early,1,0.5846,584,https://www.neuronpedia.org/gpt2-small/1-res-jb/14544,Periods - no other obvious patterns.,Punctuation
+11839,LOST,early,2,0.5656,565,https://www.neuronpedia.org/gpt2-small/2-res-jb/11839,Periods - no other obvious patterns.,Punctuation
+138,LOST,early,1,0.5566,556,https://www.neuronpedia.org/gpt2-small/1-res-jb/138,"Comma's, in sentences with strong emotional or expressive impact (often contain words like 'much', 'weapon', 'kick', 'ever', 'injured', 'anything').",Punctuation
+8656,RECOVERED,early,0,0.7828,782,https://www.neuronpedia.org/gpt2-small/0-res-jb/8656,"Comma's, periods, dashes, 's, /, in sentences sometimes related to negative events such as crimes, or political problems.",Punctuation
+13203,RECOVERED,early,0,0.7237,723,https://www.neuronpedia.org/gpt2-small/0-res-jb/13203,"Comma's, periods, dashes, 's, /, often in sentences seemingly from news articles.",Punctuation
+7101,RECOVERED,early,0,0.7077,707,https://www.neuronpedia.org/gpt2-small/0-res-jb/7101,Periods - no other obvious patterns.,Punctuation
+22351,RECOVERED,early,0,0.6927,692,https://www.neuronpedia.org/gpt2-small/0-res-jb/22351,"Comma's, often in sentences related to dates, people, organizations or brands.",Punctuation
+16162,RECOVERED,early,1,0.6707,670,https://www.neuronpedia.org/gpt2-small/1-res-jb/16162,"Comma's, often in journalistic context, in sentences where items or clauses are listed.",Punctuation
+5457,RECOVERED,early,1,0.6416,641,https://www.neuronpedia.org/gpt2-small/1-res-jb/5457,"Comma's after words like 'surely, undoubtedly, So, First, likewise, of course, meanwhile'.",Punctuation
+13303,RECOVERED,early,0,0.5806,580,https://www.neuronpedia.org/gpt2-small/0-res-jb/13303,"Comma's, dashes, 's, periods. In sentences sometimes related to finance or manufacturing.",Punctuation
+14544,RECOVERED,early,1,0.5666,566,https://www.neuronpedia.org/gpt2-small/1-res-jb/14544,Periods - no other obvious patterns.,Punctuation
+138,RECOVERED,early,1,0.5516,551,https://www.neuronpedia.org/gpt2-small/1-res-jb/138,"Comma's, in sentences with strong emotional or expressive impact (often contain words like 'much', 'weapon', 'kick', 'ever', 'injured', 'anything').",Punctuation
+11839,RECOVERED,early,2,0.5345,534,https://www.neuronpedia.org/gpt2-small/2-res-jb/11839,Periods - no other obvious patterns.,Punctuation

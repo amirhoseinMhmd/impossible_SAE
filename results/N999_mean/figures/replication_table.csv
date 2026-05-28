@@ -1,25 +1,7 @@
-Dataset,Perturbation,Text,BLEU,EM,Dep-F1,BERT-F1,PPL
-BNC Spoken,Partial Reverse,Original,1.0,1.0,1.0,1.0,248.9
-BNC Spoken,Partial Reverse,Impossible,0.12,0.0,0.276,0.442,4284.3
-BNC Spoken,Partial Reverse,Recovered (ours),0.547,0.285,0.674,0.777,535.3
-BNC Spoken,Partial Reverse,Recovered (paper),,,,,
-BNC Spoken,Local Shuffle,Original,1.0,1.0,1.0,1.0,248.9
-BNC Spoken,Local Shuffle,Impossible,0.106,0.009,0.349,0.528,4521.8
-BNC Spoken,Local Shuffle,Recovered (ours),0.398,0.182,0.53,0.632,1102.8
-BNC Spoken,Local Shuffle,Recovered (paper),,,,,
-BNC Spoken,Word Hop,Original,1.0,1.0,1.0,1.0,248.9
-BNC Spoken,Word Hop,Impossible,0.636,0.445,0.757,0.887,369.4
-BNC Spoken,Word Hop,Recovered (ours),0.77,0.643,0.88,0.952,383.1
-BNC Spoken,Word Hop,Recovered (paper),,,,,
-Gutenberg,Partial Reverse,Original,1.0,1.0,1.0,1.0,146.6
-Gutenberg,Partial Reverse,Impossible,0.205,0.0,0.403,0.498,2299.8
-Gutenberg,Partial Reverse,Recovered (ours),0.823,0.516,0.858,0.891,152.7
-Gutenberg,Partial Reverse,Recovered (paper),,,,,
-Gutenberg,Local Shuffle,Original,1.0,1.0,1.0,1.0,146.6
-Gutenberg,Local Shuffle,Impossible,0.103,0.001,0.312,0.439,4920.7
-Gutenberg,Local Shuffle,Recovered (ours),0.684,0.246,0.77,0.845,229.2
-Gutenberg,Local Shuffle,Recovered (paper),,,,,
-Gutenberg,Word Hop,Original,1.0,1.0,1.0,1.0,146.6
-Gutenberg,Word Hop,Impossible,0.845,0.478,0.901,0.952,170.0
-Gutenberg,Word Hop,Recovered (ours),0.91,0.674,0.938,0.955,146.4
-Gutenberg,Word Hop,Recovered (paper),,,,,
+Dataset,Perturbation,BLEU,EM,Dep-F1,Moh. BLEU,Moh. EM,Moh. Dep-F1
+BNC Spoken,Local Shuffle,0.4,0.18,0.53,0.42,0.18,0.55
+BNC Spoken,Partial Reverse,0.55,0.28,0.67,0.55,0.29,0.66
+BNC Spoken,Word Hop,0.77,0.64,0.88,0.6,0.33,
+Gutenberg,Local Shuffle,0.68,0.25,0.77,0.69,0.25,0.75
+Gutenberg,Partial Reverse,0.82,0.52,0.86,0.82,0.52,0.87
+Gutenberg,Word Hop,0.91,0.67,0.94,0.78,0.39,
