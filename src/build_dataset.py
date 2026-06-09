@@ -1,17 +1,3 @@
-"""
-build_dataset.py — combine surface metrics and SAE features into one flat dataframe.
-
-One row per (sentence × layer). Covers all conditions (dataset × perturbation)
-and all requested SAE layers.  Output is a single CSV suitable for modelling
-and visualisation.
-
-Usage (from repo root):
-    python src/build_dataset.py                        # uses config defaults
-    python src/build_dataset.py --layers 3,6,9,12
-    python src/build_dataset.py --layers all
-    python src/build_dataset.py --threshold 0.05
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -22,8 +8,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import N_SAMPLES, POOLING, RESULTS_DIR, SAE_LAYERS
 
-
-# ── CLI ───────────────────────────────────────────────────────────────────────
+# CLI & argparsing
 
 def parse_layers(arg: str) -> list[int]:
     if arg == "all":
@@ -58,7 +43,7 @@ if not SURFACE_PATH.exists():
     sys.exit(1)
 
 
-# ── helpers ───────────────────────────────────────────────────────────────────
+# helpers
 
 def to_active(F: np.ndarray) -> np.ndarray:
     """Boolean active-feature mask, shape (n, d)."""
@@ -105,7 +90,7 @@ def sae_metrics_for_layer(F_o, F_i, F_r, layer: int) -> pd.DataFrame:
     B_i = to_active(F_i)
     B_r = to_active(F_r)
 
-    # ── lost features: in orig but not in imp ─────────────────────────────
+    # lost features: in orig but not in imp 
     lost_mask   = B_o & ~B_i
     n_lost      = lost_mask.sum(axis=1).astype(float)
     n_recovered = (lost_mask & B_r).sum(axis=1).astype(float)
@@ -116,7 +101,7 @@ def sae_metrics_for_layer(F_o, F_i, F_r, layer: int) -> pd.DataFrame:
     rec_mag_cap  = (np.minimum(F_r, F_o) * lost_mask).sum(axis=1)
     mag_recovery_rate = safe_div(rec_mag_cap, lost_mag)
 
-    # ── noise features: in imp but not in orig ────────────────────────────
+    # noise features: in imp but not in orig 
     noise_mask  = B_i & ~B_o
     n_noise     = noise_mask.sum(axis=1).astype(float)
     n_kept_noise = (noise_mask & B_r).sum(axis=1).astype(float)
@@ -127,7 +112,7 @@ def sae_metrics_for_layer(F_o, F_i, F_r, layer: int) -> pd.DataFrame:
     kept_noise_mag   = (np.minimum(F_r, F_i) * noise_mask).sum(axis=1)
     mag_contamination_rate = safe_div(kept_noise_mag, noise_mag)
 
-    # ── Jaccard ───────────────────────────────────────────────────────────
+    # Jaccard 
     J_oi = jaccard_binary(B_o, B_i)
     J_or = jaccard_binary(B_o, B_r)
     delta_J = J_or - J_oi
@@ -136,7 +121,7 @@ def sae_metrics_for_layer(F_o, F_i, F_r, layer: int) -> pd.DataFrame:
     wJ_or = jaccard_weighted(F_o, F_r)
     w_delta_J = wJ_or - wJ_oi
 
-    # ── distances ─────────────────────────────────────────────────────────
+    # distances 
     l2_oi = l2(F_o, F_i)
     l2_or = l2(F_o, F_r)
 
@@ -177,7 +162,7 @@ def sae_metrics_for_layer(F_o, F_i, F_r, layer: int) -> pd.DataFrame:
     })
 
 
-# ── load surface CSV ──────────────────────────────────────────────────────────
+# load surface CSV 
 
 df_surface = pd.read_csv(SURFACE_PATH).reset_index(drop=True)
 df_surface.index.name = "sentence_idx"
@@ -190,7 +175,7 @@ df_surface["is_passthrough"] = (df_surface["impossible"] == df_surface["original
 print(f"\nSurface CSV: {len(df_surface)} rows, {len(df_surface.columns)} columns")
 
 
-# ── build combined dataframe layer by layer ───────────────────────────────────
+# build combined dataframe layer by layer
 
 def stack_to_2d(arr: np.ndarray) -> np.ndarray:
     if arr.dtype == object:

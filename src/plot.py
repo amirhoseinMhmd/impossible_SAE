@@ -1,15 +1,3 @@
-"""
-plot.py — generate all thesis figures from dataset.csv
-
-Reads:  results/N{n}_{pooling}/dataset.csv
-Writes: results/N{n}_{pooling}/figures/
-
-Usage (from repo root):
-    python src/plot.py                 # uses config defaults
-    python src/plot.py --layer 6      # focal layer for per-layer figures
-    python src/plot.py --no-show      # save only, don't display
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -23,19 +11,20 @@ from scipy.stats import spearmanr
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import RESULTS_DIR
 
-# ── CLI ───────────────────────────────────────────────────────────────────────
+# CLI
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--layer",   type=int, default=None,
+parser.add_argument("--layer",      type=int, default=None,
                     help="Focal layer for per-layer figures (heatmap, violin, scatter). "
                          "Defaults to the median available layer.")
+parser.add_argument("--avg-layers", action="store_true",
+                    help="Average SAE metrics across all layers instead of using a single "
+                         "focal layer. Overrides --layer for per-layer figures.")
 parser.add_argument("--show", action="store_true",
                     help="Display figures interactively in addition to saving them.")
 args = parser.parse_args()
 
 DATASET_PATH = Path(RESULTS_DIR) / "dataset.csv"
-FIGURES_DIR  = Path(RESULTS_DIR) / "figures"
-FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 if not DATASET_PATH.exists():
     print(f"Error: dataset not found at {DATASET_PATH}")
@@ -45,32 +34,64 @@ if not DATASET_PATH.exists():
 df = pd.read_csv(DATASET_PATH)
 available_layers = sorted(df["layer"].unique().tolist())
 focal_layer = args.layer if args.layer is not None else available_layers[len(available_layers) // 2]
+USE_AVG = args.avg_layers
+
+# Figures subdirectory: L{n} or avg
+layer_label = "avg" if USE_AVG else f"L{focal_layer}"
+FIGURES_DIR = Path(RESULTS_DIR) / "figures" / layer_label
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+# Focal dataframe: single layer or mean across all layers
+_META_COLS = ["sentence_idx", "dataset", "perturbation",
+              "original", "impossible", "recovered", "orig_wlen", "is_passthrough"]
+_NUM_COLS  = [c for c in df.columns
+              if c not in _META_COLS + ["layer"]
+              and pd.api.types.is_numeric_dtype(df[c])]
+
+if USE_AVG:
+    df_focal = (
+        df.groupby(["sentence_idx", "dataset", "perturbation"])[_NUM_COLS]
+        .mean()
+        .reset_index()
+    )
+    _meta = (df[_META_COLS]
+             .drop_duplicates(subset=["sentence_idx", "dataset", "perturbation"]))
+    df_focal = df_focal.merge(_meta, on=["sentence_idx", "dataset", "perturbation"])
+else:
+    df_focal = df[df["layer"] == focal_layer].copy()
 
 DATASETS      = sorted(df["dataset"].unique().tolist())
-PERTURBATIONS = ["localShuffle", "partialReverse", "wordHop"]   # LS → PR → WH (supervisor order)
+# Ordered by severity of locality violation: WH (least) → PR → LS → FS (most)
+PERTURBATIONS = ["wordHop", "partialReverse", "localShuffle", "fullShuffle"]
 # keep only perturbations that are actually in the data
 PERTURBATIONS = [p for p in PERTURBATIONS if p in df["perturbation"].unique()]
 
 print(f"Dataset      : {DATASET_PATH}  ({len(df)} rows)")
 print(f"Layers       : {available_layers}")
-print(f"Focal layer  : {focal_layer}")
+print(f"Focal layer  : {'avg (all layers)' if USE_AVG else focal_layer}")
 print(f"Figures dir  : {FIGURES_DIR}\n")
 
-# ── display helpers ───────────────────────────────────────────────────────────
+# display helpers
 
 PERT_PALETTE = {
-    "partialReverse": "#1f77b4",
-    "localShuffle":   "#ff7f0e",
-    "wordHop":        "#2ca02c",
+    "wordHop":        "#2ca02c",   
+    "partialReverse": "#1f77b4",   
+    "localShuffle":   "#ff7f0e",   
+    "fullShuffle":    "#d62728",   
+}
+DATASET_PALETTE = {
+    "bnc_spoken": "#1f77b4",   
+    "gutenberg":  "#ff7f0e",   
 }
 DATASET_LABELS = {
     "gutenberg":  "Gutenberg",
     "bnc_spoken": "BNC Spoken",
 }
 PERT_LABELS = {
+    "wordHop":        "Word Hop",
     "partialReverse": "Partial Reverse",
     "localShuffle":   "Local Shuffle",
-    "wordHop":        "Word Hop",
+    "fullShuffle":    "Full Shuffle",
 }
 
 
@@ -90,17 +111,12 @@ def savefig(name: str):
     plt.close()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # EXPERIMENT 1 — Replication table
-# Columns: condition × {BLEU, EM, Dep-F1, ADL, PPL} + Mohammadi {BLEU, EM}
-# Rows: Original (ADL/PPL reference) | Impossible | Recovered (ours) | Mohammadi
-# ══════════════════════════════════════════════════════════════════════════════
 print("=" * 60)
 print("EXPERIMENT 1: REPLICATION TABLE")
 print("=" * 60)
 
-# Fill in from Table 1 of Mohammadi et al. (2025).
-# Keys: (dataset, perturbation). Values: recovered-condition BLEU and EM.
+# Values are found in Table 1 of Mohammadi et al. (2026).
 MOHAMMADI: dict[tuple[str, str], dict[str, float]] = {
     ("bnc_spoken", "localShuffle"):   {"bleu": 0.42, "em": 0.18, "dep_f1": 0.55},
     ("bnc_spoken", "partialReverse"): {"bleu": 0.55, "em": 0.29, "dep_f1": 0.66},
@@ -109,9 +125,6 @@ MOHAMMADI: dict[tuple[str, str], dict[str, float]] = {
     ("gutenberg",  "partialReverse"): {"bleu": 0.82, "em": 0.52, "dep_f1": 0.87},
     ("gutenberg",  "wordHop"):        {"bleu": 0.78, "em": 0.39, "dep_f1": np.nan},
 }
-
-# Use a single focal layer so each sentence appears exactly once
-df_focal = df[df["layer"] == focal_layer].copy()
 
 rows = []
 for ds in DATASETS:
@@ -135,9 +148,7 @@ repl_df.to_csv(FIGURES_DIR / "replication_table.csv", index=False)
 print(f"\n  Saved: replication_table.csv\n")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PLOT A — recovery rate and contamination rate across layers
-# ══════════════════════════════════════════════════════════════════════════════
+# PLOT recovery rate and contamination rate across layers
 print("Plotting A: recovery / contamination across layers …")
 
 layer_agg = (
@@ -173,9 +184,7 @@ plt.tight_layout()
 savefig("recovery_contamination_by_layer")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PLOT B — Jaccard similarity across layers
-# ══════════════════════════════════════════════════════════════════════════════
+# PLOT Jaccard similarity across layers
 print("Plotting B: Jaccard across layers …")
 
 jaccard_agg = (
@@ -211,83 +220,61 @@ plt.tight_layout()
 savefig("jaccard_by_layer")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EXPERIMENT 3 — Layer-wise dynamics: recovery rate, J(O,I), J(O,R) (1×3)
-# Plot A: Mean recovery rate by layer — one line per (perturbation × dataset)
-# Plot B: Mean J(O,I) by layer — perturbed feature similarity to original
-# Plot C: Mean J(O,R) by layer — recovered feature similarity to original
-# Color  = perturbation (consistent palette)
-# Style  = dataset (solid = BNC, dashed = Gutenberg)
-# ══════════════════════════════════════════════════════════════════════════════
-print("Plotting Exp 3: layer-wise dynamics …")
+# EXPERIMENT 3 Layer-wise dynamics
+print("Plotting Exp 3: layer-wise dynamics (1×2 grid) …")
 
 layer_agg_full = (
     df.groupby(["layer", "dataset", "perturbation"])[
-        ["recovery_rate", "delta_J", "J_orig_imp", "J_orig_rec"]
+        ["J_orig_imp", "J_orig_rec"]
     ]
     .mean()
     .reset_index()
 )
 
-DS_LINESTYLES = {ds: ls for ds, ls in zip(DATASETS, ["-", "--"])}
+DS_LINESTYLES = {"bnc_spoken": "-", "gutenberg": "--"}
 
-fig, (ax_a, ax_b, ax_c) = plt.subplots(1, 3, figsize=(18, 5))
+fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(14, 5), sharey=True, sharex=True)
 fig.suptitle("")
 
 for pt in PERTURBATIONS:
-    color = PERT_PALETTE[pt]
     for ds in DATASETS:
         sub = layer_agg_full[
             (layer_agg_full["dataset"] == ds) &
             (layer_agg_full["perturbation"] == pt)
         ].sort_values("layer")
-        lbl = f"{PERT_LABELS[pt]} - {DATASET_LABELS.get(ds, ds)}"
+        lbl = f"{PERT_LABELS[pt]} — {DATASET_LABELS[ds]}"
         ls  = DS_LINESTYLES[ds]
+        ax_a.plot(sub["layer"], sub["J_orig_imp"],
+                  color=PERT_PALETTE[pt], linestyle=ls, marker="o",
+                  markersize=3.5, linewidth=1.8, label=lbl)
+        ax_b.plot(sub["layer"], sub["J_orig_rec"],
+                  color=PERT_PALETTE[pt], linestyle=ls, marker="o",
+                  markersize=3.5, linewidth=1.8, label=lbl)
 
-        ax_a.plot(sub["layer"], sub["recovery_rate"],
-                  color=color, linestyle=ls, marker="o", markersize=3.5,
-                  linewidth=1.8, label=lbl)
-        ax_b.plot(sub["layer"], sub["J_orig_imp"],
-                  color=color, linestyle=ls, marker="o", markersize=3.5,
-                  linewidth=1.8, label=lbl)
-        ax_c.plot(sub["layer"], sub["J_orig_rec"],
-                  color=color, linestyle=ls, marker="o", markersize=3.5,
-                  linewidth=1.8, label=lbl)
+for ax, ylabel, letter in [
+    (ax_a, "Mean J(O, I)", "a"),
+    (ax_b, "Mean J(O, R)", "b"),
+]:
+    ax.set_xlabel("Layer", fontsize=12)
+    ax.set_ylabel(ylabel, fontsize=12)
+    ax.set_xticks(available_layers)
+    ax.tick_params(labelsize=11)
+    ax.set_ylim(0, 1)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    label_panel(ax, letter, offset=-0.16)
 
-ax_a.set_xlabel("Layer")
-ax_a.set_ylabel("Mean Recovery Rate")
-ax_a.set_title("")
-ax_a.set_xticks(available_layers)
-ax_a.set_ylim(0, 1)
-ax_a.legend(fontsize=7, ncol=2, loc="lower right", handlelength=3)
-label_panel(ax_a, "a", title="Recovery Rate by Layer", offset=-0.18)
+handles, labels = ax_a.get_legend_handles_labels()
+fig.legend(handles, labels,
+           loc="lower center", ncol=4, fontsize=9,
+           handlelength=3, frameon=False,
+           bbox_to_anchor=(0.5, -0.01))
 
-ax_b.set_xlabel("Layer")
-ax_b.set_ylabel("Mean J(O, I)")
-ax_b.set_title("")
-ax_b.set_xticks(available_layers)
-ax_b.set_ylim(0, 1)
-ax_b.legend(fontsize=7, ncol=2, loc="upper right", handlelength=3)
-label_panel(ax_b, "b", title="Perturbed Feature Similarity by Layer", offset=-0.18)
-
-ax_c.set_xlabel("Layer")
-ax_c.set_ylabel("Mean J(O, R)")
-ax_c.set_title("")
-ax_c.set_xticks(available_layers)
-ax_c.set_ylim(0, 1)
-ax_c.legend(fontsize=7, ncol=2, loc="upper right", handlelength=3)
-label_panel(ax_c, "c", title="Recovered Feature Similarity by Layer", offset=-0.18)
-
-plt.tight_layout()
+plt.tight_layout(rect=[0, 0.10, 1, 1])
 savefig("exp3_layer_dynamics")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EXPERIMENT 4 — Spearman correlation heatmap (SAE vs surface metrics)
-# SAE rows:    Recovery Rate | Contamination Rate | ΔJ
-# Surface cols: BLEU | EM | Dep-F1 | BERTScore-F1
-# One panel per perturbation; * = p < 0.05, ** = p < 0.01
-# ══════════════════════════════════════════════════════════════════════════════
+# (unused) EXPERIMENT Spearman correlation heatmap
 print("Plotting Exp 4: correlation heatmap …")
 
 SAE_METRICS  = ["recovery_rate", "contamination_rate", "delta_J"]
@@ -338,59 +325,62 @@ for col, pt in enumerate(PERTURBATIONS):
     ax.set_xticklabels(ax.get_xticklabels(), rotation=0)
     if col > 0:
         ax.set_ylabel("")
-    label_panel(ax, "abc"[col], title=PERT_LABELS.get(pt, pt), offset=-0.18)
+    label_panel(ax, "abcd"[col], title=PERT_LABELS.get(pt, pt), offset=-0.18)
 
 plt.tight_layout()
 savefig("correlation_heatmap")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EXPERIMENT 2 — Recovery & contamination rate distributions (2×2 violin grid)
-# Rows: Recovery Rate (top) | Contamination Rate (bottom)
-# Cols: BNC Spoken | Gutenberg
-# X-axis: perturbation (LS → PR → WH)
-# ══════════════════════════════════════════════════════════════════════════════
+# EXPERIMENT 2 Recovery & contamination rate distributions
 print("Plotting Exp 2: recovery & contamination distributions …")
 
-pert_order  = [PERT_LABELS[p] for p in PERTURBATIONS]
-pert_colors = {PERT_LABELS[p]: PERT_PALETTE[p] for p in PERTURBATIONS}
+pert_order_labels = [PERT_LABELS[p] for p in PERTURBATIONS]
 
 VIOLIN_METRICS = [
-    ("recovery_rate",      "Recovery Rate",      1.0),
-    ("contamination_rate", "Contamination Rate", 0.0),
+    ("recovery_rate",      "Recovery Rate",      1.0, "a"),
+    ("contamination_rate", "Contamination Rate", 0.0, "b"),
 ]
 
-n_panels = len(VIOLIN_METRICS) * len(DATASETS)
-fig, axes = plt.subplots(1, n_panels, figsize=(3.5 * n_panels, 4), sharey=False)
+# Build long-format dataframe with labelled columns
+df_viol = df_focal[["dataset", "perturbation", "recovery_rate", "contamination_rate"]].copy()
+df_viol["Perturbation"] = df_viol["perturbation"].map(PERT_LABELS)
+df_viol["Dataset"]      = df_viol["dataset"].map(DATASET_LABELS)
+dataset_order = [DATASET_LABELS[ds] for ds in DATASETS]
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 5), sharey=False)
 fig.suptitle("")
 
-panels = [(metric_col, metric_label, ref_line, ds)
-          for (metric_col, metric_label, ref_line) in VIOLIN_METRICS
-          for ds in DATASETS]
-
-for col, (metric_col, metric_label, ref_line, ds) in enumerate(panels):
-    ax  = axes[col]
-    sub = df_focal[df_focal["dataset"] == ds][["perturbation", metric_col]].dropna().copy()
-    sub["perturbation"] = sub["perturbation"].map(PERT_LABELS)
-    sns.violinplot(data=sub, x="perturbation", y=metric_col,
-                   order=pert_order, palette=pert_colors,
-                   inner="box", ax=ax)
+for ax, (metric_col, metric_label, ref_line, letter) in zip(axes, VIOLIN_METRICS):
+    sub = df_viol[["Perturbation", "Dataset", metric_col]].dropna()
+    sns.violinplot(
+        data=sub,
+        x="Perturbation", y=metric_col, hue="Dataset",
+        order=pert_order_labels, hue_order=dataset_order,
+        palette={"BNC Spoken": DATASET_PALETTE["bnc_spoken"],
+                 "Gutenberg":  DATASET_PALETTE["gutenberg"]},
+        inner="box", cut=0, width=0.85, linewidth=0.8,
+        inner_kws={"box_width": 4, "whis_width": 1.2, "color": "#2a2a2a"},
+        ax=ax,
+    )
     ax.axhline(ref_line, color="grey", linestyle="--", linewidth=0.9)
-    ax.set_title("")
-    ax.set_xlabel("")
-    ax.set_ylabel(metric_label if col == 0 or col == 2 else "")
     ax.set_ylim(-0.05, 1.05)
-    ax.tick_params(axis="x", labelrotation=15)
-    short_title = f"{metric_label} - {DATASET_LABELS.get(ds, ds)}"
-    label_panel(ax, "abcd"[col], title=short_title, offset=-0.38)
+    ax.set_xlabel("")
+    ax.set_ylabel(metric_label, fontsize=11)
+    ax.tick_params(axis="x", labelrotation=10, labelsize=10)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    # legend only on first panel
+    if letter == "a":
+        ax.legend(title="", fontsize=9, loc="lower left")
+    else:
+        ax.get_legend().remove()
+    label_panel(ax, letter, title=metric_label, offset=-0.18)
 
 plt.tight_layout()
 savefig("exp2_violin")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PLOT G — exploratory: recovery_rate vs surface metrics
-# ══════════════════════════════════════════════════════════════════════════════
+# PLOT exploratory: recovery_rate vs surface metrics
 print("Plotting G: scatter — recovery rate vs surface metrics …")
 
 SCATTER_PAIRS = [
@@ -400,7 +390,7 @@ SCATTER_PAIRS = [
 
 fig, axes = plt.subplots(len(DATASETS), len(SCATTER_PAIRS),
                          figsize=(5 * len(SCATTER_PAIRS), 4 * len(DATASETS)))
-fig.suptitle(f"Recovery rate vs surface metrics  (layer {focal_layer})", fontsize=13)
+fig.suptitle(f"Recovery rate vs surface metrics  ({layer_label})", fontsize=13)
 
 for r, ds in enumerate(DATASETS):
     for c, (surf_col, surf_label) in enumerate(SCATTER_PAIRS):
@@ -422,10 +412,8 @@ for r, ds in enumerate(DATASETS):
 plt.tight_layout()
 savefig("scatter_recovery_vs_surface")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EMPIRICAL CHECK 1 — active feature counts across layers
+# active feature counts across layers
 # Shows how perturbation changes the size of the active feature set.
-# ══════════════════════════════════════════════════════════════════════════════
 print("Plotting: active feature counts across layers …")
 
 active_agg = (
@@ -460,15 +448,12 @@ plt.tight_layout()
 savefig("active_feature_counts_by_layer")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EMPIRICAL CHECK 2 — sentence length vs recovery rate
-# Reveals whether long sentences are harder to recover (known issue with
-# Gutenberg sentences causing repetitive output in the recovery model).
-# ══════════════════════════════════════════════════════════════════════════════
+# sentence length vs recovery rate
+# Reveals whether long sentences are harder to recover
 print("Plotting: sentence length vs recovery rate …")
 
 fig, axes = plt.subplots(1, len(DATASETS), figsize=(5.5 * len(DATASETS), 4.5), sharey=True)
-fig.suptitle(f"Sentence length vs recovery rate  (layer {focal_layer})", fontsize=13)
+fig.suptitle(f"Sentence length vs recovery rate  ({layer_label})", fontsize=13)
 
 for col, ds in enumerate(DATASETS):
     ax = axes[col]
@@ -490,23 +475,20 @@ plt.tight_layout()
 savefig("sentence_length_vs_recovery")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EMPIRICAL CHECK 3 — n_lost distribution per perturbation
-# How many features are actually lost? Distributions with many zeros mean
-# recovery_rate means little for those sentences.
-# ══════════════════════════════════════════════════════════════════════════════
+# n_lost distribution per perturbation
 print("Plotting: n_lost distributions …")
 
 fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 5), sharey=True)
-fig.suptitle(f"Lost feature count distribution by perturbation  (layer {focal_layer})", fontsize=13)
+fig.suptitle(f"Lost feature count distribution by perturbation  ({layer_label})", fontsize=13)
 
 for col, ds in enumerate(DATASETS):
     ax  = axes[col]
     sub = df_focal[df_focal["dataset"] == ds][["perturbation", "n_lost"]].dropna().copy()
     sub["perturbation"] = sub["perturbation"].map(PERT_LABELS)
     sns.violinplot(data=sub, x="perturbation", y="n_lost",
-                   order=pert_order, palette=pert_colors,
-                   inner="box", ax=ax)
+                   order=pert_order_labels, palette={PERT_LABELS[p]: PERT_PALETTE[p] for p in PERTURBATIONS},
+                   inner="box", inner_kws={"box_width": 4, "whis_width": 1.2, "color": "#2a2a2a"},
+                   ax=ax)
     ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
     ax.set_xlabel("")
     ax.set_ylabel("n_lost" if col == 0 else "")
@@ -516,15 +498,11 @@ plt.tight_layout()
 savefig("lost_feature_distributions")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EMPIRICAL CHECK 4 — weighted vs binary recovery rate scatter
-# If they diverge, a few large activations are dominating the weighted metric.
-# Should lie roughly on the diagonal; systematic deviations are informative.
-# ══════════════════════════════════════════════════════════════════════════════
+# weighted vs binary recovery rate scatter
 print("Plotting: weighted vs binary recovery rate …")
 
 fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 4.5), sharey=True)
-fig.suptitle(f"Binary vs magnitude-weighted recovery rate  (layer {focal_layer})", fontsize=13)
+fig.suptitle(f"Binary vs magnitude-weighted recovery rate  ({layer_label})", fontsize=13)
 
 for col, ds in enumerate(DATASETS):
     ax = axes[col]
@@ -549,23 +527,20 @@ plt.tight_layout()
 savefig("weighted_vs_binary_recovery")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EMPIRICAL CHECK 5 — ΔJ distribution per perturbation
-# Positive = recovery pulled the representation back toward original.
-# How consistent is this, and does it vary by perturbation type?
-# ══════════════════════════════════════════════════════════════════════════════
+# ΔJ distribution per perturbation
 print("Plotting: delta-J distributions …")
 
 fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 5), sharey=True)
-fig.suptitle(f"ΔJ distribution by perturbation  (layer {focal_layer})", fontsize=13)
+fig.suptitle(f"ΔJ distribution by perturbation  ({layer_label})", fontsize=13)
 
 for col, ds in enumerate(DATASETS):
     ax  = axes[col]
     sub = df_focal[df_focal["dataset"] == ds][["perturbation", "delta_J"]].dropna().copy()
     sub["perturbation"] = sub["perturbation"].map(PERT_LABELS)
     sns.violinplot(data=sub, x="perturbation", y="delta_J",
-                   order=pert_order, palette=pert_colors,
-                   inner="box", ax=ax)
+                   order=pert_order_labels, palette={PERT_LABELS[p]: PERT_PALETTE[p] for p in PERTURBATIONS},
+                   inner="box", inner_kws={"box_width": 4, "whis_width": 1.2, "color": "#2a2a2a"},
+                   ax=ax)
     ax.axhline(0, color="red", linestyle="--", linewidth=0.9)
     ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
     ax.set_xlabel("")
@@ -574,5 +549,90 @@ for col, ds in enumerate(DATASETS):
 
 plt.tight_layout()
 savefig("delta_j_distributions")
+
+# APPENDIX — WordHop passthrough analysis
+print("Plotting appendix: WordHop passthrough analysis …")
+
+if "wordHop" in PERTURBATIONS:
+    wh_avg   = df_focal[df_focal["perturbation"] == "wordHop"].copy()
+    wh_layer = df[df["perturbation"] == "wordHop"].copy()
+
+    PT_PALETTE = {"All": "#1f77b4", "No passthrough": "#ff7f0e"}
+    PT_ORDER   = ["All", "No passthrough"]
+
+    VIOLIN_METRICS_PT = [
+        ("recovery_rate",      "Recovery Rate",      1.0),
+        ("contamination_rate", "Contamination Rate", 0.0),
+    ]
+
+    fig, axes = plt.subplots(
+        len(DATASETS), 3,
+        figsize=(14, 4.2 * len(DATASETS)),
+        gridspec_kw={"width_ratios": [1, 1, 2]},
+    )
+    fig.suptitle("")
+
+    _letters  = "abcdefgh"
+    _panel    = 0
+
+    for r, ds in enumerate(DATASETS):
+        ds_label = DATASET_LABELS.get(ds, ds)
+
+        # Violin panels 
+        for c, (col, label, ref) in enumerate(VIOLIN_METRICS_PT):
+            ax = axes[r, c]
+
+            sub_all  = wh_avg[wh_avg["dataset"] == ds][[col]].copy()
+            sub_all["Condition"] = "All"
+            sub_nopt = wh_avg[(wh_avg["dataset"] == ds) & (~wh_avg["is_passthrough"])][[col]].copy()
+            sub_nopt["Condition"] = "No passthrough"
+            sub = pd.concat([sub_all, sub_nopt], ignore_index=True).dropna()
+
+            sns.violinplot(data=sub, x="Condition", y=col, hue="Condition",
+                           order=PT_ORDER, palette=PT_PALETTE, legend=False,
+                           inner="box", ax=ax)
+            ax.axhline(ref, color="grey", linestyle="--", linewidth=0.9)
+            ax.set_ylim(-0.05, 1.05)
+            ax.set_xlabel("")
+            ax.set_ylabel(label if c == 0 else "")
+            ax.tick_params(axis="x", labelrotation=10)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            label_panel(ax, _letters[_panel],
+                        title=f"{label} — {ds_label}", offset=-0.28)
+            _panel += 1
+
+        # J per-layer line plot 
+        ax = axes[r, 2]
+
+        for pt_flag, cond_label, ls in [(None, "All", "-"), (False, "No passthrough", "--")]:
+            sub = wh_layer[wh_layer["dataset"] == ds]
+            if pt_flag is not None:
+                sub = sub[sub["is_passthrough"] == pt_flag]
+            agg = sub.groupby("layer")[["J_orig_imp", "J_orig_rec"]].mean().reset_index()
+
+            ax.plot(agg["layer"], agg["J_orig_imp"],
+                    color="#ff7f0e", linestyle=ls, marker="o", markersize=3.5,
+                    linewidth=1.8, label=f"J(O,I) — {cond_label}")
+            ax.plot(agg["layer"], agg["J_orig_rec"],
+                    color="#1f77b4", linestyle=ls, marker="s", markersize=3.5,
+                    linewidth=1.8, label=f"J(O,R) — {cond_label}")
+
+        ax.set_xlabel("Layer")
+        ax.set_ylabel("Jaccard similarity")
+        ax.set_xticks(available_layers)
+        ax.set_ylim(0, 1.05)
+        ax.legend(fontsize=7.5, handlelength=3, loc="lower left")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        label_panel(ax, _letters[_panel],
+                    title=f"J(O,I) and J(O,R) by Layer — {ds_label}", offset=-0.28)
+        _panel += 1
+
+    plt.tight_layout(rect=[0, 0.05, 1, 1])
+    savefig("appendix_wordhop_passthrough")
+else:
+    print("  Skipped (wordHop not in data).")
+
 
 print(f"\nDone. All figures saved to {FIGURES_DIR}")

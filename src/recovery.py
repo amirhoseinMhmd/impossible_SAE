@@ -15,11 +15,6 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 _GPT2_MAX_POSITIONS = 1024
 
 # Maps model vocab size → marker tokens added during fine-tuning.
-# The the-amirhosein models do not ship a saved tokenizer, so we reconstruct
-# the correct one from the model's vocab size.
-#   localShuffle   vocab 50257 — no markers
-#   partialReverse vocab 50258 — MARKER_REV added
-#   wordHop        vocab 50259 — MARKER_HOP_SING + MARKER_HOP_PLUR added
 _VOCAB_TO_MARKERS = {
     50257: [],
     50258: [MARKER_REV],
@@ -29,10 +24,6 @@ _VOCAB_TO_MARKERS = {
 
 def load_translation_model(model_name: str):
     """Load a recovery model with a tokenizer matched to its training vocab.
-
-    The the-amirhosein model repos do not contain a valid saved tokenizer
-    (vocab size comes back as 1), so we detect the correct vocab size from
-    the model config and reconstruct the tokenizer from scratch.
     """
     cfg = AutoConfig.from_pretrained(model_name)
     model_vocab_size = cfg.vocab_size
@@ -54,12 +45,10 @@ def load_translation_model(model_name: str):
     return tokenizer, model
 
 
-# ── chunk helpers (mirrors supervisor's finetune.py) ─────────────────────────
+# chunk helpers 
 
 def _split_into_chunks(text: str, tokenizer, max_chunk_size: int, overlap: int = 100) -> list[str]:
-    """Split text into overlapping token-level chunks.
-
-    Mirrors supervisor's split_into_chunks().  Returns a list of decoded
+    """Split text into overlapping token-level chunks.Returns a list of decoded
     string chunks; if the text is already short enough, returns [text].
     """
     tokens = tokenizer.encode(text, add_special_tokens=False)
@@ -80,10 +69,7 @@ def _split_into_chunks(text: str, tokenizer, max_chunk_size: int, overlap: int =
 
 
 def _merge_chunks(chunks: list[str]) -> str:
-    """Join recovered chunks with a single space.
-
-    Mirrors supervisor's merge_chunks().
-    """
+    """Join recovered chunks with a single space."""
     if not chunks:
         return ""
     if len(chunks) == 1:
@@ -95,9 +81,7 @@ def _merge_chunks(chunks: list[str]) -> str:
 
 
 def _process_single_chunk(text: str, model, tokenizer) -> str:
-    """Recover one short text without batching.
-
-    Mirrors supervisor's process_single_chunk().  Used for texts that are
+    """Recover one short text without batching. Used for texts that are
     individually too long to include in a padded batch, and for each piece
     produced by the chunker.
     """
@@ -134,9 +118,7 @@ def _process_single_chunk(text: str, model, tokenizer) -> str:
 
 
 def _process_long_text(text: str, model, tokenizer) -> str:
-    """Recover a text that may be too long for batched generation.
-
-    Mirrors supervisor's process_long_text().  Texts that fit within
+    """Recover a text that may be too long for batched generation. Texts that fit within
     max_input_size are processed in one shot; longer texts are chunked,
     each chunk recovered independently, then merged.
     """
@@ -155,23 +137,14 @@ def _process_long_text(text: str, model, tokenizer) -> str:
     return _merge_chunks(recovered_chunks)
 
 
-# ── main entry point ──────────────────────────────────────────────────────────
+# main entry point
 
 def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
     """Recover a batch of perturbed texts.
-
-    Mirrors supervisor's generate_full_samples() strategy:
-    1. Separate texts into "short" (fit in a padded batch) vs "long" (need
-       chunked single-item processing).
+    1. Separate texts into "short" vs "long" 
     2. Sort short texts by token length before batching to minimise padding.
     3. Process long texts one at a time via _process_long_text().
     4. Batch short texts with left-padding (already set on the tokenizer).
-
-    Generation settings match supervisor's _batched_generate_predictions():
-    - truncation=True (safety net; all short texts are already under the limit)
-    - max_new_tokens = max(input_token_lengths) + 5, capped by position budget
-    - min_new_tokens = min(input_token_lengths) - 5, clamped to [1, max_new]
-    - do_sample=True, temperature=0.3
     """
     max_positions = getattr(model.config, "max_position_embeddings", _GPT2_MAX_POSITIONS)
     prompt_template = "Fix this text: {}\nCorrected:"
@@ -180,9 +153,9 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
 
     results: list[str | None] = [None] * len(texts)
 
-    # ── 1. Separate short vs long ────────────────────────────────────────────
-    short = []  # (original_idx, text, token_len)
-    long  = []  # (original_idx, text)
+    # Separate short vs long
+    short = []  
+    long  = []  
 
     for i, text in enumerate(texts):
         token_len = len(tokenizer.encode(text, add_special_tokens=False))
@@ -191,7 +164,7 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
         else:
             long.append((i, text))
 
-    # ── 2. Process long texts one by one with chunking ───────────────────────
+    # Process long texts one by one with chunking 
     for i, text in long:
         try:
             results[i] = _process_long_text(text, model, tokenizer)
@@ -202,7 +175,7 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
     if torch.cuda.is_available() and long:
         torch.cuda.synchronize()
 
-    # ── 3. Sort short texts by token length (minimises padding) ─────────────
+    # Sort short texts by token length (minimises padding) 
     short.sort(key=lambda x: x[2])
 
     if short:
@@ -215,8 +188,6 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
             truncation=True, max_length=max_positions,
         ).to(device)
 
-        # Use attention_mask sum (= actual token count, ignoring left-padding)
-        # to compute the position budget — mirrors supervisor exactly.
         input_len   = int(inputs["attention_mask"].sum(dim=1).max().item())
         text_lengths = [x[2] for x in short]
         max_new = min(max(text_lengths) + 5, max_positions - input_len - 1)
@@ -254,7 +225,7 @@ def recover_batch(model, tokenizer, texts: list[str]) -> list[str]:
                     tail = d
                 results[idx] = tail.strip()
 
-    return results  # type: ignore[return-value]  — all slots filled above
+    return results  
 
 
 def unload(model):

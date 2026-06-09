@@ -32,11 +32,7 @@ def _triples(doc) -> set:
 
 
 def compute_dep_metrics_docs(orig_doc, pred_doc) -> dict:
-    """Return ADL and dep-triple F1 from pre-parsed spaCy docs.
-
-    Use this in the pipeline after batch-parsing with nlp.pipe() so that
-    en_core_web_trf runs in batch mode rather than one sentence at a time.
-    """
+    """Return ADL and dep-triple F1 from pre-parsed spaCy docs."""
     g, p = _triples(orig_doc), _triples(pred_doc)
     if not g or not p:
         dep_f1 = 0.0
@@ -54,11 +50,7 @@ def compute_dep_metrics_docs(orig_doc, pred_doc) -> dict:
 
 
 def compute_dep_metrics(orig_text: str, pred_text: str, nlp) -> dict:
-    """Parse both texts and return ADL and dep-triple F1.
-
-    Convenience wrapper for single-sentence use (e.g. analysis scripts).
-    For the pipeline, prefer compute_dep_metrics_docs() with nlp.pipe() batching.
-    """
+    """Convenience wrapper for single-sentence use"""
     return compute_dep_metrics_docs(nlp(orig_text), nlp(pred_text))
 
 

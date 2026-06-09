@@ -1,5 +1,5 @@
 """
-qualitative.py — export the most consistently lost/recovered SAE features
+qualitative_manual.py — export the most consistently lost/recovered SAE features
 for manual inspection on Neuronpedia.
 
 Single-layer mode (default):
@@ -17,16 +17,19 @@ Layer-group mode (--layer-groups):
   averaged across all layers in the group before filtering.
 
 Output:
-    Single-layer: results/N{n}_{pooling}/qualitative/L{layer}/{dataset}_{perturbation}.csv
-    Layer-groups: results/N{n}_{pooling}/qualitative/groups/{dataset}_{perturbation}_{group}.csv
+    results/N{n}_{pooling}/qualitative.csv
+
+  Columns: dataset, perturbation, feature_id, set, group, peak_layer,
+           max_frequency, n_sentences_max, neuronpedia_url,
+           description (fill manually), category (fill manually)
 
 Usage (from project root):
-    python src/qualitative.py                            # gutenberg, auto layer
-    python src/qualitative.py --layer 3                  # gutenberg, layer 3
-    python src/qualitative.py --layer-groups             # gutenberg, all layer groups
-    python src/qualitative.py --layer-groups --min-freq-lost 0.4 --min-freq-rec 0.3
-    python src/qualitative.py --dataset bnc_spoken       # bnc_spoken, auto layer
-    python src/qualitative.py --top-n 20 --min-freq 0.6
+    python src/qualitative_manual.py                            # gutenberg, auto layer
+    python src/qualitative_manual.py --layer 3                  # gutenberg, layer 3
+    python src/qualitative_manual.py --layer-groups             # gutenberg, all layer groups
+    python src/qualitative_manual.py --layer-groups --min-freq-lost 0.4 --min-freq-rec 0.3
+    python src/qualitative_manual.py --dataset bnc_spoken       # bnc_spoken, auto layer
+    python src/qualitative_manual.py --top-n 20 --min-freq 0.6
 """
 
 import argparse
@@ -194,6 +197,8 @@ def build_csv(
     rows = []
     for fid, freq in zip(ids_lost, freqs_lost):
         rows.append({
+            "dataset":         dataset,
+            "perturbation":    perturbation,
             "feature_id":      int(fid),
             "set":             "LOST",
             "n_sentences":     int(round(freq * n_sent)),
@@ -204,6 +209,8 @@ def build_csv(
         })
     for fid, freq in zip(ids_recovered, freqs_recovered):
         rows.append({
+            "dataset":         dataset,
+            "perturbation":    perturbation,
             "feature_id":      int(fid),
             "set":             "RECOVERED",
             "n_sentences":     int(round(freq * n_sent)),
@@ -307,6 +314,8 @@ def build_csv_group(
     for fid, freq in zip(ids_lost, freqs_lost):
         peak = int(peak_layer_lost[fid])
         rows.append({
+            "dataset":         dataset,
+            "perturbation":    perturbation,
             "feature_id":      int(fid),
             "set":             "LOST",
             "group":           group_name,
@@ -320,6 +329,8 @@ def build_csv_group(
     for fid, freq in zip(ids_recovered, freqs_recovered):
         peak = int(peak_layer_rec[fid])
         rows.append({
+            "dataset":         dataset,
+            "perturbation":    perturbation,
             "feature_id":      int(fid),
             "set":             "RECOVERED",
             "group":           group_name,
@@ -406,13 +417,13 @@ def main():
 
     # ── layer-group mode ──────────────────────────────────────────────────────
     if args.layer_groups:
-        out_dir = run_dir / "qualitative" / "groups"
-        os.makedirs(out_dir, exist_ok=True)
+        out_path = run_dir / "qualitative.csv"
         print(f"\nLayer-group mode")
         print(f"Settings: min_freq_lost={args.min_freq_lost:.0%} | "
               f"min_freq_rec={args.min_freq_rec:.0%} | top_n={args.top_n}")
-        print(f"Output:   {out_dir}\n")
+        print(f"Output:   {out_path}\n")
 
+        all_dfs = []
         for dataset in datasets:
             for perturbation in args.perturbation:
                 for group_name, layers in LAYER_GROUPS.items():
@@ -425,11 +436,21 @@ def main():
                         top_n=args.top_n,
                     )
                     if df is not None:
-                        fname = out_dir / f"{dataset}_{perturbation}_{group_name}.csv"
-                        df.to_csv(fname, index=False)
-                        print(f"  Saved → {fname}")
+                        all_dfs.append(df)
 
-        print("\nDone. Open the CSVs, click the Neuronpedia links, and fill in description + category.")
+        if all_dfs:
+            df_combined = pd.concat(all_dfs, ignore_index=True)
+            if out_path.exists():
+                answer = input(f"\n{out_path} already exists. Overwrite? [y/N] ").strip().lower()
+                if answer != "y":
+                    print("Aborted — existing file kept.")
+                    return
+            df_combined.to_csv(out_path, index=False)
+            print(f"\nSaved {len(df_combined)} rows to {out_path}")
+        else:
+            print("\nNo features found above threshold — nothing written.")
+
+        print("Done. Open the CSV, click the Neuronpedia links, and fill in description + category.")
         return
 
     # ── single-layer mode ─────────────────────────────────────────────────────
@@ -440,12 +461,12 @@ def main():
         print("Auto-selecting layer...")
         layer = auto_select_layer(run_dir, datasets)
 
-    out_dir = run_dir / "qualitative" / f"L{layer}"
-    os.makedirs(out_dir, exist_ok=True)
+    out_path = run_dir / "qualitative.csv"
 
     print(f"\nSettings: layer={layer} | min_freq={args.min_freq:.0%} | top_n={args.top_n}")
-    print(f"Output:   {out_dir}\n")
+    print(f"Output:   {out_path}\n")
 
+    all_dfs = []
     for dataset in datasets:
         for perturbation in args.perturbation:
             print(f"[{dataset} / {perturbation}]")
@@ -456,11 +477,21 @@ def main():
                 top_n=args.top_n,
             )
             if df is not None:
-                fname = out_dir / f"{dataset}_{perturbation}.csv"
-                df.to_csv(fname, index=False)
-                print(f"  Saved → {fname}")
+                all_dfs.append(df)
 
-    print("\nDone. Open the CSVs, click the Neuronpedia links, and fill in description + category.")
+    if all_dfs:
+        df_combined = pd.concat(all_dfs, ignore_index=True)
+        if out_path.exists():
+            answer = input(f"\n{out_path} already exists. Overwrite? [y/N] ").strip().lower()
+            if answer != "y":
+                print("Aborted — existing file kept.")
+                return
+        df_combined.to_csv(out_path, index=False)
+        print(f"\nSaved {len(df_combined)} rows to {out_path}")
+    else:
+        print("\nNo features found above threshold — nothing written.")
+
+    print("Done. Open the CSV, click the Neuronpedia links, and fill in description + category.")
 
 
 if __name__ == "__main__":

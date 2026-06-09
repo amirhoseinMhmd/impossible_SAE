@@ -1,0 +1,9 @@
+Dataset,Perturbation,BLEU,EM,Dep-F1,Moh. BLEU,Moh. EM,Moh. Dep-F1
+BNC Spoken,Word Hop,0.77,0.64,0.88,0.6,0.33,
+BNC Spoken,Partial Reverse,0.55,0.29,0.67,0.55,0.29,0.66
+BNC Spoken,Local Shuffle,0.41,0.18,0.53,0.42,0.18,0.55
+BNC Spoken,Full Shuffle,0.42,0.23,0.51,,,
+Gutenberg,Word Hop,0.91,0.67,0.94,0.78,0.39,
+Gutenberg,Partial Reverse,0.83,0.52,0.86,0.82,0.52,0.87
+Gutenberg,Local Shuffle,0.68,0.25,0.76,0.69,0.25,0.75
+Gutenberg,Full Shuffle,0.04,0.01,0.14,,,

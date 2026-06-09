@@ -19,5 +19,8 @@ results/**/features/**
 # Reproducibility lock file (platform-specific, not portable across OS)
 requirements_lock.txt
 
+# Auto-generated caches
+results/**/.neuronpedia_cache/
+
 # IDE / tool config
 .claude/

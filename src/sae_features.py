@@ -14,8 +14,7 @@ from config import OBSERVER_MODEL, SAE_RELEASE, POOLING
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-# Standard GPT-2 tokenizer — same vocab as HookedTransformer uses internally.
-# Markers are not special tokens here; they tokenize as byte-level fragments.
+# Standard GPT-2 tokenizer; markers tokenize as byte-level fragments
 _tokenizer = GPT2TokenizerFast.from_pretrained("gpt2")
 
 # Pre-compute the byte-level token ID sequences for each marker so we can
@@ -49,7 +48,7 @@ def load_sae(layer: int) -> SAE:
 def _build_keep_mask(token_ids: list[int]) -> torch.BoolTensor:
     """Return a boolean tensor (True = include in pooling) for a token sequence.
 
-    Position 0 (BOS) is always excluded — it is the same token across all
+    Position 0 (BOS) is always excluded since it is the same token across all
     conditions and carries no sentence-specific information.
     Marker token positions are also excluded.
     """
@@ -68,11 +67,6 @@ def _build_keep_mask(token_ids: list[int]) -> torch.BoolTensor:
 def pool_features(activations: torch.Tensor, strategy: str, keep_mask: torch.BoolTensor) -> np.ndarray:
     """
     Pool token-level SAE activations to a sentence vector, skipping marker positions.
-
-    activations : (1, n_tokens, n_features)
-    strategy    : "mean" | "max" | "sum"
-    keep_mask   : (n_tokens,) bool — True means include this position
-
     Returns np.ndarray of shape (n_features,).
     """
     acts = activations.squeeze(0)           # (n_tokens, n_features)
@@ -94,13 +88,6 @@ def pool_features(activations: torch.Tensor, strategy: str, keep_mask: torch.Boo
 
 def extract_features(text: str, observer: HookedTransformer, sae: SAE, hook: str) -> np.ndarray | None:
     """Extract a pooled SAE feature vector for one sentence.
-
-    Args:
-        text:     Input sentence (may contain marker characters).
-        observer: Shared HookedTransformer (GPT-2) — loaded once for all layers.
-        sae:      SAE for a specific layer — swapped out per layer.
-        hook:     Hook name matching the SAE (e.g. "blocks.6.hook_resid_pre").
-
     Returns None if text is empty.
     """
     if not text.strip():
@@ -108,8 +95,7 @@ def extract_features(text: str, observer: HookedTransformer, sae: SAE, hook: str
 
     tokens = observer.to_tokens(text)       # (1, n_tokens), BOS at position 0
     token_ids = tokens[0].tolist()
-    keep_mask = _build_keep_mask(token_ids) # BOS won't match any marker sequence
-
+    keep_mask = _build_keep_mask(token_ids)
     with torch.no_grad():
         _, cache = observer.run_with_cache(tokens, names_filter=[hook])
         activations = sae.encode(cache[hook])   # (1, n_tokens, n_features)

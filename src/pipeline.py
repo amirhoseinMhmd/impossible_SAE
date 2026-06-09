@@ -1,22 +1,3 @@
-"""
-pipeline.py — two-phase pipeline for the impossible-sentences project.
-
-Phase 1 — surface pipeline (run once):
-    Loops over all (dataset, perturbation) conditions, runs recovery and
-    computes all layer-independent metrics (BLEU, BERTScore, dep F1,
-    perplexity). Saves a single surface CSV that is shared across layers.
-
-Phase 2 — feature extraction (run once per SAE layer):
-    Reads the surface CSV, loads the SAE for a given layer, extracts
-    SAE feature vectors for orig/imp/rec texts, and saves a per-layer npz.
-    The observer (HookedTransformer/GPT-2) is loaded once and reused.
-
-Entry points:
-    run_surface_pipeline()            → produces surface_{N_SAMPLES}.csv
-    run_features_for_layer(layer, df, observer)  → produces sae_features_{N_SAMPLES}_L{layer}_{POOLING}.npz
-    run_all(layers)                   → calls both phases; layers is a list of ints
-"""
-
 import gc
 import os
 from pathlib import Path
@@ -43,20 +24,6 @@ from sae_features import extract_features, hook_for_layer, load_observer, load_s
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-
-# ── path helpers ─────────────────────────────────────────────────────────────
-#
-# Folder layout:
-#   results/
-#   └── N{n}_{pooling}/          ← RESULTS_DIR (one per run config)
-#       ├── surface.csv
-#       ├── features/
-#       │   ├── L1.npz ... L12.npz
-#       └── analysis/
-#           └── L{layer}/
-#               ├── distributions.png
-#               └── metrics.csv
-
 def run_dir() -> Path:
     return Path(RESULTS_DIR)
 
@@ -73,7 +40,7 @@ def analysis_dir(layer: int) -> Path:
     return run_dir() / "analysis" / f"L{layer}"
 
 
-# ── Phase 1: surface pipeline ────────────────────────────────────────────────
+# Phase 1: surface pipeline
 
 def _run_surface_condition(
     dataset_name, perturbation,
@@ -106,9 +73,7 @@ def _run_surface_condition(
                   desc=f"{dataset_name}-{perturbation}"):
         batch = impossibles[i : i + BATCH_SIZE]
         recovered.extend(recover_batch(model, tokenizer, batch))
-    # Synchronise after all recovery batches so any CUDA device-side assert
-    # (e.g. embedding OOB from the recovery model) surfaces here with a clear
-    # traceback rather than at an unrelated CUDA call later in the pipeline.
+    # Get better errors if cuda fails
     if torch.cuda.is_available():
         torch.cuda.synchronize()
     unload(model)
@@ -116,7 +81,7 @@ def _run_surface_condition(
     # Batch BERTScore
     bert_rec = compute_bertscore(sentences, recovered, bert_scorer)
     bert_imp = compute_bertscore(sentences, impossibles, bert_scorer)
-    # Synchronise after BERTScore GPU work for the same reason.
+    # Synchronise after BERTScore GPU work for the same reason
     if torch.cuda.is_available():
         torch.cuda.synchronize()
 
@@ -172,14 +137,15 @@ def _run_surface_condition(
     return rows
 
 
-def run_surface_pipeline() -> pd.DataFrame:
+def run_surface_pipeline(perturbations=None) -> pd.DataFrame:
     """Phase 1: run all conditions, save surface CSV. Returns the DataFrame.
 
-    Checkpointing: saves after every (dataset, perturbation) condition so a
-    crash mid-run only loses the condition currently in progress.  On re-run
-    the completed conditions are loaded from disk and skipped automatically.
-    Delete surface.csv to start from scratch.
+    Args:
+        perturbations: Optional list of perturbation names to run (e.g. ["fullShuffle"]).
+                       Defaults to all perturbations in config.PERTURBATIONS.
     """
+    active_perturbations = perturbations if perturbations is not None else PERTURBATIONS
+
     os.makedirs(run_dir(), exist_ok=True)
     out = surface_path()
 
@@ -193,7 +159,7 @@ def run_surface_pipeline() -> pd.DataFrame:
         df_existing = pd.DataFrame()
         done = set()
 
-    all_conditions = [(ds, pt) for ds in DATASETS for pt in PERTURBATIONS]
+    all_conditions = [(ds, pt) for ds in DATASETS for pt in active_perturbations]
     todo = [(ds, pt) for ds, pt in all_conditions if (ds, pt) not in done]
 
     if not todo:
@@ -230,13 +196,13 @@ def run_surface_pipeline() -> pd.DataFrame:
     return df
 
 
-# ── Phase 2: per-layer feature extraction ───────────────────────────────────
+# Phase 2: per-layer feature extraction
 
 def run_features_for_layer(layer: int, df_surface: pd.DataFrame, observer) -> None:
     """Phase 2: extract SAE features for one layer and save npz.
 
     Args:
-        layer:      SAE layer index (1–12 for GPT-2 small).
+        layer:      SAE layer index (0–11 for GPT-2 small).
         df_surface: DataFrame produced by run_surface_pipeline().
         observer:   Shared HookedTransformer, loaded once by the caller.
     """
@@ -262,9 +228,7 @@ def run_features_for_layer(layer: int, df_surface: pd.DataFrame, observer) -> No
         f_r = extract_features(row["recovered"],  observer, sae, hook)
 
         if f_o is None or f_i is None or f_r is None:
-            # Should not happen since surface pipeline filters empty texts,
-            # but guard here just in case.
-            n_dropped += 1
+            # Should not happen since surface pipeline filters empty texts, but just in case            n_dropped += 1
             continue
 
         feats_orig.append(f_o)
@@ -288,25 +252,33 @@ def run_features_for_layer(layer: int, df_surface: pd.DataFrame, observer) -> No
     torch.cuda.empty_cache()
 
 
-# ── Combined entry point ─────────────────────────────────────────────────────
+# Combined entry point 
 
-def run_all(layers: list[int]) -> None:
-    """Run phase 1 (once) then phase 2 for each requested layer.
+def run_all(layers: list[int], perturbations=None) -> None:
+    """Run phase 1 then phase 2 for each requested layer.
 
     Args:
-        layers: List of SAE layer indices to extract features for.
+        layers:       List of SAE layer indices to extract features for.
+        perturbations: Optional list of perturbation names to restrict to.
+                       Defaults to all perturbations in config.PERTURBATIONS.
     """
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
-    # Phase 1 — skips automatically if surface CSV already exists
-    df_surface = run_surface_pipeline()
+    # Phase 1 (skips automatically if surface CSV already exists)
+    df_surface = run_surface_pipeline(perturbations=perturbations)
 
-    # Phase 2 — observer is loaded once and shared across layers
+    # Phase 2 (filter surface rows to the requested perturbations, then extract)
+    if perturbations is not None:
+        df_features = df_surface[df_surface["perturbation"].isin(perturbations)].reset_index(drop=True)
+        print(f"  Filtered to perturbation(s) {perturbations}: {len(df_features)} rows (of {len(df_surface)} total)")
+    else:
+        df_features = df_surface
+
     print(f"\n=== Phase 2: extracting features for layers {layers} ===")
     print("Loading observer (GPT-2)...")
     observer = load_observer()
 
     for layer in layers:
-        run_features_for_layer(layer, df_surface, observer)
+        run_features_for_layer(layer, df_features, observer)
 
     print(f"\nDone. Results in {run_dir()}/")
