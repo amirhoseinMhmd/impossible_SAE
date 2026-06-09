@@ -246,7 +246,7 @@ Sentences with fewer than 3 words are filtered out during loading.
 | `wordHop` | `🅂` / `🄿` | Inserts a singular/plural marker at a fixed distance after the verb; word order unchanged |
 | `partialReverse` | `🅁` | Splits at a random position; reverses all tokens after the split |
 | `localShuffle` | — | Shuffles tokens within a sliding window of size 3 |
-| `fullShuffle` | — | Randomly shuffles all tokens in the sentence (seed=57, deterministic per sentence) |
+| `fullShuffle` | — | Randomly shuffles all tokens in the sentence |
 
 Perturbations are ordered above by increasing severity of locality violation.
 Marker tokens are inserted to signal the perturbation type to the recovery
