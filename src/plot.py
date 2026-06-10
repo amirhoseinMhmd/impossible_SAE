@@ -117,13 +117,14 @@ print("EXPERIMENT 1: REPLICATION TABLE")
 print("=" * 60)
 
 # Values are found in Table 1 of Mohammadi et al. (2026).
+# WordHop does not change syntactic structure, so ADL and Dep-F1 are not reported.
 MOHAMMADI: dict[tuple[str, str], dict[str, float]] = {
-    ("bnc_spoken", "localShuffle"):   {"bleu": 0.42, "em": 0.18, "dep_f1": 0.55},
-    ("bnc_spoken", "partialReverse"): {"bleu": 0.55, "em": 0.29, "dep_f1": 0.66},
-    ("bnc_spoken", "wordHop"):        {"bleu": 0.60, "em": 0.33, "dep_f1": np.nan},
-    ("gutenberg",  "localShuffle"):   {"bleu": 0.69, "em": 0.25, "dep_f1": 0.75},
-    ("gutenberg",  "partialReverse"): {"bleu": 0.82, "em": 0.52, "dep_f1": 0.87},
-    ("gutenberg",  "wordHop"):        {"bleu": 0.78, "em": 0.39, "dep_f1": np.nan},
+    ("bnc_spoken", "localShuffle"):   {"bleu": 0.42, "em": 0.18, "adl": 2.37, "dep_f1": 0.55},
+    ("bnc_spoken", "partialReverse"): {"bleu": 0.55, "em": 0.29, "adl": 2.48, "dep_f1": 0.67},
+    ("bnc_spoken", "wordHop"):        {"bleu": 0.60, "em": 0.33, "adl": np.nan, "dep_f1": np.nan},
+    ("gutenberg",  "localShuffle"):   {"bleu": 0.69, "em": 0.25, "adl": 3.26, "dep_f1": 0.77},
+    ("gutenberg",  "partialReverse"): {"bleu": 0.82, "em": 0.52, "adl": 3.31, "dep_f1": 0.86},
+    ("gutenberg",  "wordHop"):        {"bleu": 0.78, "em": 0.39, "adl": np.nan, "dep_f1": np.nan},
 }
 
 rows = []
@@ -131,15 +132,18 @@ for ds in DATASETS:
     for pt in PERTURBATIONS:
         sub = df_focal[(df_focal["dataset"] == ds) & (df_focal["perturbation"] == pt)]
         m   = MOHAMMADI.get((ds, pt), {})
+        wh  = (pt == "wordHop")
         rows.append({
             "Dataset":      DATASET_LABELS.get(ds, ds),
             "Perturbation": PERT_LABELS.get(pt, pt),
-            "BLEU":         round(sub["bleu_rec"].mean(),    2),
-            "EM":           round(sub["em_rec"].mean(),      2),
-            "Dep-F1":       round(sub["dep_f1_rec"].mean(),  2),
-            "Moh. BLEU":    m.get("bleu",   np.nan),
-            "Moh. EM":      m.get("em",     np.nan),
-            "Moh. Dep-F1":  m.get("dep_f1", np.nan),
+            "BLEU":         round(sub["bleu_rec"].mean(),   2),
+            "EM":           round(sub["em_rec"].mean(),     2),
+            "ADL":          np.nan if wh else round(sub["adl_rec"].mean(),    2),
+            "Dep-F1":       np.nan if wh else round(sub["dep_f1_rec"].mean(), 2),
+            "Moh. BLEU":    m.get("bleu",    np.nan),
+            "Moh. EM":      m.get("em",      np.nan),
+            "Moh. ADL":     m.get("adl",     np.nan),
+            "Moh. Dep-F1":  m.get("dep_f1",  np.nan),
         })
 
 repl_df = pd.DataFrame(rows)
@@ -498,30 +502,38 @@ plt.tight_layout()
 savefig("lost_feature_distributions")
 
 
-# weighted vs binary recovery rate scatter
-print("Plotting: weighted vs binary recovery rate …")
+# weighted vs binary: 2x2 grid (rows=metric, cols=dataset)
+print("Plotting: weighted vs binary recovery + contamination …")
 
-fig, axes = plt.subplots(1, len(DATASETS), figsize=(5 * len(DATASETS), 4.5), sharey=True)
-fig.suptitle(f"Binary vs magnitude-weighted recovery rate  ({layer_label})", fontsize=13)
+METRIC_PAIRS = [
+    ("recovery_rate",      "mag_recovery_rate",      "Binary recovery rate",      "Mag. recovery rate"),
+    ("contamination_rate", "mag_contamination_rate",  "Binary contamination rate", "Mag. contamination rate"),
+]
 
-for col, ds in enumerate(DATASETS):
-    ax = axes[col]
-    for pt in PERTURBATIONS:
-        sub = df_focal[
-            (df_focal["dataset"] == ds) & (df_focal["perturbation"] == pt)
-        ][["recovery_rate", "mag_recovery_rate"]].dropna()
-        ax.scatter(sub["recovery_rate"], sub["mag_recovery_rate"],
-                   label=PERT_LABELS.get(pt, pt),
-                   color=PERT_PALETTE[pt], alpha=0.35, s=18, linewidths=0)
-    # diagonal reference line
-    ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
-    ax.set_xlabel("Binary recovery rate")
-    ax.set_ylabel("Mag. recovery rate" if col == 0 else "")
-    ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    if col == 0:
-        ax.legend(fontsize=8, markerscale=2)
+fig, axes = plt.subplots(2, len(DATASETS), figsize=(5 * len(DATASETS), 9), sharey="row")
+fig.suptitle(f"Binary vs magnitude-weighted metrics  ({layer_label})", fontsize=13)
+
+for row, (bin_col, mag_col, xlabel, ylabel) in enumerate(METRIC_PAIRS):
+    for col, ds in enumerate(DATASETS):
+        ax = axes[row, col]
+        for pt in PERTURBATIONS:
+            sub = df_focal[
+                (df_focal["dataset"] == ds) & (df_focal["perturbation"] == pt)
+            ][[bin_col, mag_col]].dropna()
+            ax.scatter(sub[bin_col], sub[mag_col],
+                       label=PERT_LABELS.get(pt, pt),
+                       color=PERT_PALETTE[pt], alpha=0.35, s=18, linewidths=0)
+        ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
+        ax.set_xlabel(xlabel, fontsize=10)
+        ax.set_ylabel(ylabel if col == 0 else "", fontsize=10)
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        if row == 0:
+            ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
+        if row == 0 and col == 0:
+            ax.legend(fontsize=8, markerscale=2)
 
 plt.tight_layout()
 savefig("weighted_vs_binary_recovery")

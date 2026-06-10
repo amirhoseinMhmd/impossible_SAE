@@ -1,5 +1,6 @@
 import gc
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,11 +11,47 @@ from bert_score import BERTScorer
 from transformers import GPT2LMHeadModel, GPT2TokenizerFast
 from tqdm.auto import tqdm
 
+_src  = Path(__file__).resolve().parent
+_root = _src.parent
+sys.path.insert(0, str(_src))
+sys.path.insert(0, str(_root))
+
 from config import (
     BATCH_SIZE, DATASETS, MODELS, N_SAMPLES, PERTURBATIONS,
     POOLING, RESULTS_DIR,
 )
-from data_utils import apply_perturbation, load_sentences, wordhop_passthrough_rate
+# ── data helpers (formerly data_utils.py) ────────────────────────────────────
+
+from utils.shuffle import local_shuffle, full_shuffle
+from utils.reverse import partial_reverse
+from utils.hop import wordhop
+
+def load_sentences(path, n=N_SAMPLES):
+    sentences = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and len(line.split()) >= 3:
+                sentences.append(line)
+    return sentences[:n]
+
+def apply_perturbation(text, mode):
+    if mode == "localShuffle":
+        return local_shuffle(text, window_size=3)
+    if mode == "partialReverse":
+        return partial_reverse(text)
+    if mode == "wordHop":
+        return wordhop(text)
+    if mode == "fullShuffle":
+        return full_shuffle(text, seed=57)
+    raise ValueError(f"Unknown perturbation mode: {mode!r}")
+
+def wordhop_passthrough_rate(originals, impossibles):
+    """Fraction of wordHop outputs that are identical to the original (diagnostic only)."""
+    unchanged = sum(1 for o, i in zip(originals, impossibles) if o == i)
+    return unchanged / len(originals) if originals else 0.0
+
+# ─────────────────────────────────────────────────────────────────────────────
 from metrics import (
     compute_bertscore, compute_bleu, compute_exact_match,
     compute_perplexity, compute_dep_metrics_docs,
@@ -189,7 +226,7 @@ def run_surface_pipeline(perturbations=None) -> pd.DataFrame:
         all_rows.extend(rows)
         # Checkpoint: save after every condition
         pd.DataFrame(all_rows).to_csv(out, index=False)
-        print(f"  Checkpoint saved ({len(all_rows)} rows total → {out})")
+        print(f"  Checkpoint saved ({len(all_rows)} rows total -> {out})")
 
     df = pd.DataFrame(all_rows)
     print(f"\nPhase 1 complete — {len(df)} rows saved to {out}")

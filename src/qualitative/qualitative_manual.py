@@ -24,12 +24,12 @@ Output:
            description (fill manually), category (fill manually)
 
 Usage (from project root):
-    python src/qualitative_manual.py                            # gutenberg, auto layer
-    python src/qualitative_manual.py --layer 3                  # gutenberg, layer 3
-    python src/qualitative_manual.py --layer-groups             # gutenberg, all layer groups
-    python src/qualitative_manual.py --layer-groups --min-freq-lost 0.4 --min-freq-rec 0.3
-    python src/qualitative_manual.py --dataset bnc_spoken       # bnc_spoken, auto layer
-    python src/qualitative_manual.py --top-n 20 --min-freq 0.6
+    python src/qualitative/qualitative_manual.py                            # gutenberg, auto layer
+    python src/qualitative/qualitative_manual.py --layer 3                  # gutenberg, layer 3
+    python src/qualitative/qualitative_manual.py --layer-groups             # gutenberg, all layer groups
+    python src/qualitative/qualitative_manual.py --layer-groups --min-freq-lost 0.4 --min-freq-rec 0.3
+    python src/qualitative/qualitative_manual.py --dataset bnc_spoken       # bnc_spoken, auto layer
+    python src/qualitative/qualitative_manual.py --top-n 20 --min-freq 0.6
 """
 
 import argparse
@@ -40,8 +40,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# ── allow running from repo root ─────────────────────────────────────────────
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# ── allow running from repo root (this file lives in src/qualitative/) ────────
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import (
     ACTIVE_MODE, HF_FILTER_PCT, N_SAMPLES, PERTURBATIONS,
     POOLING, RESULTS_DIR, THRESHOLD_VALUE, TOPK,

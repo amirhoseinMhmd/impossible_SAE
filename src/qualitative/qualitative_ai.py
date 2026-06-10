@@ -15,11 +15,11 @@ Requirements:
     GEMINI_API_KEY set in .env  (see .env.example)
 
 Usage (from project root):
-    python src/qualitative_ai.py                              # annotate un-filled rows only
-    python src/qualitative_ai.py --rerun                     # re-annotate all rows
-    python src/qualitative_ai.py --top-n 5                   # fewer Neuronpedia examples per feature
-    python src/qualitative_ai.py --dry-run                   # print prompt for first feature, no API call
-    python src/qualitative_ai.py --run-dir results/N999_mean   # explicit results folder
+    python src/qualitative/qualitative_ai.py                              # annotate un-filled rows only
+    python src/qualitative/qualitative_ai.py --rerun                     # re-annotate all rows
+    python src/qualitative/qualitative_ai.py --top-n 5                   # fewer Neuronpedia examples per feature
+    python src/qualitative/qualitative_ai.py --dry-run                   # print prompt for first feature, no API call
+    python src/qualitative/qualitative_ai.py --run-dir results/N999_mean   # explicit results folder
 """
 
 import argparse
@@ -32,8 +32,8 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-# ── allow running from repo root ─────────────────────────────────────────────
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# ── allow running from repo root (this file lives in src/qualitative/) ────────
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import N_SAMPLES, POOLING
 
 # ── load .env before importing google package ─────────────────────────────────

@@ -1,11 +1,5 @@
 """
-Post-install compatibility fix.
-
-Run this once after `pip install -r requirements.txt`:
-    python fix_env.py
-
-What it does
-------------
+What it does:
 transformer_lens >=3.0 passes `dtype=` to HuggingFace from_pretrained(),
 but transformers 4.53.x (required for correct GPT-2 recovery generation)
 only accepts `torch_dtype=`. This script patches the installed
@@ -35,18 +29,13 @@ def apply_patch(path: str) -> None:
     with open(path, "r", encoding="utf-8") as f:
         original = f.read()
 
-    # Count occurrences of the pattern we're replacing
     # We only want to replace dtype= inside from_pretrained() calls,
-    # not the local variable assignments like `cfg_dict = {"dtype": ...}`
-    # The pattern: dtype=dtype followed by a newline+spaces+token= or **kwargs
     patched = re.sub(
         r'\b(from_pretrained\([^)]*?)(\bdtype\b)(=dtype\b)',
         lambda m: m.group(1) + "torch_dtype" + m.group(3),
         original,
     )
 
-    # Simpler targeted replacement: any `dtype=dtype,` line inside a
-    # from_pretrained call block. We use a line-by-line pass to be safe.
     lines = original.splitlines(keepends=True)
     new_lines = []
     changed = 0
@@ -81,14 +70,14 @@ def apply_patch(path: str) -> None:
 
 def check_tensorflow() -> None:
     try:
-        import tensorflow  # noqa: F401
+        import tensorflow  
         print(
             "\nWARNING: tensorflow is installed. It conflicts with the protobuf version\n"
             "used by this project and will crash transformer_lens on import.\n"
             "Fix with:  pip uninstall tensorflow tensorflow-estimator keras tensorboard -y"
         )
     except ImportError:
-        pass  # Good — not installed
+        pass 
 
 
 if __name__ == "__main__":

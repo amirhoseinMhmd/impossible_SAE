@@ -18,10 +18,14 @@ Impossible_projects/
 │   ├── pipeline.py          Two-phase pipeline logic (surface + feature extraction)
 │   ├── sae_features.py      Observer model, SAE loading, feature extraction + pooling
 │   ├── recovery.py          Recovery model loading and batched generation
-│   ├── data_utils.py        Dataset loading and perturbation helpers
 │   ├── metrics.py           Surface metrics: BLEU, BERTScore, dep F1, perplexity
 │   ├── build_dataset.py     Combine surface CSV + feature npz files into dataset.csv
-│   └── plot.py              Generate all thesis figures from dataset.csv
+│   ├── plot.py              Generate all thesis figures from dataset.csv
+│   ├── ablations.py         Config ablation study + marker removal check (n=50)
+│   └── qualitative/         Experiment 4 — qualitative SAE feature analysis
+│       ├── qualitative_manual.py  Export top features for manual Neuronpedia review
+│       ├── qualitative_ai.py      AI-annotate features via Gemini
+│       └── plot_qualitative.py    Generate feature category bar charts
 ├── utils/
 │   ├── utils.py             Marker constants and tokenizer helpers
 │   ├── reverse.py           partialReverse perturbation
