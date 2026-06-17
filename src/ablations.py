@@ -94,6 +94,9 @@ surface = pd.read_csv(Path(RESULTS_DIR) / "surface.csv")
 print("Loading observer model …")
 observer = load_observer()
 
+# Collect per-(layer, pert, config) means for CSV output at the end
+_csv_records = []
+
 # ── main loop ─────────────────────────────────────────────────────────────────
 
 for layer in LAYERS:
@@ -176,6 +179,12 @@ for layer in LAYERS:
             f"     ---      ---      ---"
         )
 
+        # store baseline means for this (layer, pert)
+        _csv_records.append({
+            "config": "baseline", "layer": layer, "perturbation": pert,
+            "J_OI": bm["J_OI"], "J_OR": bm["J_OR"], "RR": bm["RR"], "CR": bm["CR"],
+        })
+
         for cfg in ABLATIONS:
             am = {k: mean(v) for k, v in acc[cfg["label"]].items()}
             dj_oi = am["J_OI"] - bm["J_OI"]
@@ -197,7 +206,50 @@ for layer in LAYERS:
                 f"  {drr:>+7.4f}  {dcr:>+7.4f}"
             )
 
+            _csv_records.append({
+                "config": cfg["label"], "layer": layer, "perturbation": pert,
+                "J_OI": am["J_OI"], "J_OR": am["J_OR"], "RR": am["RR"], "CR": am["CR"],
+            })
+
 print("\nDone.")
+
+# ── CSV output ────────────────────────────────────────────────────────────────
+
+_df_all = pd.DataFrame(_csv_records)
+
+# Grand average across all layers and perturbations
+_baseline_means = (
+    _df_all[_df_all["config"] == "baseline"][["J_OI", "J_OR", "RR", "CR"]]
+    .mean()
+)
+
+csv_rows = [{"config": "baseline",
+             "J(O,I)": round(_baseline_means["J_OI"], 4),
+             "J(O,R)": round(_baseline_means["J_OR"], 4),
+             "RR":     round(_baseline_means["RR"],   4),
+             "CR":     round(_baseline_means["CR"],   4),
+             "Δ J(O,I)": "",  "Δ J(O,R)": "",  "Δ RR": "",  "Δ CR": ""}]
+
+for abl in ABLATIONS:
+    abl_means = (
+        _df_all[_df_all["config"] == abl["label"]][["J_OI", "J_OR", "RR", "CR"]]
+        .mean()
+    )
+    csv_rows.append({
+        "config":    abl["label"],
+        "J(O,I)":   round(abl_means["J_OI"], 4),
+        "J(O,R)":   round(abl_means["J_OR"], 4),
+        "RR":        round(abl_means["RR"],   4),
+        "CR":        round(abl_means["CR"],   4),
+        "Δ J(O,I)": round(abl_means["J_OI"] - _baseline_means["J_OI"], 4),
+        "Δ J(O,R)": round(abl_means["J_OR"] - _baseline_means["J_OR"], 4),
+        "Δ RR":      round(abl_means["RR"]   - _baseline_means["RR"],   4),
+        "Δ CR":      round(abl_means["CR"]   - _baseline_means["CR"],   4),
+    })
+
+_out_csv = Path(RESULTS_DIR) / "ablations_summary.csv"
+pd.DataFrame(csv_rows).to_csv(_out_csv, index=False)
+print(f"Ablation summary -> {_out_csv}")
 
 
 # ── MARKER REMOVAL CHECK ──────────────────────────────────────────────────────

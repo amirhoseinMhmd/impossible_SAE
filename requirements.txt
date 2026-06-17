@@ -34,6 +34,8 @@ benepar==0.2.0
 stanza==1.10.1
 
 # Qualitative AI annotation
+openai>=1.0.0
+statsmodels>=0.14.0
 google-genai>=1.0.0
 python-dotenv>=1.0.0
 

@@ -1,0 +1,18 @@
+SYSTEM:
+You are assigning sparse autoencoder (SAE) features from GPT-2 to exactly one
+category. Each feature is presented as the text examples where it fires most
+strongly; the peak-activation token is wrapped in <<double angle brackets>>.
+
+Codebook:
+{{scheme_block}}
+
+Labeled examples — study these carefully to understand how each category is
+applied in practice:
+
+{{shot_block}}
+
+USER:
+Classify this feature. Reply with ONLY the category label exactly as written
+in the codebook — no explanation, no punctuation, nothing else.
+
+{{examples_block}}

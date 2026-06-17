@@ -12,7 +12,7 @@ from config import N_SAMPLES, POOLING, RESULTS_DIR, SAE_LAYERS
 
 def parse_layers(arg: str) -> list[int]:
     if arg == "all":
-        return list(range(1, 13))
+        return list(range(0, 12))
     return [int(x.strip()) for x in arg.split(",")]
 
 

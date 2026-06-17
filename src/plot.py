@@ -15,11 +15,12 @@ from config import RESULTS_DIR
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--layer",      type=int, default=None,
-                    help="Focal layer for per-layer figures (heatmap, violin, scatter). "
-                         "Defaults to the median available layer.")
-parser.add_argument("--avg-layers", action="store_true",
-                    help="Average SAE metrics across all layers instead of using a single "
-                         "focal layer. Overrides --layer for per-layer figures.")
+                    help="Use a single focal layer instead of averaging. "
+                         "Defaults to the median available layer when --no-avg is set.")
+parser.add_argument("--avg-layers", action="store_true", default=True,
+                    help="Average SAE metrics across all layers (default).")
+parser.add_argument("--no-avg",     dest="avg_layers", action="store_false",
+                    help="Use a single focal layer instead of averaging.")
 parser.add_argument("--show", action="store_true",
                     help="Display figures interactively in addition to saving them.")
 args = parser.parse_args()
@@ -33,6 +34,9 @@ if not DATASET_PATH.exists():
 
 df = pd.read_csv(DATASET_PATH)
 available_layers = sorted(df["layer"].unique().tolist())
+# --layer implies --no-avg (explicit layer overrides the avg default)
+if args.layer is not None:
+    args.avg_layers = False
 focal_layer = args.layer if args.layer is not None else available_layers[len(available_layers) // 2]
 USE_AVG = args.avg_layers
 
@@ -85,7 +89,7 @@ DATASET_PALETTE = {
 }
 DATASET_LABELS = {
     "gutenberg":  "Gutenberg",
-    "bnc_spoken": "BNC Spoken",
+    "bnc_spoken": "bnc_spoken",
 }
 PERT_LABELS = {
     "wordHop":        "Word Hop",
@@ -360,7 +364,7 @@ for ax, (metric_col, metric_label, ref_line, letter) in zip(axes, VIOLIN_METRICS
         data=sub,
         x="Perturbation", y=metric_col, hue="Dataset",
         order=pert_order_labels, hue_order=dataset_order,
-        palette={"BNC Spoken": DATASET_PALETTE["bnc_spoken"],
+        palette={"bnc_spoken": DATASET_PALETTE["bnc_spoken"],
                  "Gutenberg":  DATASET_PALETTE["gutenberg"]},
         inner="box", cut=0, width=0.85, linewidth=0.8,
         inner_kws={"box_width": 4, "whis_width": 1.2, "color": "#2a2a2a"},
@@ -563,59 +567,21 @@ plt.tight_layout()
 savefig("delta_j_distributions")
 
 # APPENDIX — WordHop passthrough analysis
+# Recovery rate and contamination rate are excluded here: passthrough sentences
+# produce |LOST|=0 and |NOISE|=0 and are already excluded via nanmean for both
+# conditions, so "All" and "No passthrough" distributions are identical by
+# construction. Only J(O,I) and J(O,R) are meaningfully affected by passthroughs.
 print("Plotting appendix: WordHop passthrough analysis …")
 
 if "wordHop" in PERTURBATIONS:
-    wh_avg   = df_focal[df_focal["perturbation"] == "wordHop"].copy()
     wh_layer = df[df["perturbation"] == "wordHop"].copy()
 
-    PT_PALETTE = {"All": "#1f77b4", "No passthrough": "#ff7f0e"}
-    PT_ORDER   = ["All", "No passthrough"]
-
-    VIOLIN_METRICS_PT = [
-        ("recovery_rate",      "Recovery Rate",      1.0),
-        ("contamination_rate", "Contamination Rate", 0.0),
-    ]
-
-    fig, axes = plt.subplots(
-        len(DATASETS), 3,
-        figsize=(14, 4.2 * len(DATASETS)),
-        gridspec_kw={"width_ratios": [1, 1, 2]},
-    )
+    fig, axes = plt.subplots(1, len(DATASETS), figsize=(7 * len(DATASETS), 4.5), sharey=True)
     fig.suptitle("")
 
-    _letters  = "abcdefgh"
-    _panel    = 0
-
-    for r, ds in enumerate(DATASETS):
+    for col, ds in enumerate(DATASETS):
+        ax       = axes[col]
         ds_label = DATASET_LABELS.get(ds, ds)
-
-        # Violin panels 
-        for c, (col, label, ref) in enumerate(VIOLIN_METRICS_PT):
-            ax = axes[r, c]
-
-            sub_all  = wh_avg[wh_avg["dataset"] == ds][[col]].copy()
-            sub_all["Condition"] = "All"
-            sub_nopt = wh_avg[(wh_avg["dataset"] == ds) & (~wh_avg["is_passthrough"])][[col]].copy()
-            sub_nopt["Condition"] = "No passthrough"
-            sub = pd.concat([sub_all, sub_nopt], ignore_index=True).dropna()
-
-            sns.violinplot(data=sub, x="Condition", y=col, hue="Condition",
-                           order=PT_ORDER, palette=PT_PALETTE, legend=False,
-                           inner="box", ax=ax)
-            ax.axhline(ref, color="grey", linestyle="--", linewidth=0.9)
-            ax.set_ylim(-0.05, 1.05)
-            ax.set_xlabel("")
-            ax.set_ylabel(label if c == 0 else "")
-            ax.tick_params(axis="x", labelrotation=10)
-            ax.spines["top"].set_visible(False)
-            ax.spines["right"].set_visible(False)
-            label_panel(ax, _letters[_panel],
-                        title=f"{label} — {ds_label}", offset=-0.28)
-            _panel += 1
-
-        # J per-layer line plot 
-        ax = axes[r, 2]
 
         for pt_flag, cond_label, ls in [(None, "All", "-"), (False, "No passthrough", "--")]:
             sub = wh_layer[wh_layer["dataset"] == ds]
@@ -630,19 +596,41 @@ if "wordHop" in PERTURBATIONS:
                     color="#1f77b4", linestyle=ls, marker="s", markersize=3.5,
                     linewidth=1.8, label=f"J(O,R) — {cond_label}")
 
-        ax.set_xlabel("Layer")
-        ax.set_ylabel("Jaccard similarity")
+        ax.set_xlabel("Layer", fontsize=12)
+        ax.set_ylabel("Jaccard similarity" if col == 0 else "", fontsize=12)
+        ax.set_title(ds_label, fontsize=11)
         ax.set_xticks(available_layers)
         ax.set_ylim(0, 1.05)
-        ax.legend(fontsize=7.5, handlelength=3, loc="lower left")
+        ax.legend(fontsize=8, handlelength=3, loc="lower left")
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        label_panel(ax, _letters[_panel],
-                    title=f"J(O,I) and J(O,R) by Layer — {ds_label}", offset=-0.28)
-        _panel += 1
+        label_panel(ax, "ab"[col], offset=-0.16)
 
-    plt.tight_layout(rect=[0, 0.05, 1, 1])
+    plt.tight_layout()
     savefig("appendix_wordhop_passthrough")
+
+    # WordHop passthrough table: surface metrics with vs without passthrough sentences
+    print("\nWordHop passthrough table (BLEU, EM, ADL, Dep-F1):")
+    wh_focal = df_focal[df_focal["perturbation"] == "wordHop"].copy()
+    tbl_rows = []
+    for ds in DATASETS:
+        for condition, mask in [
+            ("All",            wh_focal["dataset"] == ds),
+            ("No passthrough", (wh_focal["dataset"] == ds) & (~wh_focal["is_passthrough"])),
+        ]:
+            sub = wh_focal[mask]
+            tbl_rows.append({
+                "Dataset":   DATASET_LABELS.get(ds, ds),
+                "Condition": condition,
+                "N":         len(sub),
+                "BLEU":      round(sub["bleu_rec"].mean(), 2),
+                "EM":        round(sub["em_rec"].mean(),   2),
+            })
+    tbl = pd.DataFrame(tbl_rows)
+    print(tbl.to_string(index=False))
+    tbl.to_csv(FIGURES_DIR / "wordhop_passthrough_table.csv", index=False)
+    print(f"  Saved: wordhop_passthrough_table.csv")
+
 else:
     print("  Skipped (wordHop not in data).")
 

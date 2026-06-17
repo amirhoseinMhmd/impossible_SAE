@@ -1,0 +1,5 @@
+Dataset,Condition,N,BLEU,EM
+bnc_spoken,All,759,0.77,0.64
+bnc_spoken,No passthrough,421,0.76,0.57
+Gutenberg,All,999,0.91,0.67
+Gutenberg,No passthrough,521,0.9,0.57

@@ -1,74 +1,56 @@
 """
-qualitative_manual.py — export the most consistently lost/recovered SAE features
-for manual inspection on Neuronpedia.
+qualitative_manual.py — select top lost/recovered SAE features and append them
+to human_annotations.csv for manual description and categorization.
 
-Single-layer mode (default):
-  For each (dataset, perturbation) combination at a chosen layer:
-  1. Computes sentence-level LOST and RECOVERED feature sets.
-  2. Counts how often each feature appears across sentences.
-  3. Keeps only features present in >= MIN_FREQ fraction of sentences.
-  4. Takes the top N by frequency.
-  5. Writes a CSV with a Neuronpedia link and blank columns for manual
-     description and category.
+Already-annotated features (matched by dataset|perturbation|layer|feature_index)
+are never overwritten or duplicated. Only new features are appended, with blank
+description and category columns for you to fill in.
 
-Layer-group mode (--layer-groups):
-  Groups layers into early (0-2), middle (3-7), late (8-11).
-  For each (perturbation, layer_group) combination, frequencies are
-  averaged across all layers in the group before filtering.
+Layer-group mode (default):
+  Groups layers into early (0-2), middle (3-7), late (8-11). For each group the
+  per-feature frequency is taken as the max across layers in that group.
 
-Output:
-    results/N{n}_{pooling}/qualitative.csv
+Single-layer mode (--layer N):
+  Uses a single layer directly.
 
-  Columns: dataset, perturbation, feature_id, set, group, peak_layer,
-           max_frequency, n_sentences_max, neuronpedia_url,
-           description (fill manually), category (fill manually)
-
-Usage (from project root):
-    python src/qualitative/qualitative_manual.py                            # gutenberg, auto layer
-    python src/qualitative/qualitative_manual.py --layer 3                  # gutenberg, layer 3
-    python src/qualitative/qualitative_manual.py --layer-groups             # gutenberg, all layer groups
-    python src/qualitative/qualitative_manual.py --layer-groups --min-freq-lost 0.4 --min-freq-rec 0.3
-    python src/qualitative/qualitative_manual.py --dataset bnc_spoken       # bnc_spoken, auto layer
-    python src/qualitative/qualitative_manual.py --top-n 20 --min-freq 0.6
+Usage (from repo root):
+    python src/qualitative/qualitative_manual.py --dataset bnc_spoken --perturbation fullShuffle
+    python src/qualitative/qualitative_manual.py --perturbation partialReverse localShuffle
+    python src/qualitative/qualitative_manual.py --layer 9 --set RECOVERED
+    python src/qualitative/qualitative_manual.py --top-n 20 --min-freq-lost 0.4
 """
 
-import argparse
-import os
-import sys
+import argparse, sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-# ── allow running from repo root (this file lives in src/qualitative/) ────────
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import (
-    ACTIVE_MODE, HF_FILTER_PCT, N_SAMPLES, PERTURBATIONS,
-    POOLING, RESULTS_DIR, THRESHOLD_VALUE, TOPK,
-)
+from config import ACTIVE_MODE, N_SAMPLES, POOLING, THRESHOLD_VALUE, TOPK
 
-# ── constants ────────────────────────────────────────────────────────────────
-NEURONPEDIA_BASE = "https://www.neuronpedia.org/gpt2-small/{layer}-res-jb/{feature_id}"
-N_LAYERS = 12   # GPT-2 small: layers 0–11
+_HERE     = Path(__file__).resolve().parent
+_ROOT     = _HERE.parent.parent
+ANNOT     = _ROOT / "data" / "human_annotations.csv"
+NP_URL    = "https://www.neuronpedia.org/gpt2-small/{layer}-res-jb/{feature_id}"
+N_LAYERS  = 12
 
 LAYER_GROUPS = {
-    "early":  list(range(0, 3)),   # layers 0-2
-    "middle": list(range(3, 8)),   # layers 3-7
-    "late":   list(range(8, 12)),  # layers 8-11
+    "early":  list(range(0, 3)),
+    "middle": list(range(3, 8)),
+    "late":   list(range(8, 12)),
 }
 
+# reverse map: layer → group name
+LAYER_TO_GROUP = {l: g for g, ls in LAYER_GROUPS.items() for l in ls}
 
-# ── helpers ──────────────────────────────────────────────────────────────────
 
-def neuronpedia_url(layer: int, feature_id: int) -> str:
-    return NEURONPEDIA_BASE.format(layer=layer, feature_id=feature_id)
-
+# ── feature activation helpers ────────────────────────────────────────────────
 
 def to_active(F: np.ndarray) -> np.ndarray:
-    """Binary active-feature mask, matching analysis.py logic."""
     if ACTIVE_MODE == "threshold":
         return F > THRESHOLD_VALUE
-    elif ACTIVE_MODE == "topk":
+    if ACTIVE_MODE == "topk":
         idx = np.argpartition(-F, kth=TOPK, axis=1)[:, :TOPK]
         B = np.zeros_like(F, dtype=bool)
         np.put_along_axis(B, idx, True, axis=1)
@@ -76,422 +58,190 @@ def to_active(F: np.ndarray) -> np.ndarray:
     raise ValueError(f"Unknown ACTIVE_MODE: {ACTIVE_MODE}")
 
 
-def feature_frequencies(mask: np.ndarray) -> np.ndarray:
-    """For each feature, fraction of sentences in which it is active in mask."""
-    return mask.mean(axis=0)   # shape (n_features,)
+def load_features(run_dir: Path, layer: int, row_idx: np.ndarray):
+    """Load orig/imp/rec activations for a layer and subset of rows."""
+    path = run_dir / "features" / f"L{layer}.npz"
+    if not path.exists():
+        return None
+    data = np.load(path, allow_pickle=True)
+    def _s(a): return np.stack([np.asarray(x) for x in a]) if a.dtype == object else a
+    return _s(data["orig"])[row_idx], _s(data["imp"])[row_idx], _s(data["rec"])[row_idx]
 
 
-def top_features(
-    freq: np.ndarray,
-    min_freq: float,
-    top_n: int,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Return (feature_ids, frequencies) of features above min_freq, top_n by frequency."""
+def freq_lost_rec(F_o, F_i, F_r):
+    """Return (freq_lost, freq_recovered) arrays over features."""
+    B_o, B_i, B_r = to_active(F_o), to_active(F_i), to_active(F_r)
+    lost      = B_o & ~B_i
+    recovered = lost & B_r
+    return lost.mean(axis=0), recovered.mean(axis=0)
+
+
+def top_features(freq: np.ndarray, min_freq: float, top_n: int):
     above = np.where(freq >= min_freq)[0]
-    if len(above) == 0:
+    if not len(above):
         return np.array([], dtype=int), np.array([], dtype=float)
-    sorted_idx = above[np.argsort(-freq[above])]
-    selected = sorted_idx[:top_n]
-    return selected, freq[selected]
+    s = above[np.argsort(-freq[above])]
+    return s[:top_n], freq[s[:top_n]]
 
 
-def auto_select_layer(run_dir: Path, datasets: list[str]) -> int:
-    """Pick the layer with the largest mean J(O,R) - J(O,I) across conditions.
+# ── row builders ──────────────────────────────────────────────────────────────
 
-    Loads each L{layer}.npz and computes the gap for all rows belonging to
-    the requested datasets. Falls back to layer 0 if no files are found.
-    """
-    surface_path = run_dir / "surface.csv"
-    if not surface_path.exists():
-        print("  surface.csv not found for auto-selection, defaulting to layer 0.")
-        return 0
+def rows_for_layer(dataset, perturbation, layer, run_dir, surface_df,
+                   min_freq_lost, min_freq_rec, top_n, sets):
+    mask = (surface_df["dataset"] == dataset) & (surface_df["perturbation"] == perturbation)
+    idx  = np.where(mask.values)[0]
+    if not len(idx):
+        return []
 
-    df = pd.read_csv(surface_path)
-    df = df[df["dataset"].isin(datasets)]
+    res = load_features(run_dir, layer, idx)
+    if res is None:
+        print(f"  [skip] L{layer} not found")
+        return []
 
-    best_layer, best_gap = 0, -np.inf
+    fl, fr = freq_lost_rec(*res)
+    layer_group = LAYER_TO_GROUP.get(layer, str(layer))
+    out = []
 
-    for layer in range(N_LAYERS):
-        feat_path = run_dir / "features" / f"L{layer}.npz"
-        if not feat_path.exists():
-            continue
-        data = np.load(feat_path, allow_pickle=True)
+    if "LOST" in sets:
+        for fid, freq in zip(*top_features(fl, min_freq_lost, top_n)):
+            out.append(_row(dataset, perturbation, layer, layer_group, int(fid), "LOST"))
+    if "RECOVERED" in sets:
+        for fid, freq in zip(*top_features(fr, min_freq_rec, top_n)):
+            out.append(_row(dataset, perturbation, layer, layer_group, int(fid), "RECOVERED"))
 
-        def _stack(arr):
-            if arr.dtype == object:
-                return np.stack([np.asarray(x) for x in arr])
-            return arr
-
-        F_o = _stack(data["orig"])[df.index]
-        F_i = _stack(data["imp"])[df.index]
-        F_r = _stack(data["rec"])[df.index]
-
-        B_o = to_active(F_o)
-        B_i = to_active(F_i)
-        B_r = to_active(F_r)
-
-        inter_oi = (B_o & B_i).sum(axis=1)
-        union_oi = (B_o | B_i).sum(axis=1)
-        inter_or = (B_o & B_r).sum(axis=1)
-        union_or = (B_o | B_r).sum(axis=1)
-
-        J_oi = np.where(union_oi > 0, inter_oi / union_oi, 1.0)
-        J_or = np.where(union_or > 0, inter_or / union_or, 1.0)
-        gap = float((J_or - J_oi).mean())
-
-        if gap > best_gap:
-            best_gap, best_layer = gap, layer
-
-    print(f"  Auto-selected layer {best_layer} (mean ΔJ = {best_gap:.4f})")
-    return best_layer
+    print(f"  {dataset}/{perturbation} L{layer}: "
+          f"{sum(1 for r in out if r['set']=='LOST')} LOST, "
+          f"{sum(1 for r in out if r['set']=='RECOVERED')} RECOVERED")
+    return out
 
 
-def build_csv(
-    dataset: str,
-    perturbation: str,
-    layer: int,
-    run_dir: Path,
-    surface_df: pd.DataFrame,
-    min_freq: float,
-    top_n: int,
-) -> pd.DataFrame | None:
-    """Compute top lost/recovered features for one condition and return as DataFrame."""
-    feat_path = run_dir / "features" / f"L{layer}.npz"
-    if not feat_path.exists():
-        print(f"  Missing {feat_path}, skipping.")
-        return None
+def rows_for_group(dataset, perturbation, group_name, layers, run_dir, surface_df,
+                   min_freq_lost, min_freq_rec, top_n, sets):
+    mask = (surface_df["dataset"] == dataset) & (surface_df["perturbation"] == perturbation)
+    idx  = np.where(mask.values)[0]
+    if not len(idx):
+        return []
 
-    # Row mask for this condition
-    mask_rows = (surface_df["dataset"] == dataset) & (surface_df["perturbation"] == perturbation)
-    if mask_rows.sum() == 0:
-        print(f"  No rows for {dataset}/{perturbation}, skipping.")
-        return None
-
-    data = np.load(feat_path, allow_pickle=True)
-
-    def _stack(arr):
-        if arr.dtype == object:
-            return np.stack([np.asarray(x) for x in arr])
-        return arr
-
-    idx = np.where(mask_rows.values)[0]
-    F_o = _stack(data["orig"])[idx]
-    F_i = _stack(data["imp"])[idx]
-    F_r = _stack(data["rec"])[idx]
-
-    n_sent = F_o.shape[0]
-
-    B_o = to_active(F_o)
-    B_i = to_active(F_i)
-    B_r = to_active(F_r)
-
-    lost_mask      = B_o & ~B_i          # features lost during perturbation
-    recovered_mask = lost_mask & B_r     # lost features that came back
-
-    freq_lost      = feature_frequencies(lost_mask)
-    freq_recovered = feature_frequencies(recovered_mask)
-
-    ids_lost,      freqs_lost      = top_features(freq_lost,      min_freq, top_n)
-    ids_recovered, freqs_recovered = top_features(freq_recovered, min_freq, top_n)
-
-    rows = []
-    for fid, freq in zip(ids_lost, freqs_lost):
-        rows.append({
-            "dataset":         dataset,
-            "perturbation":    perturbation,
-            "feature_id":      int(fid),
-            "set":             "LOST",
-            "n_sentences":     int(round(freq * n_sent)),
-            "frequency":       round(float(freq), 4),
-            "neuronpedia_url": neuronpedia_url(layer, int(fid)),
-            "description":     "",
-            "category":        "",
-        })
-    for fid, freq in zip(ids_recovered, freqs_recovered):
-        rows.append({
-            "dataset":         dataset,
-            "perturbation":    perturbation,
-            "feature_id":      int(fid),
-            "set":             "RECOVERED",
-            "n_sentences":     int(round(freq * n_sent)),
-            "frequency":       round(float(freq), 4),
-            "neuronpedia_url": neuronpedia_url(layer, int(fid)),
-            "description":     "",
-            "category":        "",
-        })
-
-    if not rows:
-        print(f"  No features above {min_freq:.0%} threshold for {dataset}/{perturbation}.")
-        return None
-
-    df = pd.DataFrame(rows)
-    print(f"  {dataset}/{perturbation}: "
-          f"{len(ids_lost)} LOST, {len(ids_recovered)} RECOVERED features "
-          f"(threshold={min_freq:.0%}, n_sent={n_sent})")
-    return df
-
-
-def build_csv_group(
-    dataset: str,
-    perturbation: str,
-    group_name: str,
-    layers: list[int],
-    run_dir: Path,
-    surface_df: pd.DataFrame,
-    min_freq_lost: float,
-    min_freq_rec: float,
-    top_n: int,
-) -> pd.DataFrame | None:
-    """Compute top lost/recovered features averaged across a group of layers."""
-
-    mask_rows = (surface_df["dataset"] == dataset) & (surface_df["perturbation"] == perturbation)
-    if mask_rows.sum() == 0:
-        print(f"  No rows for {dataset}/{perturbation}, skipping.")
-        return None
-
-    idx = np.where(mask_rows.values)[0]
-    n_sent = len(idx)
-
-    freq_lost_accum  = None
-    freq_rec_accum   = None
-    peak_layer_lost  = None   # per-feature layer where lost freq was highest
-    peak_layer_rec   = None   # per-feature layer where rec freq was highest
-    layers_loaded    = []
+    fl_max = fr_max = None
+    peak_l = peak_r = None
 
     for layer in layers:
-        feat_path = run_dir / "features" / f"L{layer}.npz"
-        if not feat_path.exists():
-            print(f"  [skip] L{layer} not found")
+        res = load_features(run_dir, layer, idx)
+        if res is None:
             continue
-
-        data = np.load(feat_path, allow_pickle=True)
-
-        def _stack(arr):
-            if arr.dtype == object:
-                return np.stack([np.asarray(x) for x in arr])
-            return arr
-
-        F_o = _stack(data["orig"])[idx]
-        F_i = _stack(data["imp"])[idx]
-        F_r = _stack(data["rec"])[idx]
-
-        B_o = to_active(F_o)
-        B_i = to_active(F_i)
-        B_r = to_active(F_r)
-
-        lost_mask      = B_o & ~B_i
-        recovered_mask = lost_mask & B_r
-
-        freq_lost = feature_frequencies(lost_mask)
-        freq_rec  = feature_frequencies(recovered_mask)
-
-        if freq_lost_accum is None:
-            freq_lost_accum = freq_lost.copy()
-            freq_rec_accum  = freq_rec.copy()
-            peak_layer_lost = np.full(freq_lost.shape, layer, dtype=int)
-            peak_layer_rec  = np.full(freq_rec.shape,  layer, dtype=int)
+        fl, fr = freq_lost_rec(*res)
+        if fl_max is None:
+            fl_max, fr_max = fl.copy(), fr.copy()
+            peak_l = np.full_like(fl, layer, dtype=int)
+            peak_r = np.full_like(fr, layer, dtype=int)
         else:
-            # Update peak layer wherever this layer beats the current max
-            improved_lost = freq_lost > freq_lost_accum
-            improved_rec  = freq_rec  > freq_rec_accum
-            peak_layer_lost[improved_lost] = layer
-            peak_layer_rec[improved_rec]   = layer
-            np.maximum(freq_lost_accum, freq_lost, out=freq_lost_accum)
-            np.maximum(freq_rec_accum,  freq_rec,  out=freq_rec_accum)
+            better_l = fl > fl_max;  peak_l[better_l] = layer;  np.maximum(fl_max, fl, out=fl_max)
+            better_r = fr > fr_max;  peak_r[better_r] = layer;  np.maximum(fr_max, fr, out=fr_max)
 
-        layers_loaded.append(layer)
+    if fl_max is None:
+        return []
 
-    if not layers_loaded:
-        print(f"  No layers available for group {group_name}, skipping.")
-        return None
+    out = []
+    if "LOST" in sets:
+        for fid, freq in zip(*top_features(fl_max, min_freq_lost, top_n)):
+            out.append(_row(dataset, perturbation, int(peak_l[fid]), group_name, int(fid), "LOST"))
+    if "RECOVERED" in sets:
+        for fid, freq in zip(*top_features(fr_max, min_freq_rec, top_n)):
+            out.append(_row(dataset, perturbation, int(peak_r[fid]), group_name, int(fid), "RECOVERED"))
 
-    # freq_lost_accum / freq_rec_accum hold per-feature max across layers
-    # peak_layer_lost / peak_layer_rec hold the layer where each feature peaked
-    ids_lost,      freqs_lost      = top_features(freq_lost_accum, min_freq_lost, top_n)
-    ids_recovered, freqs_recovered = top_features(freq_rec_accum,  min_freq_rec,  top_n)
-
-    rows = []
-    for fid, freq in zip(ids_lost, freqs_lost):
-        peak = int(peak_layer_lost[fid])
-        rows.append({
-            "dataset":         dataset,
-            "perturbation":    perturbation,
-            "feature_id":      int(fid),
-            "set":             "LOST",
-            "group":           group_name,
-            "peak_layer":      peak,
-            "max_frequency":   round(float(freq), 4),
-            "n_sentences_max": int(round(freq * n_sent)),
-            "neuronpedia_url": neuronpedia_url(peak, int(fid)),
-            "description":     "",
-            "category":        "",
-        })
-    for fid, freq in zip(ids_recovered, freqs_recovered):
-        peak = int(peak_layer_rec[fid])
-        rows.append({
-            "dataset":         dataset,
-            "perturbation":    perturbation,
-            "feature_id":      int(fid),
-            "set":             "RECOVERED",
-            "group":           group_name,
-            "peak_layer":      peak,
-            "max_frequency":   round(float(freq), 4),
-            "n_sentences_max": int(round(freq * n_sent)),
-            "neuronpedia_url": neuronpedia_url(peak, int(fid)),
-            "description":     "",
-            "category":        "",
-        })
-
-    if not rows:
-        print(f"  No features above threshold for {dataset}/{perturbation} [{group_name}].")
-        return None
-
-    print(f"  {dataset}/{perturbation} [{group_name}, layers {layers_loaded}]: "
-          f"{len(ids_lost)} LOST (max>={min_freq_lost:.0%}), "
-          f"{len(ids_recovered)} RECOVERED (max>={min_freq_rec:.0%}), "
-          f"n_sent={n_sent} | peak layers used per feature")
-    return pd.DataFrame(rows)
+    print(f"  {dataset}/{perturbation} [{group_name}]: "
+          f"{sum(1 for r in out if r['set']=='LOST')} LOST, "
+          f"{sum(1 for r in out if r['set']=='RECOVERED')} RECOVERED")
+    return out
 
 
-# ── main ─────────────────────────────────────────────────────────────────────
+def _row(dataset, perturbation, layer, layer_group, feature_index, set_name):
+    return {
+        "dataset":        dataset,
+        "perturbation":   perturbation,
+        "layer":          layer,
+        "feature_index":  feature_index,
+        "layer_group":    layer_group,
+        "set":            set_name,
+        "neuronpedia_url": NP_URL.format(layer=layer, feature_id=feature_index),
+        "description":    "",
+        "category":       "",
+    }
+
+
+# ── main ──────────────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Export top lost/recovered SAE features for manual Neuronpedia lookup."
-    )
-    parser.add_argument(
-        "--dataset", default="gutenberg",
-        choices=["gutenberg", "bnc_spoken", "both"],
-        help="Dataset(s) to analyse (default: gutenberg)",
-    )
-    parser.add_argument(
-        "--layer", type=int, default=None,
-        help="SAE layer to use. Omit to auto-select the layer with largest mean ΔJ.",
-    )
-    parser.add_argument(
-        "--layer-groups", action="store_true",
-        help="Run in layer-group mode: early (0-2), middle (3-7), late (8-11).",
-    )
-    parser.add_argument(
-        "--top-n", type=int, default=10,
-        help="Number of top features to export per set (default: 10)",
-    )
-    parser.add_argument(
-        "--min-freq", type=float, default=0.70,
-        help="Minimum frequency for single-layer mode (default: 0.70)",
-    )
-    parser.add_argument(
-        "--min-freq-lost", type=float, default=0.40,
-        help="Minimum avg frequency for LOST features in group mode (default: 0.40)",
-    )
-    parser.add_argument(
-        "--min-freq-rec", type=float, default=0.30,
-        help="Minimum avg frequency for RECOVERED features in group mode (default: 0.30)",
-    )
-    parser.add_argument(
-        "--perturbation", nargs="+",
-        default=["partialReverse", "localShuffle"],
-        choices=["partialReverse", "localShuffle", "wordHop"],
-        help="Perturbation(s) to analyse (default: partialReverse localShuffle)",
-    )
-    parser.add_argument(
-        "--n", type=int, default=N_SAMPLES,
-        help=f"N_SAMPLES used when running the pipeline (default: {N_SAMPLES})",
-    )
-    parser.add_argument(
-        "--pooling", type=str, default=POOLING,
-        help=f"Pooling strategy used (default: {POOLING})",
-    )
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset",      default="bnc_spoken",
+                        help="Dataset(s): gutenberg, bnc_spoken, or both (default: bnc_spoken)")
+    parser.add_argument("--perturbation", nargs="+", default=["partialReverse", "localShuffle"],
+                        help="Perturbation name(s) (default: partialReverse localShuffle)")
+    parser.add_argument("--set",          nargs="+", default=["LOST"],
+                        choices=["LOST", "RECOVERED"],
+                        help="Which sets to include (default: LOST)")
+    parser.add_argument("--layer",        type=int, default=None,
+                        help="Use a single layer instead of layer groups")
+    parser.add_argument("--top-n",        type=int, default=10)
+    parser.add_argument("--min-freq-lost",type=float, default=0.40)
+    parser.add_argument("--min-freq-rec", type=float, default=0.30)
+    parser.add_argument("--n",            type=int, default=N_SAMPLES)
+    parser.add_argument("--pooling",      type=str, default=POOLING)
     args = parser.parse_args()
 
-    run_dir = Path(f"results/N{args.n}_{args.pooling}")
-    surface_path = run_dir / "surface.csv"
+    run_dir     = _ROOT / f"results/N{args.n}_{args.pooling}"
+    surface_csv = run_dir / "surface.csv"
+    if not surface_csv.exists():
+        print(f"Error: {surface_csv} not found. Run the main pipeline first."); sys.exit(1)
 
-    if not surface_path.exists():
-        print(f"Error: surface file not found at {surface_path}")
-        print("Run the pipeline first: python src/run.py")
-        sys.exit(1)
+    surface_df = pd.read_csv(surface_csv)
+    datasets   = ["gutenberg", "bnc_spoken"] if args.dataset == "both" else [args.dataset]
+    sets       = [s.upper() for s in args.set]
 
-    surface_df = pd.read_csv(surface_path)
-    datasets = ["gutenberg", "bnc_spoken"] if args.dataset == "both" else [args.dataset]
+    # Load existing annotations to avoid duplicates
+    existing_keys: set[str] = set()
+    if ANNOT.exists():
+        existing = pd.read_csv(ANNOT)
+        existing_keys = {
+            f"{r.dataset}|{r.perturbation}|{r.layer}|{r.feature_index}"
+            for r in existing.itertuples()
+        }
+    print(f"Existing annotations: {len(existing_keys)}")
 
-    # ── layer-group mode ──────────────────────────────────────────────────────
-    if args.layer_groups:
-        out_path = run_dir / "qualitative.csv"
-        print(f"\nLayer-group mode")
-        print(f"Settings: min_freq_lost={args.min_freq_lost:.0%} | "
-              f"min_freq_rec={args.min_freq_rec:.0%} | top_n={args.top_n}")
-        print(f"Output:   {out_path}\n")
-
-        all_dfs = []
-        for dataset in datasets:
-            for perturbation in args.perturbation:
-                for group_name, layers in LAYER_GROUPS.items():
-                    print(f"[{dataset} / {perturbation} / {group_name}]")
-                    df = build_csv_group(
-                        dataset, perturbation, group_name, layers,
-                        run_dir, surface_df,
-                        min_freq_lost=args.min_freq_lost,
-                        min_freq_rec=args.min_freq_rec,
-                        top_n=args.top_n,
-                    )
-                    if df is not None:
-                        all_dfs.append(df)
-
-        if all_dfs:
-            df_combined = pd.concat(all_dfs, ignore_index=True)
-            if out_path.exists():
-                answer = input(f"\n{out_path} already exists. Overwrite? [y/N] ").strip().lower()
-                if answer != "y":
-                    print("Aborted — existing file kept.")
-                    return
-            df_combined.to_csv(out_path, index=False)
-            print(f"\nSaved {len(df_combined)} rows to {out_path}")
-        else:
-            print("\nNo features found above threshold — nothing written.")
-
-        print("Done. Open the CSV, click the Neuronpedia links, and fill in description + category.")
-        return
-
-    # ── single-layer mode ─────────────────────────────────────────────────────
-    if args.layer is not None:
-        layer = args.layer
-        print(f"Using layer {layer} (specified by --layer)")
-    else:
-        print("Auto-selecting layer...")
-        layer = auto_select_layer(run_dir, datasets)
-
-    out_path = run_dir / "qualitative.csv"
-
-    print(f"\nSettings: layer={layer} | min_freq={args.min_freq:.0%} | top_n={args.top_n}")
-    print(f"Output:   {out_path}\n")
-
-    all_dfs = []
+    # Collect candidate rows
+    all_rows = []
     for dataset in datasets:
         for perturbation in args.perturbation:
-            print(f"[{dataset} / {perturbation}]")
-            df = build_csv(
-                dataset, perturbation, layer,
-                run_dir, surface_df,
-                min_freq=args.min_freq,
-                top_n=args.top_n,
-            )
-            if df is not None:
-                all_dfs.append(df)
+            print(f"\n[{dataset} / {perturbation}]")
+            if args.layer is not None:
+                all_rows += rows_for_layer(
+                    dataset, perturbation, args.layer, run_dir, surface_df,
+                    args.min_freq_lost, args.min_freq_rec, args.top_n, sets)
+            else:
+                for group_name, layers in LAYER_GROUPS.items():
+                    all_rows += rows_for_group(
+                        dataset, perturbation, group_name, layers, run_dir, surface_df,
+                        args.min_freq_lost, args.min_freq_rec, args.top_n, sets)
 
-    if all_dfs:
-        df_combined = pd.concat(all_dfs, ignore_index=True)
-        if out_path.exists():
-            answer = input(f"\n{out_path} already exists. Overwrite? [y/N] ").strip().lower()
-            if answer != "y":
-                print("Aborted — existing file kept.")
-                return
-        df_combined.to_csv(out_path, index=False)
-        print(f"\nSaved {len(df_combined)} rows to {out_path}")
-    else:
-        print("\nNo features found above threshold — nothing written.")
+    # Filter to only new features
+    new_rows = [r for r in all_rows
+                if f"{r['dataset']}|{r['perturbation']}|{r['layer']}|{r['feature_index']}"
+                not in existing_keys]
 
-    print("Done. Open the CSV, click the Neuronpedia links, and fill in description + category.")
+    if not new_rows:
+        print("\nNo new features to add — everything already in human_annotations.csv.")
+        return
+
+    df_new = pd.DataFrame(new_rows)
+
+    # Ensure column order matches existing file (or create it)
+    cols = ["dataset", "perturbation", "layer", "feature_index", "layer_group",
+            "set", "neuronpedia_url", "description", "category"]
+    df_new = df_new[cols]
+
+    df_new.to_csv(ANNOT, mode="a", index=False, header=not ANNOT.exists(), encoding="utf-8")
+    print(f"\nAppended {len(new_rows)} new features → {ANNOT}")
+    print("Open the file, click the Neuronpedia links, and fill in description + category.")
 
 
 if __name__ == "__main__":

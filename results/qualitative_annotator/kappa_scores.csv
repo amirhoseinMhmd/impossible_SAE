@@ -1,0 +1,11 @@
+perturbation,pair,kappa,interpretation
+all,human_vs_meta_llama-3.3-70b-instruct,0.5081,moderate
+all,human_vs_meta_llama-4-maverick-17b-128e-instruct,0.4248,moderate
+all,meta_llama-3.3-70b-instruct_vs_meta_llama-4-maverick-17b-128e-instruct,0.4649,moderate
+all,fleiss_all,0.4614,moderate
+fullShuffle,human_vs_meta_llama-3.3-70b-instruct,0.4427,moderate
+fullShuffle,human_vs_meta_llama-4-maverick-17b-128e-instruct,0.3151,fair
+localShuffle,human_vs_meta_llama-3.3-70b-instruct,0.3199,fair
+localShuffle,human_vs_meta_llama-4-maverick-17b-128e-instruct,0.2677,fair
+partialReverse,human_vs_meta_llama-3.3-70b-instruct,0.4751,moderate
+partialReverse,human_vs_meta_llama-4-maverick-17b-128e-instruct,0.4451,moderate
