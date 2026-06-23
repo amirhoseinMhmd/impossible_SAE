@@ -1,15 +1,12 @@
-"""Stage 3 (few-shot) — categorize test features using labeled shot examples.
+"""Stage 2 (few-shot) — categorize test features using labeled shot examples.
 
 Reads the shot/test split from the 'split' column in human_annotations.csv.
-Builds a static few-shot prefix from the shot features (raw activation examples
-+ human label), then classifies each test feature using that prefix.
-
 Only test features are written to labels_{slug}.csv.
-Run stage 4 with --split test to restrict κ computation to the test set.
+Run stage 3 with --split test to restrict κ computation to the test set.
 
 Usage (from repo root):
-    python src/qualitative/stage3_fewshot.py
-    python src/qualitative/stage3_fewshot.py --model meta/llama-3.3-70b-instruct
+    python src/qualitative/stage2_fewshot.py
+    python src/qualitative/stage2_fewshot.py --model meta/llama-3.3-70b-instruct
 """
 import argparse, json, logging, sys, time
 from pathlib import Path
@@ -60,10 +57,6 @@ def _parse_label(text: str, valid_labels: set) -> str | None:
 
 
 def _build_shot_block(ann: pd.DataFrame, entries: dict, n_ex: int) -> str:
-    """Build labeled shot examples block sorted by category.
-
-    Uses one representative entry per unique (layer, feature_index) pair.
-    """
     shots = (ann[ann["split"] == "shot"]
              .drop_duplicates(["layer", "feature_index"])
              .sort_values("category"))

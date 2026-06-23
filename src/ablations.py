@@ -1,25 +1,5 @@
-"""
-ablations.py — How sensitive are the main thesis metrics to configuration choices?
-
-Tests each ablation independently against the baseline config:
-  Baseline  : mean pooling, threshold=0.01, markers masked
-
-  Ablations :
-    threshold=none    threshold=0 (any nonzero activation counts as active)
-    threshold=0.05    higher threshold
-    marker unmasked   marker tokens included in mean pool
-    pool=max          max pooling instead of mean
-    pool=sum          sum pooling instead of mean
-
-Reports J(O,I), J(O,R), recovery rate, contamination rate for each config,
-plus Jaccard between baseline and ablation feature sets (O, I, R separately)
-to show whether the feature sets themselves change.
-
-Runs all 4 perturbations × layers 0, 6, 11 × 50 sentences from Gutenberg.
-
-Usage (from repo root):
-    python src/ablations.py
-"""
+# Ablation study: sensitivity of J(O,I), J(O,R), RR, CR to config choices.
+# Runs all 4 perturbations × layers 0, 6, 11 × 50 Gutenberg sentences.
 
 import sys, torch, numpy as np, pandas as pd
 from pathlib import Path
@@ -52,8 +32,6 @@ ABLATIONS = [
 ]
 ALL_CONFIGS = [BASELINE] + ABLATIONS
 
-# ── helpers ───────────────────────────────────────────────────────────────────
-
 def jaccard(a, b):
     inter = np.logical_and(a, b).sum()
     union = np.logical_or(a, b).sum()
@@ -68,18 +46,15 @@ def contamination_rate(o, i, r):
     return (noise & r).sum() / noise.sum() if noise.sum() > 0 else np.nan
 
 def bos_only_mask(ids):
-    """Mask only BOS; keep all other tokens including markers."""
     keep = [True] * len(ids)
     keep[0] = False
     return torch.tensor(keep, dtype=torch.bool)
 
 def featurise(acts, ids, cfg):
-    """Apply a config to raw SAE activations → binary feature vector."""
     km = _build_keep_mask(ids) if cfg["mask"] else bos_only_mask(ids)
     return pool_features(acts, cfg["pool"], km) > cfg["threshold"]
 
 def get_acts(text, observer, sae, hook):
-    """Forward pass → raw SAE activations + token ids."""
     tokens = observer.to_tokens(text)
     ids    = tokens[0].tolist()
     with torch.no_grad():
@@ -87,17 +62,12 @@ def get_acts(text, observer, sae, hook):
         acts = sae.encode(cache[hook])
     return acts, ids
 
-# ── load data ─────────────────────────────────────────────────────────────────
-
 surface = pd.read_csv(Path(RESULTS_DIR) / "surface.csv")
 
 print("Loading observer model …")
 observer = load_observer()
 
-# Collect per-(layer, pert, config) means for CSV output at the end
 _csv_records = []
-
-# ── main loop ─────────────────────────────────────────────────────────────────
 
 for layer in LAYERS:
     print(f"\nLoading SAE for layer {layer} …")
@@ -117,7 +87,6 @@ for layer in LAYERS:
             print(f"  [skip] no Gutenberg data for {pert}")
             continue
 
-        # Accumulate per-sentence metrics for each config
         acc = {
             cfg["label"]: {"J_OI": [], "J_OR": [], "RR": [], "CR": [],
                            "O_stab": [], "I_stab": [], "R_stab": [],
@@ -126,14 +95,12 @@ for layer in LAYERS:
         }
 
         for _, row in rows.iterrows():
-            # Raw activations for O, I, R (model runs once each per sentence)
             raw = {
                 "O": get_acts(str(row["original"]),   observer, sae, hook),
                 "I": get_acts(str(row["impossible"]),  observer, sae, hook),
                 "R": get_acts(str(row["recovered"]),   observer, sae, hook),
             }
 
-            # Binary feature vectors for every config
             vecs = {
                 cfg["label"]: {
                     cond: featurise(acts, ids, cfg)
@@ -155,13 +122,10 @@ for layer in LAYERS:
                 a["CR"]  .append(contamination_rate(o, i, r))
                 a["n_active_O"].append(int(o.sum()))
 
-                # Feature set stability vs baseline (not meaningful for baseline itself)
                 if cfg["label"] != BASELINE["label"]:
                     a["O_stab"].append(jaccard(b_vecs["O"], o))
                     a["I_stab"].append(jaccard(b_vecs["I"], i))
                     a["R_stab"].append(jaccard(b_vecs["R"], r))
-
-        # ── print block ───────────────────────────────────────────────────────
 
         print(f"\n{'='*90}")
         print(f"  Layer {layer}  |  {PERT_LABELS[pert]}  (n={n}, Gutenberg)")
@@ -179,7 +143,6 @@ for layer in LAYERS:
             f"     ---      ---      ---"
         )
 
-        # store baseline means for this (layer, pert)
         _csv_records.append({
             "config": "baseline", "layer": layer, "perturbation": pert,
             "J_OI": bm["J_OI"], "J_OR": bm["J_OR"], "RR": bm["RR"], "CR": bm["CR"],
@@ -213,11 +176,8 @@ for layer in LAYERS:
 
 print("\nDone.")
 
-# ── CSV output ────────────────────────────────────────────────────────────────
-
 _df_all = pd.DataFrame(_csv_records)
 
-# Grand average across all layers and perturbations
 _baseline_means = (
     _df_all[_df_all["config"] == "baseline"][["J_OI", "J_OR", "RR", "CR"]]
     .mean()
@@ -251,11 +211,6 @@ _out_csv = Path(RESULTS_DIR) / "ablations_summary.csv"
 pd.DataFrame(csv_rows).to_csv(_out_csv, index=False)
 print(f"Ablation summary -> {_out_csv}")
 
-
-# ── MARKER REMOVAL CHECK ──────────────────────────────────────────────────────
-# Does physically removing the PR marker token change J(O,I) at layer 0?
-# Finding: the reversal itself accounts for most of the L0 Jaccard gap, not the
-# marker. The marker adds only ~+0.036 on top.
 
 print(f"\n{'='*90}")
 print("  MARKER REMOVAL CHECK")

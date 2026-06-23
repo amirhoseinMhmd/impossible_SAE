@@ -1,23 +1,8 @@
-"""
-qualitative_manual.py — select top lost/recovered SAE features and append them
-to human_annotations.csv for manual description and categorization.
-
-Already-annotated features (matched by dataset|perturbation|layer|feature_index)
-are never overwritten or duplicated. Only new features are appended, with blank
-description and category columns for you to fill in.
-
-Layer-group mode (default):
-  Groups layers into early (0-2), middle (3-7), late (8-11). For each group the
-  per-feature frequency is taken as the max across layers in that group.
-
-Single-layer mode (--layer N):
-  Uses a single layer directly.
+"""Select top lost/recovered SAE features and append them to human_annotations.csv.
 
 Usage (from repo root):
     python src/qualitative/qualitative_manual.py --dataset bnc_spoken --perturbation fullShuffle
     python src/qualitative/qualitative_manual.py --perturbation partialReverse localShuffle
-    python src/qualitative/qualitative_manual.py --layer 9 --set RECOVERED
-    python src/qualitative/qualitative_manual.py --top-n 20 --min-freq-lost 0.4
 """
 
 import argparse, sys
@@ -45,8 +30,6 @@ LAYER_GROUPS = {
 LAYER_TO_GROUP = {l: g for g, ls in LAYER_GROUPS.items() for l in ls}
 
 
-# ── feature activation helpers ────────────────────────────────────────────────
-
 def to_active(F: np.ndarray) -> np.ndarray:
     if ACTIVE_MODE == "threshold":
         return F > THRESHOLD_VALUE
@@ -59,7 +42,6 @@ def to_active(F: np.ndarray) -> np.ndarray:
 
 
 def load_features(run_dir: Path, layer: int, row_idx: np.ndarray):
-    """Load orig/imp/rec activations for a layer and subset of rows."""
     path = run_dir / "features" / f"L{layer}.npz"
     if not path.exists():
         return None
@@ -69,7 +51,6 @@ def load_features(run_dir: Path, layer: int, row_idx: np.ndarray):
 
 
 def freq_lost_rec(F_o, F_i, F_r):
-    """Return (freq_lost, freq_recovered) arrays over features."""
     B_o, B_i, B_r = to_active(F_o), to_active(F_i), to_active(F_r)
     lost      = B_o & ~B_i
     recovered = lost & B_r
@@ -83,8 +64,6 @@ def top_features(freq: np.ndarray, min_freq: float, top_n: int):
     s = above[np.argsort(-freq[above])]
     return s[:top_n], freq[s[:top_n]]
 
-
-# ── row builders ──────────────────────────────────────────────────────────────
 
 def rows_for_layer(dataset, perturbation, layer, run_dir, surface_df,
                    min_freq_lost, min_freq_rec, top_n, sets):
@@ -169,7 +148,6 @@ def _row(dataset, perturbation, layer, layer_group, feature_index, set_name):
     }
 
 
-# ── main ──────────────────────────────────────────────────────────────────────
 
 def main():
     parser = argparse.ArgumentParser()
@@ -198,7 +176,6 @@ def main():
     datasets   = ["gutenberg", "bnc_spoken"] if args.dataset == "both" else [args.dataset]
     sets       = [s.upper() for s in args.set]
 
-    # Load existing annotations to avoid duplicates
     existing_keys: set[str] = set()
     if ANNOT.exists():
         existing = pd.read_csv(ANNOT)
@@ -208,7 +185,6 @@ def main():
         }
     print(f"Existing annotations: {len(existing_keys)}")
 
-    # Collect candidate rows
     all_rows = []
     for dataset in datasets:
         for perturbation in args.perturbation:
@@ -223,7 +199,6 @@ def main():
                         dataset, perturbation, group_name, layers, run_dir, surface_df,
                         args.min_freq_lost, args.min_freq_rec, args.top_n, sets)
 
-    # Filter to only new features
     new_rows = [r for r in all_rows
                 if f"{r['dataset']}|{r['perturbation']}|{r['layer']}|{r['feature_index']}"
                 not in existing_keys]
@@ -234,7 +209,6 @@ def main():
 
     df_new = pd.DataFrame(new_rows)
 
-    # Ensure column order matches existing file (or create it)
     cols = ["dataset", "perturbation", "layer", "feature_index", "layer_group",
             "set", "neuronpedia_url", "description", "category"]
     df_new = df_new[cols]

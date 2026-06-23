@@ -31,7 +31,6 @@ src/
     └── assign_fewshot.txt      Few-shot prompt template
 utils/
 ├── utils.py / reverse.py / shuffle.py / hop.py   Perturbation implementations
-├── bleu.py / exact_match.py / parsing.py          Metric utilities
 data/
 ├── 1k_gutenberg.test       1 000-sentence Gutenberg test set
 ├── 1k_bnc_spoken.test      1 000-sentence bnc_spoken test set
@@ -70,6 +69,8 @@ qualitative_manual.py   →   stage1_fetch.py   →   stage2_fewshot.py   →   
 Run in order — sequence matters:
 
 ```bash
+python -m venv .venv
+source .venv/Scripts/activate   # Windows (bash); use .venv/bin/activate on Linux/macOS
 pip install torch==2.7.1 torchaudio --index-url https://download.pytorch.org/whl/cu126
 pip install -r requirements.txt
 pip uninstall torchvision -y
@@ -104,7 +105,7 @@ python src/run.py --phase features --layers all
 python src/build_dataset.py
 python src/plot.py
 
-# Qualitative pipeline
+# Qualitative pipeline (requires NVIDIA_API_KEY env var for LLM calls)
 python src/qualitative/qualitative_manual.py --perturbation partialReverse localShuffle
 python src/qualitative/run_annotators.py
 python src/qualitative/stage4_plot.py

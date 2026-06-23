@@ -1,4 +1,4 @@
-"""Stage 4 — Inter-annotator agreement between human and model categorizations."""
+"""Stage 3 — Inter-annotator agreement between human and model categorizations."""
 import argparse, json, logging, sys
 from datetime import date
 from itertools import combinations
@@ -100,7 +100,7 @@ def main(allow_missing=False, split=None):
         log.info(f"  {slug}: {len(annotators[slug])} labels")
 
     if not model_slugs:
-        log.error("No model label files found — run stage3_categorize.py first"); sys.exit(1)
+        log.error("No model label files found — run stage2_fewshot.py first"); sys.exit(1)
 
     gaps    = {name: [k for k in feature_keys if k not in labels]
                for name, labels in annotators.items()}

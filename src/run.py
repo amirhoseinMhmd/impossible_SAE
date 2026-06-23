@@ -54,13 +54,11 @@ def main():
     )
     args = parser.parse_args()
 
-    # Resolve layer list
     if args.layers is not None:
         layers = parse_layers(args.layers)
     else:
         layers = SAE_LAYERS
 
-    # Resolve perturbation filter
     perturbations = (
         [p.strip() for p in args.perturbation.split(",")]
         if args.perturbation else None
@@ -68,11 +66,9 @@ def main():
     if perturbations:
         print(f"Perturbation filter: {perturbations}")
 
-    # surface only 
     if args.phase == "surface":
         run_surface_pipeline(perturbations=perturbations)
 
-    # features only 
     elif args.phase == "features":
         csv = surface_path()
         if not csv.exists():
@@ -90,7 +86,6 @@ def main():
             run_features_for_layer(layer, df_surface, observer)
         print(f"\nDone. Results in {run_dir()}/")
 
-    #  all 
     else:
         print(f"Running full pipeline for layers: {layers}")
         run_all(layers, perturbations=perturbations)
