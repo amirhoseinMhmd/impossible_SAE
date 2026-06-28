@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to detect tokens that are often used to indicate a transition, separation, or introduction of new information, such as colons, dashes, or other punctuation marks that signal a shift in context. The triggering tokens are frequently used to set off quotations, attribute sources, or separate items in a list. The feature seems to be activated by tokens that serve as a kind of \"separator\" or \"delimiter\" in the text."
+}

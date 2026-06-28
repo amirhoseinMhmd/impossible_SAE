@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often abbreviations or numerical values, typically denoted by a single character or a short sequence of characters, and seem to be part of a larger phrase or title. The peak-activation tokens are often enclosed in parentheses or appear to be part of an acronym. Category: lexical-semantic"
+}

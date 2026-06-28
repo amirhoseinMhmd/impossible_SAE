@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to indicate location, direction, or transition, such as city names, words like \"high\" in a meteorological context, and words like \"where\", \"however\", and \"both\". The feature appears to fire on tokens that provide spatial or relational information. Category: topical"
+}

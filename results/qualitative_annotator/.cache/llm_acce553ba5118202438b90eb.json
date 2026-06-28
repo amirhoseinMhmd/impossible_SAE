@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that mark a transition or a shift in the text, often indicating a contrast, addition, or continuation of an idea. The activating tokens are typically punctuation marks, such as commas, periods, or phrases like \"But\" or \"With this out of the way\", which signal a change in direction or a new point being made. The feature seems to detect these transitional elements that connect or separate clauses, phrases, or ideas in a text."
+}

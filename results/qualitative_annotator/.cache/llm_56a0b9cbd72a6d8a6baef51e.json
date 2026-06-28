@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects the pattern \"h/t\" (short for \"hat tip\"), often followed by a name or a publication, typically used to give credit or acknowledgement.\nCategory: lexical-semantic"
+}

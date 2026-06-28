@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by a specific set of non-ASCII characters, including Ļ, ĺ, ļ, and Ľ, which are often used to represent letters with diacritical marks in certain languages. The activation is strongest when these characters are used in isolation or as part of a word, suggesting that the feature is sensitive to the presence of these unique characters. The feature's response is not dependent on the semantic meaning of the surrounding text, but rather the presence of these specific characters."
+}

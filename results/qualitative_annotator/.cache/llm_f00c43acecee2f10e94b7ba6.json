@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often adjectives or verbs that convey a sense of interest, awareness, or external focus, such as \"intrigued\", \"alert\", \"polite\", and \"outside\". These tokens tend to be used in contexts where the subject is engaging with something new, notable, or worthy of attention. The feature seems to detect words that indicate a shift in perspective, curiosity, or interaction with the external world."
+}

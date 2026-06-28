@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often punctuation marks, special characters, or symbols, particularly those that are used to separate or connect words, phrases, or clauses. The activated tokens are frequently found at the boundaries of words, phrases, or sentences, and may indicate a transition or a break in the text. The feature seems to respond to a variety of tokens that serve as dividers or connectors, including commas, colons, dashes, and other non-alphabetic characters."
+}

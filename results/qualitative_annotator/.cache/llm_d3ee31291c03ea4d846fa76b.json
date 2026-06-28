@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are part of titles, often of songs, movies, or TV shows, and are typically enclosed in quotes or otherwise set apart from the surrounding text. The peak-activation tokens are often proper nouns or unique phrases that are being referenced or mentioned in the text. The feature appears to be sensitive to the formatting and presentation of these titles, rather than their semantic meaning. Category: topical"
+}

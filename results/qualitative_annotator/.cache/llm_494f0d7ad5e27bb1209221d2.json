@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate indefinite or non-specific quantities, such as \"some\", \"who\", or \"many\", which are often used to express uncertainty or generality. The peak-activation tokens are typically pronouns or determiners that introduce a noun phrase or a clause. The feature appears to capture a linguistic pattern related to the expression of quantity or identity. Category: lexical-semantic"
+}

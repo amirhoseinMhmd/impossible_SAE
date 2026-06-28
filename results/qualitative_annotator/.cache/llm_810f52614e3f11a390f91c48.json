@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects a linguistic pattern related to the presence of a hyphen or dash (-) in the text, often indicating a separation or a range, and is activated by tokens that follow or precede this punctuation mark. The feature seems to fire on tokens that are part of a larger phrase or sentence structure, but the key activating token is not a word with a specific meaning, but rather a symbol or punctuation character. The examples provided show a mix of contexts where this feature is activated, including text related to video encodings, fiscal years, and device models. Category: punctuation"
+}

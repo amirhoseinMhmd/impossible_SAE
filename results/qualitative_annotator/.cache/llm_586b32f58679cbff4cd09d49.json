@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a transition or introduction to a new topic, segment, or piece of information, often marked by colons, exclamation marks, or other punctuation. The activating tokens are typically used to signal a shift in context or to draw attention to what follows. The feature seems to detect a pattern of tokens that serve as cues for the reader or listener to focus on the upcoming content."
+}

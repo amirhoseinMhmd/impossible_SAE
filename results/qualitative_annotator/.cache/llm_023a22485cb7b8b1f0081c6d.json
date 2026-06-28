@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to indicate a pause, transition, or conclusion in a sentence, such as periods, commas, or phrases that signal a shift in thought. The peak-activation tokens are typically punctuation marks or words that precede a change in sentence direction. The feature appears to be sensitive to the syntactic and structural properties of sentences. It is activated by a variety of tokens that serve as sentence or phrase boundaries. \nCategory: punctuation"
+}

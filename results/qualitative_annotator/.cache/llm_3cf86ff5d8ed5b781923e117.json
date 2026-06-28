@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to introduce or indicate quotation, intention, or direction, such as \"intoned\", \"find\", \"go to\", \"would\", and \"with\", which are typically used to convey the relationship between entities or ideas in a sentence. The peak-activation tokens are often prepositions or verbs that indicate direction or intention. Category: syntactic"
+}

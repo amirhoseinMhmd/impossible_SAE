@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects tokens that appear to be abbreviations or acronyms, often with periods or other punctuation nearby, and sometimes representing numerical or shortened forms.\nCategory: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate indefinite or non-specific quantities, such as \"some\", \"who\", \"they\", and \"many\", which are often used to refer to unspecified individuals, groups, or amounts. The feature is activated by a variety of words that share this semantic property, regardless of their grammatical role or position in the sentence. The common thread among the activating tokens is their meaning, which relates to vagueness or non-specificity. Category: lexical-semantic"
+}

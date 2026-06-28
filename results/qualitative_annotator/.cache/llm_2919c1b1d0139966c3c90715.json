@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to introduce or describe a dramatic, intense, or vivid scene, action, or image. The activated tokens are frequently verbs, nouns, or phrases that convey a sense of strong emotion, violence, or sudden change, and are often used in descriptive or narrative contexts. The feature seems to detect a pattern of language that creates a sense of tension, drama, or heightened sensory experience."
+}

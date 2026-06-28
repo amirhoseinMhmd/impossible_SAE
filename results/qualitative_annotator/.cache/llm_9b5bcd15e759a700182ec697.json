@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often associated with quantities, numbers, or measurements, such as \"1000\", \"5K+\", \"40 pages\", and \"where\", which are used to indicate amounts or extents. The feature is activated by words that provide specific quantities or amounts, often in the context of descriptions or listings. Category: lexical-semantic"
+}

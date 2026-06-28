@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens related to news articles, specifically those that indicate a link to read more or related content, such as \"MORE\", \"READ MORE\", or \"RELATED\". The peak-activation tokens are often used to direct the reader to additional information or a different article. Category: topical"
+}

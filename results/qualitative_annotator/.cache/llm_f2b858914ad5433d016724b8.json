@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often followed by \"READ MORE\" or \"MORE\", which typically indicate the end of a news article summary or a teaser, suggesting a pattern related to text structure or formatting. The peak-activation tokens are usually punctuation characters or symbols that precede these phrases. Category: punctuation"
+}

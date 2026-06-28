@@ -1,0 +1,4 @@
+{
+  "model": "qwen/qwen3-next-80b-a3b-instruct",
+  "content": "The feature activates on isolated, standalone symbols or short sequences—often asterisks (*), special characters, or fragmented phrases—that appear disconnected from surrounding text, typically serving as visual separators, metadata markers, or informal notations. These tokens are frequently formatted with spacing or punctuation that sets them apart, suggesting they function as typographic or structural cues rather than semantic content."
+}

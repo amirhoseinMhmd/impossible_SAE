@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate a continuation or a lack of change in a situation, such as \"still\", \"they\", and \"the\", which are often used to connect ideas or provide additional information. The feature is activated by tokens that are commonly used in sentences to provide context or clarify relationships between entities. The peak-activation tokens are often function words that play a crucial role in sentence structure. Category: syntactic"
+}

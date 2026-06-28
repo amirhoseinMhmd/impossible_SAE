@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often nouns or noun forms, and are typically related to abstract concepts, objects, or ideas, often with a sense of finality, change, or specificity, such as \"doom\", \"ism\", \"program\", or \"zones\". The feature appears to fire on tokens that have a sense of completion, definition, or boundaries. Category: lexical-semantic"
+}

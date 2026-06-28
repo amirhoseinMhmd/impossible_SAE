@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases related to various topics such as sports, economy, and health, often indicating a specific concept or domain. The peak-activation tokens are typically nouns or noun phrases that represent a particular aspect of these domains. The feature appears to be sensitive to content-specific words, suggesting a connection to topical or lexical-semantic information. Category: topical"
+}

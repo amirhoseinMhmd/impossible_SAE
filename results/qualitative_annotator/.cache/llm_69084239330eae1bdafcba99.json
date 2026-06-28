@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature appears to detect the presence of a specific token or character, likely a non-ASCII or special character, given the consistent activation on examples containing \"âĢĿ<<Ċ>>Ċ\" and other similar sequences, which suggests that the feature is responding to a particular pattern of characters rather than a linguistic or semantic property. The feature does not seem to be related to any specific part of speech, grammatical construction, or topical domain. Category: artifact"
+}

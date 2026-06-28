@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects the token that appears right before a period (<<.>>), often at the end of a sentence or clause, indicating it fires on tokens preceding sentence-final punctuation.\nCategory: syntactic"
+}

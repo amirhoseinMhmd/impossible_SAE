@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects pronouns or determiners that follow a quoted or reported speech verb, often indicating the subject of the reported clause.\nCategory: syntactic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that introduce or follow announcements, declarations, or changes in state, often indicating a shift or new information. The peak-activation tokens are typically verbs or adverbs that signal a transition or revelation. The feature appears to capture a linguistic pattern related to the introduction of new or notable information. Category: lexical-semantic"
+}

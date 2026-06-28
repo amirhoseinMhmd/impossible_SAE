@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate negation, such as \"not\", or introduce a contrasting idea, often using prepositions like \"of\" or \"in\", and also seems to fire on words that express a comparison or an evaluation. The peak-activation tokens are often used to express a distinction or a correction. Category: lexical-semantic"
+}

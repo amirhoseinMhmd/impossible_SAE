@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that appear to be related to team names, scores, or numbers in a sports context, often in the format of a team name followed by a number. The peak-activation tokens are typically numbers or team names. Category: topical"
+}

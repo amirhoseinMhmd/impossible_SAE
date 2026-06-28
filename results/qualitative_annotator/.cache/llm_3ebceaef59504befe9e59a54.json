@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used in phrases or sentences to indicate a reason, explanation, or justification, and are typically preceded by a phrase or clause that sets up the context for the explanation. The peak-activation tokens are often prepositions, conjunctions, or words that introduce a dependent clause. The feature seems to capture a linguistic pattern related to clause structure and relationships between clauses. Category: syntactic"
+}

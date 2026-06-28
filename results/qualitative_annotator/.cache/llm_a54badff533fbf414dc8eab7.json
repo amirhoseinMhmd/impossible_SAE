@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that indicate suggestion, expectation, identification, or determination, often in the form of verbs or phrases that introduce a hypothesis, possibility, or conclusion. The peak-activation tokens are typically verbs or auxiliary verbs that express a degree of uncertainty or inference. The feature appears to capture a range of linguistic patterns related to epistemic modality, including suggestion, expectation, and identification. Category: lexical-semantic"
+}

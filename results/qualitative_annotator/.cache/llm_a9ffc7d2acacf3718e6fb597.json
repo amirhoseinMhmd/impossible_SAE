@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often prepositions or words indicating a relationship between entities, clauses, or ideas, typically at the end of a phrase or clause. The peak-activation tokens are often function words that provide context or connection to the surrounding text. Category: syntactic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a colon (:), as all peak-activation tokens are wrapped in <<:>>. The feature fires on various examples where a colon is used, including in titles, labels, and phrases. The common thread among these examples is the use of the colon punctuation mark. The feature is not sensitive to the meaning or context of the surrounding text, but rather the presence of the colon itself. \nCategory: punctuation"
+}

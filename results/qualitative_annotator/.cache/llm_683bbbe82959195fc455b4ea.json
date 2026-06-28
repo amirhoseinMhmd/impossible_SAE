@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often punctuation characters or symbols, particularly the \"-\" and \":\" characters, as well as other special tokens like \"<|endoftext|>\" that seem to indicate boundaries or separators in text. The feature fires on a variety of tokens that are not necessarily related by meaning or grammar, but rather by their role as dividers or indicators of structure. The peak-activation tokens are often found at the beginnings or ends of sentences, paragraphs, or other text segments. Category: artifact"
+}

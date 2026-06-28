@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a shift in attention, gaze, or direction, often marked by verbs or phrases that describe someone turning, looking, or moving their head. The activated tokens are typically followed by a description of what is being looked at or attended to, suggesting that the feature is sensitive to changes in focus or orientation. The pattern is consistent across examples, with the triggering token often marking a transition from one action or state to another."
+}

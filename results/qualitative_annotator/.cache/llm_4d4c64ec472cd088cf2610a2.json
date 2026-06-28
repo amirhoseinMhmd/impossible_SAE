@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of the token \"<<is>>\" in various contexts, often used as a linking verb to connect a subject to additional information or a description. The activation is strongest when this token is used to introduce a new idea, provide explanation, or make a statement. Across the examples, the feature seems to detect the use of \"<<is>>\" as a transitional or explanatory element, regardless of the surrounding topic or content."
+}

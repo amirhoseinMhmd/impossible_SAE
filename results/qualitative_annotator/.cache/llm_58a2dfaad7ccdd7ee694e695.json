@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects phrases indicating uncertainty or lack of knowledge about a specific fact or event, often using verbs like \"remains\" or \"is\" in constructions that express something is unknown or unclear.\nCategory: syntactic"
+}

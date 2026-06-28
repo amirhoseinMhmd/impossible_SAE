@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects a pattern related to non-English characters, possibly indicating a shift in script or language, as the peak-activation tokens are often special characters or symbols. The feature is activated by a variety of tokens, including currency symbols, non-ASCII characters, and special tokens. The common thread among these examples is the presence of unusual or non-standard characters. The feature may be sensitive to changes in script or language.\nCategory: artifact"
+}

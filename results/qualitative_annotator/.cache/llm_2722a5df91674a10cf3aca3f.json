@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to indicate a continuation or a link to further information, such as \"READ MORE\" or \"MORE\". The activation is strongest when these tokens are used in a specific structure, typically at the end of a sentence or phrase, and often followed by a colon or other punctuation. The feature seems to detect a pattern of transitional or directional language, indicating that the text is pointing to additional content or encouraging the reader to click or follow a link."
+}

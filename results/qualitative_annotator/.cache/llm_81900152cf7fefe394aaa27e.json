@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that introduce a topic or provide additional information, often in the form of prepositions or conjunctions that precede a noun phrase or clause, such as \"about\", \"if\", \"of\", \"regarding\", or \"that\". The peak-activation tokens are typically function words that serve to connect ideas or provide more context. The feature appears to be sensitive to the grammatical role of these tokens in introducing or elaborating on a topic. Category: syntactic"
+}

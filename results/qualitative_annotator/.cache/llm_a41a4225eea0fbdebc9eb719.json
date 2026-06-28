@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects instances of uncertainty or unknown information, often indicated by phrases such as \"remains unclear\" or \"is unknown\", and is activated by tokens that express a lack of knowledge or certainty about a particular event or situation. The feature is triggered by words like \"remains\" and \"is\" in contexts where the outcome or details of an event are not specified. Category: lexical-semantic"
+}

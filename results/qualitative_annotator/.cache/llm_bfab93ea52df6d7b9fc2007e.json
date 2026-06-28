@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases related to concepts of limitation, restriction, or boundary, often indicating a threshold or a maximum extent, as seen in examples with words like \"cutting\", \"term\", \"too high\", and \"in full\". The feature appears to fire on tokens that convey a sense of constraint or demarcation. Category: lexical-semantic"
+}

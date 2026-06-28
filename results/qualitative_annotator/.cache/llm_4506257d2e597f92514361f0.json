@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a colon (:) followed by a specific value or identifier, often in a technical or programming-related context, such as API levels, revisions, or script names. The feature is activated by the colon token in these examples, which suggests that it is sensitive to this punctuation character in specific contexts. The feature may be related to the notation or syntax used in programming or technical writing. Category: punctuation"
+}

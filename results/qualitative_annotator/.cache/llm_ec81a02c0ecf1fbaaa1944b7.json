@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used as starting points or introductory words in sentences or phrases, such as \"Someone\", \"Put\", \"Here\", \"Now\", and \"New\", which are typically used to begin a statement or a list. The feature is activated by a variety of words that serve as sentence or phrase initiators. The words that activate this feature are often used to introduce a new idea or to start a conversation. Category: syntactic"
+}

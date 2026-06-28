@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a shift, replacement, or introduction of something new, often in the context of a preceding state or situation. The activating tokens are often prepositions or conjunctions that signal a transition, such as \"at\", \"to\", \"with\", or \"in\", and are frequently used to introduce a new idea, contrast, or consequence. The feature seems to detect a pattern of textual transitions that mark a change, addition, or substitution, often implying a sense of movement or progression from one state to another."
+}

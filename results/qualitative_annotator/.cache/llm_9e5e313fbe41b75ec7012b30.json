@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that express interest, curiosity, or attention-grabbing concepts, often related to ideas, dreams, or intriguing information, and tends to fire on tokens that have a strong semantic meaning related to engagement or fascination. The peak-activation tokens are often adjectives or nouns that convey a sense of fascination or importance. Category: lexical-semantic"
+}

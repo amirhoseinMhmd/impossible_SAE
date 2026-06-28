@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often prepositional phrases or words indicating location or direction, typically following a subject or verb, and are often used to describe the position or movement of someone or something in a scene. The peak-activation tokens are often words like \"outside\", \"surrounded\", \"on\", \"against\", and \"behind\", which suggest a focus on spatial relationships. The feature may be capturing a aspect of descriptive language used in narrative or dialogue. Category: topical"
+}

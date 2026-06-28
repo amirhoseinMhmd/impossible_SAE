@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of the token \"Here's\" in various text snippets, often used to introduce explanations, definitions, or additional information. The activation is consistently high when this specific token is present, regardless of the surrounding context or topic. The feature seems to detect this particular transitional phrase, which is often used to provide further details or clarify a point."
+}

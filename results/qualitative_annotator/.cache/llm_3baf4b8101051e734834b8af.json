@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects verbs related to stating, thinking, or perceiving, such as \"suggesting\", \"identified\", \"expect\", \"assume\", and \"determined\", often in contexts where the statement or thought is uncertain or hypothetical. \nCategory: lexical-semantic"
+}

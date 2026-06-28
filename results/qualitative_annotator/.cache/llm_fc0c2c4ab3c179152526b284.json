@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects the presence of a period (.) character, often following a special token or non-standard script characters.\nCategory: punctuation"
+}

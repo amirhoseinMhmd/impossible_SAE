@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of words that indicate continuation, addition, or expansion of an idea, often marked by words like \"more\" or similar concepts. The peak-activation tokens are typically words that suggest an increase, addition, or elaboration. The feature seems to capture a semantic meaning related to quantity or expansion. Category: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a sense of currentness, recency, or proximity in time, such as \"now\", \"yet\", \"lately\", and \"most\". These tokens often relate to the present moment, a recent period, or a comparison to a previous time. The feature seems to detect words or phrases that provide temporal context, highlighting what is happening at the current time or in relation to a specific point in time."
+}

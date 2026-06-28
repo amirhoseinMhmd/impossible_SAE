@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that appear to be related to news or media outlets, such as TV stations or websites, often indicated by abbreviations or proper nouns. The peak-activation tokens are often wrapped in angle brackets or other special characters, suggesting a connection to formatted text or metadata. The feature may be sensitive to the presence of specific keywords or phrases that are commonly used in news or online content. Category: topical"
+}

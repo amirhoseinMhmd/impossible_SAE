@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects phrases or sentences that indicate the founding or establishment of an entity, such as a company or organization, often accompanied by a date or year. The peak-activation tokens are typically prepositions or conjunctions that introduce the founding date or phrase. Category: topical"
+}

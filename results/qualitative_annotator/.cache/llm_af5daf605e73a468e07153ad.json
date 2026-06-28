@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to introduce or mark a quote, citation, or a reference to someone's statement, such as commas, quotes, or phrases that indicate spoken language. The activated tokens are typically punctuation marks or short phrases that precede or follow a quoted text or a citation. The feature seems to detect a pattern of tokens that serve as boundaries or indicators of reported speech or external references."
+}

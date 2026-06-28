@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a colon (:), often used to indicate a specification, definition, or enumeration, and is activated by the token immediately following the colon. The feature is not sensitive to the meaning of the token, but rather its position relative to the colon. Category: punctuation"
+}

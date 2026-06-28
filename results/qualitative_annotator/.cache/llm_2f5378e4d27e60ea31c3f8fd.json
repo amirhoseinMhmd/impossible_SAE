@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to indicate a pause, transition, or addition in text, such as when introducing a new idea or contrasting information, and are typically preceded by a period or other punctuation. The peak-activation tokens are often phrases or sentences that start with a word like \"in\", \"on\", \"so\", or \"anyway\", which can indicate a shift in thought or topic. Category: syntactic"
+}

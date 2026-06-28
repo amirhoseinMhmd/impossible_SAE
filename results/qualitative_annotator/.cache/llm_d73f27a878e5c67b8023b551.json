@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by function words, particularly pronouns and determiners, that indicate a sense of continuity, reference, or specificity. The activated tokens, such as \"still\", \"they\", \"those\", \"the\", and \"been\", often serve to connect ideas, clarify relationships, or provide additional information. The feature seems to respond to words that help establish context, provide further detail, or signal a particular relationship between entities or ideas."
+}

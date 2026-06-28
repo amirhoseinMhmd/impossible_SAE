@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words and phrases related to current or recent events, trends, or situations, often indicated by temporal expressions such as \"now\", \"lately\", or \"yet\", and also words related to markets or campaigns. The feature appears to capture a sense of novelty, recency, or ongoing activity. Category: topical"
+}

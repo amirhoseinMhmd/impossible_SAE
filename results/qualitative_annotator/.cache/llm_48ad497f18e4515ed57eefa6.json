@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often followed by a comma, suggesting it may be related to list items or phrases that require separation, but the examples are too diverse to pinpoint a specific linguistic pattern. The feature seems to fire on various words in different contexts, including proper nouns, common nouns, and verbs. Category: artifact"
+}

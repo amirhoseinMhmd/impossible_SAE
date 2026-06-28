@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to indicate a request, instruction, or command, typically in the form of a verb or phrase that initiates or follows a directive speech act. The peak-activation tokens are often verbs or phrases that imply a sense of asking, telling, or requesting someone to do something. Category: lexical-semantic"
+}

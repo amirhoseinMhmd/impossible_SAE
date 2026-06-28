@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used in dialogue or to describe character interactions, particularly in scenes where characters are looking at, talking to, or physically interacting with each other. The peak-activation tokens are often prepositions or verbs that indicate proximity or direction, such as \"at\", \"to\", or \"on\". The feature may be sensitive to the spatial relationships between characters in a scene. The examples suggest a focus on character dynamics and physical presence. \nCategory: topical"
+}

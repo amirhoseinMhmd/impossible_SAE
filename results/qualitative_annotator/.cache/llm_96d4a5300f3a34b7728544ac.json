@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are part of a list of items or charges, often introduced by phrases such as \"among other\" or \"including\", and typically appear in formal or official contexts such as news articles or legal texts. The peak-activation tokens are often nouns or noun phrases that are part of a larger list or enumeration. The feature may be sensitive to the semantic context of the tokens, including their relationship to other words and phrases in the sentence. Category: topical"
+}

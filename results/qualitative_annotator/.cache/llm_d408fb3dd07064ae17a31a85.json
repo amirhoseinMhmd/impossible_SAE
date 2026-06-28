@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a continuation, expansion, or transition to additional information, such as \"more\", \"from\", \"->\", and similar indicators. The activated tokens often mark a shift or an extension of the current topic, text, or action, suggesting that the feature is sensitive to cues that signal further development or elaboration. The pattern is observed across various contexts, including text, code, and descriptive passages, where these tokens serve as connectors or pointers to additional content."
+}

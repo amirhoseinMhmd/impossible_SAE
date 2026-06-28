@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to introduce or separate items in a list, indicate a shift in topic or thought, or mark a transition between clauses. The activated tokens are typically punctuation marks, such as commas, that follow a name, a number, or a descriptive phrase, and precede additional information or a new idea. The common thread among these examples is the use of a token to signal a pause, separation, or continuation of thought, often in the context of providing additional details or elaboration."
+}

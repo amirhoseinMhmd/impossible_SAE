@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to introduce or transition to new information, ideas, or perspectives. The activated tokens, such as \"Someone\", \"Here\", \"Now\", and \"Yes\", frequently indicate a shift in context, a new point being made, or an affirmation. These tokens tend to be used at the beginning of a sentence, clause, or phrase, suggesting that the feature is sensitive to linguistic markers of novelty, introduction, or confirmation."
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases related to informal or casual activities, often involving social interactions, leisure, or everyday life, as indicated by the presence of words like \"chat\", \"smoke\", \"party\", and \"walk home\". The feature appears to fire on tokens that convey a sense of relaxed or mundane settings. Category: topical"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects words that are part of a larger English word or name, often with an unusual or non-standard spelling, and are typically followed by more characters to complete the word.\nCategory: lexical-semantic"
+}

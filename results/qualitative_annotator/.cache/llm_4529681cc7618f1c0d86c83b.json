@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects command-line flags or options, often preceded by a hyphen, used in various programming and shell contexts.\nCategory: lexical-semantic"
+}

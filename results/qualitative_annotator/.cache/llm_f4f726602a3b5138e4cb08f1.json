@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to detect tokens that are often preceded by prepositions or transitional phrases, and are typically nouns or noun phrases that refer to locations, concepts, or entities being described or compared. The triggering tokens often seem to be the object of discussion or the focal point of the sentence, and are frequently related to spatial or temporal contexts. The feature's activation is not limited to specific parts of speech, but rather seems to respond to a particular syntactic and semantic pattern."
+}

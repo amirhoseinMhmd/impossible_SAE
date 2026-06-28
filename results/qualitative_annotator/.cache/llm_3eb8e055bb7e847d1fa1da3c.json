@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that appear to be related to notes, comments, or annotations, often indicated by phrases like \"Note\", \"Editor's note\", or \"Email\", and may be involved in marking or highlighting specific information. The peak-activation tokens are often surrounded by special characters or symbols, suggesting a connection to metadata or secondary text. The feature may be sensitive to the presence of these markers in the input text. Category: artifact"
+}

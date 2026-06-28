@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate uncertainty or unknown information, such as \"remains\" and \"is\", which are often used in phrases that express doubt or a lack of clarity. The feature is activated by sentences that contain words or phrases that convey a sense of ambiguity or incompleteness, often in the context of predicting future events or understanding complex phenomena. The common thread across examples is the presence of language that signals a limitation or gap in knowledge."
+}

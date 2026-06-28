@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a comma (,) in the text, often used for introducing a pause or separating clauses. The peak-activation token is usually a comma, indicating its importance in triggering the feature. The feature seems to be sensitive to the comma's role in sentence structure. Category: punctuation"
+}

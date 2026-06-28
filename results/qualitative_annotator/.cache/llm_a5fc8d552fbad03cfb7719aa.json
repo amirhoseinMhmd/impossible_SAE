@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects quotation marks or phrases that indicate someone is speaking or being referenced, often introducing a quote or a title. The peak-activation tokens are typically adjacent to or part of quoted text, suggesting the feature is sensitive to the linguistic context of quotations. The feature may be related to identifying spoken language, titles, or referenced text within a larger passage. Category: lexical-semantic"
+}

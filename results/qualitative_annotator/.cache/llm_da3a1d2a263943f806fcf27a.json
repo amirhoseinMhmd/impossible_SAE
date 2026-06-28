@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to indicate a shift or addition in the sentence, such as when introducing a contrasting idea, providing additional information, or making a correction. The peak-activation tokens are often prepositions, conjunctions, or phrases that signal a transition. Category: syntactic"
+}

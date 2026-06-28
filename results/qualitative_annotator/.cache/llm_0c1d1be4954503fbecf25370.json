@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of a conjunction, specifically the token \"<<and>>\", which is consistently marked as the activation trigger across the examples. The feature is activated in a variety of contexts, including lists, phrases, and sentences, but the common thread is the use of \"and\" to connect words, phrases, or entities. The activation is strongest when \"and\" is used to link items in a list or to connect two nouns or proper nouns, as seen in examples such as \"Middle East, Netherlands, Ukraine, and Venezuela\" and \"Noah and company\"."
+}

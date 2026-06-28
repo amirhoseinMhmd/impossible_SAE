@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate indefinite or non-specific quantities, such as \"some\", \"who\", and \"many\", which are often used to express vague or general amounts. The feature is activated by a variety of words that share this semantic property, including pronouns and determiners. The words that activate this feature are often used in similar linguistic contexts, such as in phrases or sentences that express uncertainty or generality. Category: lexical-semantic"
+}

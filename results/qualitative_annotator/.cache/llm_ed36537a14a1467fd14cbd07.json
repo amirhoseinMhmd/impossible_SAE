@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects adverbs or intensifiers, often used to modify adjectives, as seen in the peak-activation tokens such as \"Very\", \"provide\", \"have\", \"received\", and \"ranging\", which all indicate a degree or manner of something. The feature seems to fire on words that add emphasis or detail to a statement. Category: lexical-semantic"
+}

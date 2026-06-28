@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects the token \"Get\" often followed by phrases related to subscribing to email newsletters for daily stories or news.\nCategory: lexical-semantic"
+}

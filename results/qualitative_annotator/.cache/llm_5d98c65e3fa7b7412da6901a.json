@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to detect phrases that indicate comparison, quantity, or extent, often marked by tokens such as \"more than\", \"at least\", \"up to\", or \"in excess of\". These phrases are typically used to provide a sense of scale or magnitude, and the feature is triggered by the presence of these specific tokens. The feature seems to be sensitive to the language used to express quantities, limits, or thresholds, and is activated by a range of phrases that convey this type of information."
+}

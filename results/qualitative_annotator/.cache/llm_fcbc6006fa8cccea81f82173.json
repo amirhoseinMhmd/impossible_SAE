@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to indicate a return, continuation, or resumption of something, such as \"again\", \"office\", \"ling\", \"ident\", and \"there\", which suggest a sense of reinstatement or reinitiation. The peak-activation tokens are often prepositions, adverbs, or nouns that imply a sense of renewal or restart. The feature may be capturing a semantic pattern related to continuation or resumption. Category: lexical-semantic"
+}

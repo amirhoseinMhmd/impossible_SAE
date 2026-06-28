@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words and phrases that indicate uncertainty or unknown information, often in the context of future events or outcomes, as evidenced by the frequent appearance of words like \"remains\" and \"is\" in the peak-activation tokens. The feature appears to capture a semantic pattern related to the expression of uncertainty or lack of knowledge. Category: lexical-semantic"
+}

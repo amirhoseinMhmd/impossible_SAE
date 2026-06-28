@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that introduce or signal a shift in the text, such as announcing, declaring, or indicating a change or contrast. The activated tokens often include words like \"announced\", \"but\", \"usually\", and \"nervous\", which suggest a transition or a notable point in the text. The feature seems to detect tokens that mark a turning point, introduction, or emphasis in the sentence, often preceding or following important information."
+}

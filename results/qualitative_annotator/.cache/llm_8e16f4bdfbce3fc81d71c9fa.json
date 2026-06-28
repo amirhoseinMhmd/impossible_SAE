@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to indicate addition, inclusion, or accompaniment, such as \"Together\", \"More\", \"Some\", \"Similar\", \"Follow\", \"For\", \"Overall\", which are typically used to connect or expand on ideas. The feature seems to fire on words that have a sense of accumulation or extension. Category: lexical-semantic"
+}

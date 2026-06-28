@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of commas, as the peak-activation tokens are often surrounded by or immediately adjacent to commas, suggesting that the feature is sensitive to punctuation, particularly commas. The feature is activated by a variety of tokens, but the common thread among them is the presence of a comma. Category: punctuation"
+}

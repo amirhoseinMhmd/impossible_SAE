@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of a specific token, \"<<is>>\", which is often used to introduce a clarification, explanation, or equivalence. The activation is strongest when this token is used in a sentence to provide additional information or to rephrase a statement. The feature seems to detect this particular linguistic pattern, where \"<<is>>\" serves as a linking word to connect ideas or provide further context."
+}

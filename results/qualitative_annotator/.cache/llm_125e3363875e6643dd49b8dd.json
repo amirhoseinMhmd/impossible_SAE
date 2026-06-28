@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects verbs or words related to communication, discussion, or mention of something, such as \"heard about\", \"wondering if\", \"read that\", and \"asking about\". It appears to be related to the way information is being shared or discussed. The common thread is the presence of a word that introduces or refers to some information or topic.\nCategory: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to initiate or introduce a question, statement, or phrase, such as pronouns, determiners, or words that signal a shift in topic or tone. The activated tokens are frequently found at the beginning of a sentence or clause, and they often precede a phrase or word that adds new information or asks a question. The feature seems to detect a pattern of tokens that serve as a starting point for a new idea, inquiry, or statement."
+}

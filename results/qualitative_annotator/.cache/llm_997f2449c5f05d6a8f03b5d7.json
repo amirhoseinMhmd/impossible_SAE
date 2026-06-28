@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often associated with measurements, quantities, or specifications, such as sizes, prices, or quantities of items. The peak-activation tokens are usually numbers or words that indicate a specific amount or size. The feature seems to be activated by words that provide detailed information about a product, item, or concept. Category: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to detect tokens that are often names or identifiers of people, organizations, or sources, typically marked by a colon or a specific formatting pattern. The triggering tokens are usually preceded by a descriptive phrase or a title, and are often associated with quotes, interviews, or news transcripts. The feature seems to be activated by the presence of a specific format or structure that indicates a person or entity is being referenced or quoted."
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often associated with numerical values, quantities, or measurements, such as those found in mathematical expressions, scientific notation, or statistical data. The peak-activation tokens are typically numbers, variables, or units, and the feature may be sensitive to the context in which these tokens appear. The feature's activation patterns suggest a focus on the representation of quantitative information. \nCategory: lexical-semantic"
+}

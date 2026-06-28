@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases related to concepts of economy, finance, and business, often in the context of discussions about money, budgets, or financial impacts. The peak-activation tokens are typically nouns or noun phrases that represent economic or financial entities. The feature appears to capture a topical pattern, focusing on subject matter related to finance and economy. Category: topical"
+}

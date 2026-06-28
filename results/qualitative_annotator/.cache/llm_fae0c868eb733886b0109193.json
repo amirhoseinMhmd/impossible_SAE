@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a specific token, often a punctuation character or a symbol, and is activated by a variety of tokens that appear to be unrelated in terms of meaning or grammatical function. The peak-activation tokens include a mix of punctuation characters, special tokens, and subword fragments, with no clear linguistic pattern. The feature is activated by tokens that seem to be randomly distributed across different sentences and contexts. \nCategory: artifact"
+}

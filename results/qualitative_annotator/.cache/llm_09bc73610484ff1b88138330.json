@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are related to nouns, particularly those that are names of things, concepts, or entities, often in a specific context or domain, with the peak-activation token usually being a word that is part of a larger noun phrase or a proper noun. The feature seems to fire on a variety of words across different domains, including entertainment, geography, and general concepts. Category: topical"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects quotation marks or phrases that indicate someone is being quoted or referenced, often in the context of news, politics, or public discourse. The peak-activation tokens are typically punctuation marks or words that precede or follow quoted text. The feature appears to be sensitive to the use of quotation marks or phrases that set off quoted material. Category: lexical-semantic"
+}

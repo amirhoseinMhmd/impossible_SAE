@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often associated with transitions or movements, such as going out, turning, walking, or stepping, typically marked by prepositions or verbs indicating direction or action. The peak-activation tokens are usually verbs or prepositions that signal a change in location or direction. Category: syntactic"
+}

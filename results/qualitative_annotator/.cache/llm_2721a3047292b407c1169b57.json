@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to introduce a contrast, addition, or continuation of an idea, typically preceded by a pause or a transition, and are often followed by a comma. The peak-activation tokens are usually conjunctions or prepositions that indicate a shift in the sentence. Category: syntactic"
+}

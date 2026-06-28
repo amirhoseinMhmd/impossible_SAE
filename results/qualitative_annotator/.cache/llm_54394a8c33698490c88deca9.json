@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used in phrases indicating the end or conclusion of something, such as \"ends\" in the context of a series or episode run, and also seems to activate on words that are part of titles or names of movies, series, or other media. The peak-activation tokens are often nouns or verbs related to media and entertainment. The feature appears to be sensitive to specific words and phrases that are commonly used in discussions about media. Category: topical"
+}

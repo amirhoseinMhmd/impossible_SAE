@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases that indicate agreement, confirmation, or acknowledgement, often in the context of formal or informal agreements, contracts, or statements. The peak-activation tokens are often prepositions, conjunctions, or phrases that introduce or conclude a statement. The feature may be sensitive to the grammatical role or construction type of the tokens. Category: syntactic"
+}

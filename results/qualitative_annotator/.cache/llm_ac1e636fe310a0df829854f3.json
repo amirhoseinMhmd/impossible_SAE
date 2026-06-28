@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used to conclude or finalize a thought, statement, or argument, such as punctuation marks or phrases that indicate a sense of completion or emphasis. The activated tokens are frequently found at the end of sentences or clauses, and are often preceded by text that presents a idea, opinion, or situation. The feature seems to detect a pattern of tokens that mark the end of a narrative or explanatory unit, often with a sense of certainty, disagreement, or rhetorical flourish."
+}

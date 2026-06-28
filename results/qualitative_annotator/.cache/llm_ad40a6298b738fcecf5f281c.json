@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a strong emotional tone or a sense of urgency, often in the form of punctuation marks such as exclamation points or periods used in emphatic expressions. The activated tokens are frequently found in dialogue or quoted speech, suggesting that the feature is sensitive to the tone and intensity of spoken language. The common thread across examples is the presence of tokens that convey a sense of emphasis, surprise, or strong feeling, such as exclamations, interruptions, or emphatic statements."
+}

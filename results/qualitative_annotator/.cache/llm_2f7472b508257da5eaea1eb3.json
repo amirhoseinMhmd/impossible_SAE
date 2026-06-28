@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to introduce or indicate a transition to a new item, list, or section, such as colons, labels, or headings, and is activated by a variety of tokens including colons, labels, and section headers. The feature appears to be sensitive to the use of tokens that signal a shift or introduction of new information. The peak-activation tokens are often used to separate or introduce new items, lists, or sections. \nCategory: punctuation"
+}

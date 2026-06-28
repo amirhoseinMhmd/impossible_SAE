@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are related to various nouns, often referring to concepts, objects, or entities, such as \"restaurant\", \"entertainment\", \"anthrax\", \"abortion\", and \"prize\", which suggests a pattern of activation on words with specific semantic meanings. The feature seems to fire on a diverse range of words across different domains. Category: lexical-semantic"
+}

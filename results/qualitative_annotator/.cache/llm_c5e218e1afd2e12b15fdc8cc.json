@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that appear to be part of a URL or a link, often preceded by \"h/\" or similar patterns, and are typically used to reference or cite external sources. The peak-activation tokens are often part of a larger string that includes a website or domain name. The feature seems to be sensitive to the presence of specific characters or patterns that are commonly used in web links. Category: topical"
+}

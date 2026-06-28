@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words related to time, such as \"now\", \"yet\", \"lately\", and \"most\", which indicate a temporal context or a current state. The peak-activation tokens are often adverbs or nouns that express a sense of time or recency. The feature seems to capture a semantic property of words related to time and temporal relationships. Category: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a source or reference, often in the form of a website, publication, or social media platform. The activated tokens are typically preceded by \"h/\" or \"h<<t>>\", suggesting a pattern of hyperlink or citation notation. The feature seems to detect instances where a text mentions or credits an external source, such as a news outlet, blog, or Twitter handle."
+}

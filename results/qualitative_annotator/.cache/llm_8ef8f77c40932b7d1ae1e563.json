@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to indicate a shift or transition in thought, such as \"However\", \"Where\", \"High\", and \"both\", which can be related to changes in topic, location, or direction. The feature is activated by a variety of words that share a sense of contrast, comparison, or movement. Category: lexical-semantic"
+}

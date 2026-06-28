@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate a contrast, alternative, or secondary option, often introducing a secondary clause or phrase, such as \"other\", \"then\", \"second\", and \"no\". These words typically signify a shift or addition in the sentence, providing more information or an alternative perspective. Category: lexical-semantic"
+}

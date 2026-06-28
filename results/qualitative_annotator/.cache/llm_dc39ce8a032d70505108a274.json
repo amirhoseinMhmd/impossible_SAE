@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a sense of direction, location, or transition, such as \"off-road\", \"again\", \"there\", and \"to\". The activated tokens often seem to be prepositions, adverbs, or words that imply movement or position. The feature is activated by a variety of words that share a sense of spatial or temporal relationship, suggesting that it is sensitive to language that describes where something is or where it is going."
+}

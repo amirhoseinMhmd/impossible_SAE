@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often abbreviations, proper nouns, or words that mark a transition or a specific reference. The activated tokens are frequently at the beginning of a word or phrase, and they seem to indicate a shift in context, such as a title, a name, or a date. The feature is sensitive to a variety of tokens that serve as identifiers or markers, including words like \"Native\", \"Attorney\", \"Pokémon\", and \"AM\", which all seem to trigger strong activation."
+}

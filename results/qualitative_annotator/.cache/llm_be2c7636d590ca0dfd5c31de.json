@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that indicate a change in direction or gaze, often involving head movements or looking at someone or something, suggesting a focus on actions or interactions that involve visual attention or orientation. The peak-activation tokens are typically verbs or phrases that describe these actions. Category: lexical-semantic"
+}

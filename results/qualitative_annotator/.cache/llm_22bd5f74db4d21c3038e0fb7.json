@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a period (.) followed by a space and then another sentence or phrase, often indicating the end of a sentence or a transition to a new thought. The peak-activation token is usually a period, and the feature fires on a variety of sentences with different structures and content. The common thread among the examples is the use of a period to separate sentences or clauses. The feature appears to be sensitive to the punctuation mark that indicates the end of a sentence. \nCategory: punctuation"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of linking verbs, particularly \"we are\" and \"it is\", which are often used to connect the subject of a sentence to additional information or a description. The activation is strongest when these phrases are used to introduce a statement, announcement, or expression of sentiment. The feature seems to detect a pattern of sentence structure where a linking verb is used to provide a connection or transition to further information."
+}

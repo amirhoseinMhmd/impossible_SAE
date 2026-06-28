@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to detect tokens that are part of a phrase or sentence indicating a category, classification, or type of something, often in a formal or official context. The triggering tokens are often nouns or adjectives that specify a particular kind of measure, charge, allegation, or entity, such as \"measures\", \"charges\", \"businesses\", or \"gas\". The feature seems to be activated by words that provide a label or descriptor for a concept or thing, often in a context that implies a list, comparison, or evaluation."
+}

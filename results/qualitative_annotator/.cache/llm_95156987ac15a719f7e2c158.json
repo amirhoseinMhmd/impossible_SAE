@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that indicate temporal or spatial relationships, such as \"clock\", \"around\", \"outside\", \"last\", and \"of\", which suggest a focus on location, time, or extent. The feature is activated by a variety of prepositions, adverbs, and nouns that convey these relationships. Category: lexical-semantic"
+}

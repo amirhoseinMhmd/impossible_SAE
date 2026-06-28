@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often followed by \"READ MORE\" or \"MORE\", which typically appear at the end of a sentence or a news headline, indicating a link to continue reading an article. The peak-activation tokens are usually the last word or punctuation mark before the \"READ MORE\" or \"MORE\" link. The feature seems to capture a pattern related to the structure of online news articles or clickbait headlines. Category: positional"
+}

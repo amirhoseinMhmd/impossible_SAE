@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a colon (:) followed by a word or phrase, often used to introduce a quote, title, or description. The peak-activation token is usually the word immediately after the colon. The feature seems to capture a specific syntactic pattern where a colon is used to separate a label or identifier from the corresponding information. Category: syntactic"
+}

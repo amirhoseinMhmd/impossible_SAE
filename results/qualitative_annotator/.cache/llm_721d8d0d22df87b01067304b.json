@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used to express a conclusion, final thought, or a turning point in a sentence, typically marked by phrases or words that indicate a shift or a decision, such as \"it does\", \"have done\", or \"be\". The peak-activation tokens are often verbs or verb phrases that signal a sense of completion, decision, or realization. The feature seems to capture a linguistic pattern related to the expression of finality or conclusion. Category: lexical-semantic"
+}

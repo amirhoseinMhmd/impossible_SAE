@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects quotation marks or speech, as the peak-activation tokens are often surrounded by quotes or appear to be part of dialogue. The feature may be sensitive to the context in which the quotes are used, such as in reported speech or direct quotes. The examples provided show a mix of quotes used in different ways, but all seem to be related to speech or dialogue. Category: topical"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the linguistic pattern of emphasis or intensification through the use of repeated words or phrases, often with a comma separating the repeated elements, as seen in the examples with \"really<<,>> really\" and similar constructions. The feature is activated by the comma separating the repeated words, which suggests that it is sensitive to the punctuation used to indicate emphasis. Category: punctuation"
+}

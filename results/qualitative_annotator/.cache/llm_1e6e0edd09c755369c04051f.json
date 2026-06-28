@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that appear to be abbreviations or acronyms, often denoted by a mix of letters and numbers, and may be related to proper nouns or specific domains. The peak-activation tokens include examples like \"MMA\", \"UFC\", \"WHL\", \"A 2A R\", and \"DepEd\", which suggest a pattern of abbreviated forms. Category: topical"
+}

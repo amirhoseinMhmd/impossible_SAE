@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of linking verbs, specifically \"is\" and \"are\", which connect the subject of a sentence to additional information. The activation is strongest when these verbs are used to equate or describe the state of something, often in the form of \"something <<is>> something else\". The feature seems to detect a pattern of copular verbs being used to establish relationships or provide definitions within a sentence."
+}

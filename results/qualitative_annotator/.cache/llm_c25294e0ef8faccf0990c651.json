@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to detect adjectives or adverbs that describe degree, intensity, or evaluation, often with a sense of extremity or absoluteness. The triggering tokens tend to be words that convey a strong positive or negative assessment, such as \"bad\", \"good\", \"nowhere\", \"hard\", or \"easy\". The feature seems to be sensitive to words that express a high or low level of something, whether it's a quality, a situation, or a possibility."
+}

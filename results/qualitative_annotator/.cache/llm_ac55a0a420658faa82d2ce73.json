@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a change, movement, or action, often related to financial or temporal contexts. The activated tokens, such as \"drop\", \"down\", \"hook\", \"time\", and \"vote\", suggest a sense of direction, consequence, or decision. The feature seems to detect words that imply a shift, update, or progression, whether in value, status, or process."
+}

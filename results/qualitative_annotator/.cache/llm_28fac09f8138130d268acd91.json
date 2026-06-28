@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words and phrases that indicate quantity or extent, such as \"more than\", \"at least\", and \"up to\", which are often used to express comparisons or approximations. The peak-activation tokens are typically prepositions or adverbs that introduce a quantity or extent. The feature appears to capture a semantic pattern related to measurement and comparison. Category: lexical-semantic"
+}

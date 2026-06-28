@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the token \"Get\" in the context of email subscription prompts, often followed by \"the biggest daily stories\" or similar phrases, suggesting it is sensitive to a specific lexical-semantic pattern related to online news or content delivery. The feature is activated by the presence of this word in various sentences, indicating its role in identifying a particular type of content or action. The pattern is consistent across different examples, with \"Get\" being the peak-activation token in each case. \nCategory: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to indicate negation, contrast, or exception, such as \"not\", \"+\", and \"not\" in different contexts, suggesting a lexical-semantic pattern related to negation or contrast. The peak-activation tokens are typically words that express a negative or contrasting relationship. Category: lexical-semantic"
+}

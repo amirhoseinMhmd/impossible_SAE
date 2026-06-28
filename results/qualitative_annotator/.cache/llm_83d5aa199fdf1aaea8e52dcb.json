@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects non-ASCII characters, often appearing in mixed-script text or non-English words, which may be part of a larger pattern involving non-standard or foreign language text.\nCategory: artifact"
+}

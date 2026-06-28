@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often punctuation marks, particularly commas, or words that indicate a transition or connection between clauses or phrases. The activated tokens are frequently used to separate items in a list, introduce a quote or explanation, or signal a shift in the sentence structure. The common thread among these examples is the presence of a token that serves to link, separate, or transition between different parts of a sentence or phrase."
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to express interest, curiosity, or attention-grabbing concepts, such as \"intrigued\", \"alert\", \"polite\", and \"deepest\". The peak-activation tokens are typically adjectives or verbs that convey a sense of engagement or awareness. Category: lexical-semantic"
+}

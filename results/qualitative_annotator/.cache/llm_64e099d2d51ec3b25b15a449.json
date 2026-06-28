@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often proper nouns or names, particularly those that are not at the beginning of a sentence, and seem to be related to various domains such as people, places, or organizations. The peak-activation tokens include names like \"erm\", \"rev\", \"mad\", \"oz\", \"cliff\", \"gran\", and \"grav\", which could be parts of names or words in different contexts. The feature appears to capture a mix of lexical and semantic information, focusing on specific types of words that are not exclusively defined by their grammatical role or position. The common thread among these tokens is their potential to be part of a name or a specific term, rather than a common word or punctuation.\nCategory: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often nouns or refer to concepts, and are typically preceded by adjectives or other descriptive phrases, often indicating a specific thing or idea being discussed. The peak-activation tokens are often concrete objects, concepts, or programs. The feature seems to be capturing a pattern related to the introduction or mention of specific entities or ideas. Category: lexical-semantic"
+}

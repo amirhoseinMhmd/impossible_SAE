@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects non-standard or corrupted text fragments, often involving mixed-script characters, subword fragments, or special tokens, with no clear linguistic pattern or coherent meaning.\nCategory: artifact"
+}

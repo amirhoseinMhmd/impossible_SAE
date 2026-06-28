@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of special tokens, subword fragments, or mixed-script characters, often at the end of text sequences or near other special tokens. The peak-activation tokens are typically not ordinary words, but rather fragments or special characters. The feature appears to be sensitive to the presence of these non-linguistic elements, which are often used to mark the end of text or to separate different parts of a document. Category: artifact"
+}

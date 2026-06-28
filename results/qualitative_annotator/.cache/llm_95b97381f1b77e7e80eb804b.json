@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects the end of a quotation or a sentence fragment, often followed by a period or other continuation of the sentence, as indicated by the peak activation typically being on a period or other punctuation.\nCategory: punctuation"
+}

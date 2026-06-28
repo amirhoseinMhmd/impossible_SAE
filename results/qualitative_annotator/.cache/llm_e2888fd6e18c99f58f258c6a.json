@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects punctuation characters, specifically periods, semicolons, and closing brackets, often at the end of clauses or sentences.\nCategory: punctuation"
+}

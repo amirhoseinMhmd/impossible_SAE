@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects non-ASCII characters, particularly those from non-English scripts, and seems to fire on tokens that contain or are adjacent to these characters, often in the context of proper nouns, locations, or foreign words. The peak-activation tokens are often special characters or symbols from various languages. Category: artifact"
+}

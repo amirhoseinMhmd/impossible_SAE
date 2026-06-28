@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are part of quoted or reported speech, as well as prepositional phrases indicating direction or intention, often introduced by words like \"to\", \"with\", or \"of\". The peak-activation tokens are typically prepositions or verbs that indicate the beginning of a quotation or a directional phrase. The feature seems to capture a mix of syntactic and semantic properties, but its primary focus is on the grammatical role of the tokens. Category: syntactic"
+}

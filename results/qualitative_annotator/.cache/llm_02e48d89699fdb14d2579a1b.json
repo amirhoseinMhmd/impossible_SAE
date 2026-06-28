@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to initiate or introduce a new idea, thought, or action, such as \"Someone\", \"Put\", \"Here\", \"Now\", and \"Yes\", which are typically used to start a sentence or a new clause. The feature seems to be activated by words that have a strong discourse-organizing function. Category: syntactic"
+}

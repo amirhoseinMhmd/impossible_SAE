@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are indefinite pronouns, such as \"Some\", \"Who\", \"They\", and \"One\", which are often used to refer to unspecified or general entities. These tokens are frequently found at the beginning of sentences or clauses, and are often followed by a verb or a descriptive phrase. The feature seems to detect a pattern of vague or open-ended references, where the subject or entity being discussed is not explicitly defined."
+}

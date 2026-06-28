@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are related to nouns or words with a strong semantic meaning, often representing concepts, objects, or entities. The activated tokens tend to be words that have a specific, sometimes abstract, meaning, such as \"cities\", \"gravity\", \"polarization\", or proper nouns like \"Gandolfini\". The feature seems to detect words that carry significant information or are central to the meaning of the surrounding text."
+}

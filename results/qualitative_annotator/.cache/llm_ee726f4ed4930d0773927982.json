@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used in informal dialogue or conversational speech, particularly those that express strong emotions, apologies, or personal relationships, and are typically followed by a pause or a shift in tone. The peak-activation tokens are often punctuation marks, such as periods, that indicate the end of a sentence or a dramatic pause. Category: punctuation"
+}

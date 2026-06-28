@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a character's head or line of sight is being directed towards something or someone, often involving a change in gaze or attention. The activated tokens frequently involve prepositions or phrases that describe the direction of a character's head or eyes, such as \"toward\", \"at\", \"to\", or \"back to\". The common thread across examples is the description of a character's visual attention or movement of their head in relation to other characters, objects, or their surroundings."
+}

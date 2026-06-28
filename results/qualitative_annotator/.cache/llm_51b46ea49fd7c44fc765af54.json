@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often followed by a list or a sequence of items, such as names, locations, or concepts. The activating tokens are typically prepositions, conjunctions, or phrases that introduce or separate items in a list, like \"contain\", \"more\", \"crisis\", or \"combination of\". The feature seems to detect a pattern where the token is used to connect or precede a series of elements, often in a specific context or domain."
+}

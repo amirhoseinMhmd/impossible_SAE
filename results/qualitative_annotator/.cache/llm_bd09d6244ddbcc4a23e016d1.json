@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used to introduce or indicate quotation, intention, or direction, such as \"intoned\", \"find\", \"to\", \"with\", and \"would\", which are typically used to convey the source or target of an action or statement. The feature appears to fire on tokens that play a role in specifying the relationship between entities or ideas. Category: syntactic"
+}

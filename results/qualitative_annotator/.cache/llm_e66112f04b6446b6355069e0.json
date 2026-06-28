@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects the end of a sentence or clause, typically when followed by a new sentence or action, often indicated by a period.\nCategory: punctuation"
+}

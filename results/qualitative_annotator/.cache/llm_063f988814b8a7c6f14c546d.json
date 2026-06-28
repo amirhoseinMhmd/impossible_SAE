@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often punctuation or special characters, particularly those that appear to be related to formatting, code, or other non-standard text elements. The peak-activation tokens are frequently followed by or surrounded by other special characters or symbols. The feature seems to be activated by a mix of punctuation and special tokens. Category: artifact"
+}

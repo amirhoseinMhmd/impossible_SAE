@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often prepositions or conjunctions, typically preceding or following phrases that introduce a contrast, a condition, or a specification. The activated tokens are often used to connect ideas, provide additional information, or indicate a shift in the sentence, such as introducing a caveat or a clarification. The common thread among these examples is the presence of a token that serves as a pivot or a bridge between different parts of a sentence or idea."
+}

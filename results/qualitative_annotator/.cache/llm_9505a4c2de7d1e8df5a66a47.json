@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases related to leisure activities, socializing, or everyday life, often in informal settings, and tends to fire on tokens that are part of descriptive phrases or sentences. The peak-activation tokens are often nouns, verbs, or phrases that evoke a sense of relaxation, entertainment, or casual interaction. Category: topical"
+}

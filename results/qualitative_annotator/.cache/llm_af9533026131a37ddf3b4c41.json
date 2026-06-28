@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a specific token, <<Ċ>>, which appears to be a non-linguistic or artificial character, and is often surrounded by other non-linguistic characters or special tokens. The feature is activated by a variety of examples that contain this token, suggesting that it is not related to a specific linguistic pattern or meaning. Category: artifact"
+}

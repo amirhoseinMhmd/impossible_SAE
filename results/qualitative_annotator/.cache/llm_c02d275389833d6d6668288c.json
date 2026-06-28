@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects sentence-final periods, often followed by a capital letter or a newline character, indicating the end of a sentence.\nCategory: punctuation"
+}

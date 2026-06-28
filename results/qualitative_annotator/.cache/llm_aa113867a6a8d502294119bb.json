@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words related to financial or quantitative concepts, such as \"drop\", \"report\", \"testing\", \"cost\", \"hook\", \"time\", \"vote\", and \"published\", which suggest a focus on economic or numerical information. The feature appears to fire on tokens that are related to financial transactions, market trends, or other quantitative measures. Category: lexical-semantic"
+}

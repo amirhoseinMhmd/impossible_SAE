@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often used in informal dialogue or conversational language, particularly those that indicate a shift in tone or a personal address, and are frequently followed by a pause or a change in speaker. The peak-activation tokens are typically punctuation marks, such as periods, that separate sentences or clauses in dialogue. The feature seems to capture a pattern related to the use of punctuation in spoken language. Category: punctuation"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that introduce a contrast, alternative, or addition to a previous statement or condition, often indicating a shift or expansion in the context. The activating tokens are typically conjunctions, such as commas, or phrases that signal a comparison or an additional consideration. The feature seems to detect a pattern of presenting multiple options, perspectives, or conditions, and the tokens that mark these transitions or juxtapositions."
+}

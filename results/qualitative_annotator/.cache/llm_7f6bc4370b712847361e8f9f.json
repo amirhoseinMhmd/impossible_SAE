@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often nouns or nouns being used in a specific context, such as \"doom\", \"booties\", \"orders\", \"ism\", \"program\", \"evidence\", \"zones\", and \"gentrification\", which suggest a pattern of identifying words related to concepts, objects, or ideas. The feature seems to fire on tokens that represent a thing, idea, or concept, often with a sense of significance or importance. Category: lexical-semantic"
+}

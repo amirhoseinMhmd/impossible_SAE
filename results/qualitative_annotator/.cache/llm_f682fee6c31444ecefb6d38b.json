@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a transition, separation, or distinction between different pieces of information, such as a change in topic, a break in text, or a comparison between two things. The activating tokens are often punctuation marks, hyphens, or other non-alphabetic characters that serve as dividers or separators. The feature seems to detect a shift or a boundary between different units of text, such as the end of a sentence or the start of a new section."
+}

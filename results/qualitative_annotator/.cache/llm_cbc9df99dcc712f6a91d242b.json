@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words and phrases that indicate temporal or spatial relationships, such as \"out of the way\", \"around\", \"outside\", \"last\", and \"of her life\", which suggest a sense of location, duration, or sequence. The feature is activated by tokens that imply a sense of scope, boundary, or extent. The peak-activation tokens often appear in prepositional phrases or indicate a sense of limitation or exclusion. Category: lexical-semantic"
+}

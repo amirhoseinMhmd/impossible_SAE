@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the linguistic pattern of uncertainty or unknown information, often indicated by words such as \"remains\" and \"is\" in contexts where something is unclear or has yet to be determined. The peak-activation tokens are typically verbs or linking verbs that connect to clauses expressing uncertainty. Category: lexical-semantic"
+}

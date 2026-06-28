@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are part of a quotation or a title, often marked by quotation marks or used to set off a specific phrase or name. The activated tokens are typically nouns or noun phrases that are being referenced, defined, or explained, and are often part of a larger sentence or phrase that provides context or commentary. The feature seems to detect a pattern of highlighting or emphasizing a particular word or phrase, often by setting it apart from the surrounding text through quotation marks or other linguistic devices."
+}

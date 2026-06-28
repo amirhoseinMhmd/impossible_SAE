@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects punctuation marks, specifically those used to indicate strong emotions or emphasis, such as exclamation points or periods used in direct speech. The peak-activation tokens are all punctuation characters that appear in dialogue or expressive sentences. The feature is activated by various punctuation marks, including exclamation points, periods, and question marks. Category: punctuation"
+}

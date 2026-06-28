@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate a starting point or a reference to a specific time, event, or entity, often marked by phrases such as \"founded in\", \"since\", \"launched in\", or \"at\". The activated tokens are typically prepositions, conjunctions, or verbs that introduce a date, year, or a new piece of information. The common thread among these examples is the presence of a transitional or introductory element that sets the context for the subsequent information."
+}

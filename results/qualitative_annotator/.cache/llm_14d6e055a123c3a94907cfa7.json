@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that are often followed by \"READ MORE\" or \"MORE\", typically indicating the end of a news headline or summary, and are often related to news articles or online content. The feature seems to be activated by a variety of topics and grammatical structures, but the common thread is the presence of a link or invitation to continue reading. Category: topical"
+}

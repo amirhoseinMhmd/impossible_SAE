@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects periods or other punctuation marks that indicate the end of a sentence or a pause in the text, often followed by a new thought or idea. The peak-activation tokens are mostly punctuation characters, suggesting that the feature is sensitive to the syntactic structure of the text. The feature may be capturing the idea of a transition or a break in the text. Category: punctuation"
+}

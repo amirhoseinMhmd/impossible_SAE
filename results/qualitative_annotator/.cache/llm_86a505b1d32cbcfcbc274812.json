@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often used as command-line options, flags, or parameters, typically preceded by a hyphen or used in a context that suggests a technical or instructional setting. The activated tokens are usually short, alphanumeric, and followed by a colon or used to specify a value, directory, or action. The common thread among these examples is the presence of a token that serves as a kind of specifier, indicator, or modifier in a technical or operational context."
+}

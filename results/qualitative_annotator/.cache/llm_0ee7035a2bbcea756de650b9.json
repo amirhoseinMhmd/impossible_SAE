@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that indicate suggestion, expectation, or identification, often in the form of verbs or phrases that introduce a hypothesis or a conclusion, such as \"suggest\", \"expect\", \"identify\", and \"determine\". These tokens are typically used to express a degree of uncertainty or to introduce a new idea. The feature is activated by a range of words that share this semantic property. Category: lexical-semantic"
+}

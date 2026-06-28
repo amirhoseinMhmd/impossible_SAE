@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by numerical values, often in the format of percentages, dollar amounts, or numerical comparisons. The activating tokens are typically marked by symbols such as \"%\", \"$\", or \",\" and are often part of a larger numerical expression. The feature seems to detect the presence of these numerical patterns, regardless of their context or meaning."
+}

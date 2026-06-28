@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases that indicate a consequence, result, or implication of a situation, often introduced by words like \"means\", \"therefore\", or \"because\". The peak-activation tokens are typically words that signal a causal or logical relationship between events or ideas. The feature appears to capture a linguistic pattern related to reasoning, explanation, or justification. Category: lexical-semantic"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects tokens that appear to be related to phrases or sentences that indicate a shift or transition in the text, often marked by words or phrases that signal a change in direction, such as \"last\", \"behind\", or \"to\". The peak-activation tokens are often prepositions or words that indicate a relationship between clauses or sentences. The feature may be capturing a syntactic pattern related to clause or sentence structure. Category: syntactic"
+}

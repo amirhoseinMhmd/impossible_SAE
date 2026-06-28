@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects sentence-final periods, often used to conclude statements or sentences in various contexts.\nCategory: punctuation"
+}

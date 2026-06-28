@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words or phrases that indicate a contrast, replacement, or introduction of a new idea, often marked by words like \"and\" or phrases that signal a shift in the discussion. The peak-activation tokens are often prepositions, conjunctions, or verbs that introduce a new concept or contrast. Category: syntactic"
+}

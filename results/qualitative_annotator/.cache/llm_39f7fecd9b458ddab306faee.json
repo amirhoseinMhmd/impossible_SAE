@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often proper nouns, names, or specific identifiers, as seen in examples such as \"<<Q>>\", \"<<Y>>\", \"<<TH>>\", \"<<Jeff>>\", and \"<<Speed>>\". The activation is strongest when these tokens are at the beginning of a phrase, sentence, or title, suggesting a pattern related to the introduction or highlighting of specific entities or concepts. The consistent presence of these tokens across different contexts and topics implies that the feature is sensitive to the appearance of distinctive or attention-grabbing words."
+}

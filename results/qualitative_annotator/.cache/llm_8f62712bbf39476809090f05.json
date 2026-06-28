@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that indicate negation, contrast, or exception, such as \"not\", \"+\", and words or phrases that signal a distinction or alternative. The activated tokens often occur in contexts where a comparison, contradiction, or clarification is being made. The feature seems to detect a shift or turning point in the text, where the tone or direction of the sentence is being modified or refined."
+}

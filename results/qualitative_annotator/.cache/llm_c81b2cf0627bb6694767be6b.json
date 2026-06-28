@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects the presence of a comma (,) in the text, often used to separate clauses, phrases, or items in a list, and is activated by the comma token in various contexts. The feature is sensitive to the comma's role in punctuation, rather than its position or the meaning of surrounding words. Category: punctuation"
+}

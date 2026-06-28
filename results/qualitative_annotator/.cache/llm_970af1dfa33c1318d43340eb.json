@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by the presence of the token \"it's\" in various contexts, often used as a contraction of \"it is\" or \"it has\". The activation is consistent across examples where \"it's\" is used to introduce a clause, provide explanation, or add emphasis to a statement. The feature seems to detect this specific linguistic pattern, regardless of the surrounding topic or meaning, as evidenced by the diverse range of subjects and themes in the provided text snippets."
+}

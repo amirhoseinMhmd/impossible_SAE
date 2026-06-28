@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "Description: This feature detects words that are often used in phrases or sentences that indicate a shift or a specific context, such as introducing a new idea, a contrast, or a transition, and the peak-activation tokens are often prepositions, conjunctions, or words that indicate a relationship between ideas. The feature seems to be activated by a variety of words that serve as connectors or introducers in sentences. Category: topical"
+}

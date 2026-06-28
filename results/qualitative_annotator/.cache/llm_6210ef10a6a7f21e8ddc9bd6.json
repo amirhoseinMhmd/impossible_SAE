@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-3.3-70b-instruct",
+  "content": "This feature appears to be triggered by tokens that are often URLs, website names, or other forms of web addresses, as well as tokens that indicate a break or separation in the text, such as parentheses or special characters. The activated tokens are frequently found at the end of sentences or phrases, and may be related to citations, references, or links to external sources. The feature seems to detect a pattern of tokens that serve as indicators of external information or transitions in the text."
+}

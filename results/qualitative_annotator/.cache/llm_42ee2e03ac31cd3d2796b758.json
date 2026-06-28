@@ -1,0 +1,4 @@
+{
+  "model": "meta/llama-4-maverick-17b-128e-instruct",
+  "content": "Description: This feature detects phrases that include the word \"other\" followed by a plural noun, often indicating a list or category of items.\nCategory: lexical-semantic"
+}
