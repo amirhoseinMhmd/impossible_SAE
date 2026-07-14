@@ -53,8 +53,11 @@ def feature_set(model, sae, hook, text, marker_seqs):
     if toks.shape[1] < 2:
         return None
     store = {}
-    model.run_with_hooks(toks, fwd_hooks=[(hook, lambda a, h: store.update(r=a.detach()))])
-    keep = build_keep_mask(toks[0].tolist(), marker_seqs)
+    model.run_with_hooks(
+        toks,
+        fwd_hooks=[(hook, lambda activation, hook: store.update(r=activation.detach()))],
+    )
+    keep = build_keep_mask(toks[0].tolist(), marker_seqs).to(store["r"].device)
     if keep.sum() == 0:
         return None
     feats = sae.encode(store["r"])[0][keep].mean(0)   # sentence-level mean pool
