@@ -15,7 +15,7 @@ sympy>=1.13.3
 #   pip install torch==2.7.1 torchaudio --index-url https://download.pytorch.org/whl/cu126
 # If your driver is too old for cu126, use torch==2.6.0 with cu124 instead.
 torch==2.7.1
-torchaudio>=2.1
+torchaudio==2.7.1
 
 # Hugging Face ecosystem (GPT-2 + tokenization + generation)
 # Note: transformers is pinned to 4.53.1 for correct GPT-2 recovery generation.
