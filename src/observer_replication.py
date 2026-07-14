@@ -68,7 +68,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="pythia-70m-deduped")
     ap.add_argument("--release", default="pythia-70m-deduped-res-sm")
-    ap.add_argument("--hook-template", default="blocks.{layer}.hook_resid_pre")
+    ap.add_argument("--hook-template", default="blocks.{layer}.hook_resid_post")
     ap.add_argument("--layers", default="0,2,4")
     ap.add_argument("--n", type=int, default=500, help="sentences per condition")
     ap.add_argument("--seed", type=int, default=0)
