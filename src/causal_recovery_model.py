@@ -324,6 +324,8 @@ def run(args):
     for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
         if args.perturbations and pert not in args.perturbations.split(","):
             continue
+        if args.datasets and ds not in args.datasets.split(","):
+            continue
         tok, model = load_recovery(ds, pert)
         g = g.sample(min(args.n, len(g)), random_state=args.seed)
         for L in layers:
@@ -367,7 +369,11 @@ def selfcheck(args):
           "| uncentred diff:", (tl_f - sae.encode(hf_resid)).abs().max().item())
     surface = pd.read_csv(f"{RESULTS_DIR}/surface.csv").head(20)
     for ds, pert in [("gutenberg", "fullShuffle"), ("bnc_spoken", "localShuffle")]:
-        tok2, m2 = load_recovery(ds, pert)
+        try:
+            tok2, m2 = load_recovery(ds, pert)
+        except Exception as exc:  # e.g. corrupt cached weights
+            print(f"{ds}/{pert}: could not load ({type(exc).__name__}: {str(exc)[:80]})")
+            continue
         p2 = Patcher(m2, L)
         evs = []
         for _, r in surface.iterrows():
@@ -483,6 +489,7 @@ if __name__ == "__main__":
     ap.add_argument("--k-ctrl", type=int, default=3)
     ap.add_argument("--alphas", default="0.5,2")
     ap.add_argument("--perturbations", default="", help="comma list to restrict, e.g. fullShuffle,localShuffle")
+    ap.add_argument("--datasets", default="", help="comma list to restrict, e.g. gutenberg")
     ap.add_argument("--max-tokens", type=int, default=160, help="skip prompts longer than this")
     ap.add_argument("--min-headroom", type=float, default=0.5, help="nats/token for the high-headroom subset")
     ap.add_argument("--seed", type=int, default=42)
