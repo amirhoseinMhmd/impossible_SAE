@@ -15,6 +15,17 @@ Sufficiency / repair (run on the PERTURBED text, layer L, markers untouched):
             ctrl_noise : random features active in both O and I (stricter than removing
                          nothing: removing real active features always costs something)
 
+Extra controls (v2.1):
+  ctrl_noise_mass  remove a random subset of the features active in BOTH O and I whose
+                   summed activation matches the NOISE set's (mass- not count-matched)
+  ctrl_dir_*       random Gaussian direction in d_model with the SAME L2 norm as the
+                   lost / noise / both delta (rules out "any vector of this size helps")
+Dose-response (alpha sweep): lost / noise / both are re-run with the delta scaled by each
+  alpha in --alphas (names `both_a0.5`, ...), with a norm-matched random direction
+  `ctrl_dir_both_a<alpha>` at every alpha. A real mechanism should rise with alpha above
+  the random-direction curve; a generic norm effect should not separate from it.
+  `oracle` is a sentence-mean shift, a reference point and not a true ceiling.
+
 Necessity (run on the ORIGINAL text, token-aligned, layer L):
   ablate_lost  subtract the LOST features' per-token contributions
   ablate_ctrl  subtract a mass-matched random subset of O & I (features that survive)
@@ -31,7 +42,7 @@ Restoration of an intervention is 1 - metric(x)/metric(perturbed): 0 = nothing,
 achievable repair explained by SAE features.
 
 Usage:
-    python src/causal_patching.py --layers 3,6,9 --n 200 --k-ctrl 5
+    python src/causal_patching.py --layers 3,6,9 --n 200 --k-ctrl 5 --alphas 0.25,0.5,2,4
     python src/causal_patching.py --summarize
 """
 import argparse
@@ -114,7 +125,7 @@ def sample(rng, pool, k):
     return pool[torch.as_tensor(sel, device=pool.device)]
 
 
-def process_sentence(observer, sae, hook, W_dec, rng, k_ctrl, otext, itext):
+def process_sentence(observer, sae, hook, W_dec, rng, k_ctrl, alphas, otext, itext):
     otoks, itoks = observer.to_tokens(otext), observer.to_tokens(itext)
     okeep = _build_keep_mask(otoks[0].tolist()).to(device)
     ikeep = _build_keep_mask(itoks[0].tolist()).to(device)
@@ -151,20 +162,57 @@ def process_sentence(observer, sae, hook, W_dec, rng, k_ctrl, otext, itext):
     run_i("both", len(lost) + len(noise), d_lost + d_noise)
     run_i("oracle", 0, opre[0][okeep].mean(0) - ipre[0][ikeep].mean(0))
 
-    # controls: average K draws
-    ctrl_l, ctrl_n = [], []
-    for _ in range(k_ctrl):
+    d_both = d_lost + d_noise
+    noise_mass = b_noise.sum()
+
+    def rand_dir(norm):
+        v = torch.randn_like(d_both)
+        return v / v.norm().clamp(min=1e-8) * norm
+
+    def mean_metrics(lst):
+        return {m: float(np.mean([d[m] for d in lst])) for m in lst[0]}  # kl_pos stays NaN
+
+    def run_ctrl(delta_fn):
+        out = []
+        for _ in range(k_ctrl):
+            lg, _, fin = forward(observer, itoks, hook, ikeep, delta=delta_fn())
+            out.append(summarize_run(ref, lg, fin, ikeep))
+        return mean_metrics(out)
+
+    # count-matched controls (v2): random inactive features / random shared active features
+    def ctrl_lost_delta():
         idx = sample(rng, inactive, len(lost))
         mags = a_lost[torch.randperm(len(a_lost), device=a_lost.device)[:len(idx)]]
-        lg, _, fin = forward(observer, itoks, hook, ikeep, delta=delta_from(W_dec, idx, mags))
-        ctrl_l.append(summarize_run(ref, lg, fin, ikeep))
+        return delta_from(W_dec, idx, mags)
+
+    def ctrl_noise_delta():
         idx = sample(rng, both_on, len(noise))
-        lg, _, fin = forward(observer, itoks, hook, ikeep,
-                             delta=-delta_from(W_dec, idx, ifeats[idx]))
-        ctrl_n.append(summarize_run(ref, lg, fin, ikeep))
-    for name, lst in (("ctrl_lost", ctrl_l), ("ctrl_noise", ctrl_n)):
-        rows[name] = (len(lost) if name == "ctrl_lost" else len(noise),
-                      {m: float(np.mean([d[m] for d in lst])) for m in lst[0]})  # kl_pos stays NaN
+        return -delta_from(W_dec, idx, ifeats[idx])
+
+    # mass-matched control: random shared active features until summed activation >= noise mass
+    def ctrl_noise_mass_delta():
+        perm = both_on[torch.randperm(len(both_on), device=both_on.device)]
+        csum = torch.cumsum(ifeats[perm], 0)
+        idx = perm[: int((csum < noise_mass).sum().item()) + 1]
+        return -delta_from(W_dec, idx, ifeats[idx])
+
+    rows["ctrl_lost"] = (len(lost), run_ctrl(ctrl_lost_delta))
+    rows["ctrl_noise"] = (len(noise), run_ctrl(ctrl_noise_delta))
+    rows["ctrl_noise_mass"] = (len(noise), run_ctrl(ctrl_noise_mass_delta))
+
+    # norm-matched random directions
+    for name, d in (("lost", d_lost), ("noise", d_noise), ("both", d_both)):
+        nrm = d.norm()
+        rows[f"ctrl_dir_{name}"] = (0, run_ctrl(lambda nrm=nrm: rand_dir(nrm)))
+
+    # alpha sweep (dose-response) with norm-matched random direction for `both`
+    for a in alphas:
+        tag = f"a{a:g}"
+        run_i(f"lost_{tag}", len(lost), a * d_lost)
+        run_i(f"noise_{tag}", len(noise), a * d_noise)
+        run_i(f"both_{tag}", len(lost) + len(noise), a * d_both)
+        nrm = a * d_both.norm()
+        rows[f"ctrl_dir_both_{tag}"] = (0, run_ctrl(lambda nrm=nrm: rand_dir(nrm)))
 
     # necessity on the Original text (token-aligned, so kl_pos is valid)
     def ablate(name, idx):
@@ -183,6 +231,7 @@ def process_sentence(observer, sae, hook, W_dec, rng, k_ctrl, otext, itext):
 
 def run(args):
     layers = [int(x) for x in args.layers.split(",")]
+    alphas = [float(x) for x in args.alphas.split(",") if x]
     rng = np.random.default_rng(args.seed)
     torch.manual_seed(args.seed)
     surface = pd.read_csv(f"{RESULTS_DIR}/surface.csv")
@@ -194,7 +243,7 @@ def run(args):
         for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
             g = g.sample(min(args.n, len(g)), random_state=args.seed)
             for sid, r in g.iterrows():
-                res = process_sentence(observer, sae, hook, W_dec, rng, args.k_ctrl,
+                res = process_sentence(observer, sae, hook, W_dec, rng, args.k_ctrl, alphas,
                                        str(r["original"]), str(r["impossible"]))
                 if res is None:
                     continue
@@ -256,13 +305,72 @@ def summarize(args):
         print(f"{p:15s} rho={rho:+.3f} p={pv:.1e}")
 
 
+def summarize_controls(args):
+    """v2.1 tables: stricter controls, effect sizes with CIs, dose-response."""
+    from scipy import stats
+    df = pd.read_csv(args.out)
+    ivs = set(df["intervention"])
+    if "ctrl_dir_both" not in ivs:
+        print("\n(no v2.1 interventions in this CSV; rerun without --summarize)")
+        return
+    wide = df.pivot_table(index=["dataset", "perturbation", "layer", "sentence_idx"],
+                          columns="intervention", values=["gap_rep", "kl_bag"])
+    wide = wide.dropna(subset=[("gap_rep", "none")])
+
+    def rest(sub, metric, iv):
+        return 1 - sub[(metric, iv)] / sub[(metric, "none")]
+
+    def fmt(x):
+        lo, hi = boot_ci(x.dropna())
+        return f"{x.median():+.3f} [{lo:+.3f},{hi:+.3f}]"
+
+    pairs = [("lost", ["ctrl_lost", "ctrl_dir_lost"]),
+             ("noise", ["ctrl_noise", "ctrl_noise_mass", "ctrl_dir_noise"]),
+             ("both", ["ctrl_dir_both"])]
+    for metric in ("gap_rep", "kl_bag"):
+        print(f"\n=== v2.1 controls, {metric}: median restoration [95% bootstrap CI]; "
+              f"win = frac sentences where real beats control ===")
+        for key, sub in wide.groupby(level=["perturbation", "layer"]):
+            line = f"{key[0]:15s} L{key[1]:<2d} n={len(sub):4d}"
+            for iv, ctrls in pairs:
+                line += f" | {iv} {fmt(rest(sub, metric, iv))}"
+                for c in ctrls:
+                    win = (sub[(metric, c)] > sub[(metric, iv)]).mean()
+                    line += f"  vs {c}: {fmt(rest(sub, metric, c))} win={win:.2f}"
+            print(line)
+        # versus zero (removing noise should help, not merely hurt less than a control)
+        print(f"--- {metric}: one-sided Wilcoxon, restoration > 0 (noise / both) ---")
+        for key, sub in wide.groupby(level=["perturbation", "layer"]):
+            ps = [stats.wilcoxon(rest(sub, metric, iv).dropna(), alternative="greater").pvalue
+                  for iv in ("noise", "both")]
+            print(f"{key[0]:15s} L{key[1]:<2d} p(noise>0)={ps[0]:.1e} p(both>0)={ps[1]:.1e}")
+
+    alphas = sorted({float(i.split("_a")[1]) for i in ivs if i.startswith("both_a")} | {1.0})
+    for metric in ("gap_rep", "kl_bag"):
+        print(f"\n=== dose-response, {metric}: median restoration of `both` (real / random dir) "
+              f"at alpha = {alphas} ===")
+        for key, sub in wide.groupby(level=["perturbation", "layer"]):
+            cells = []
+            for a in alphas:
+                real, ctrl = ("both", "ctrl_dir_both") if a == 1.0 else (
+                    f"both_a{a:g}", f"ctrl_dir_both_a{a:g}")
+                cells.append(f"{rest(sub, metric, real).median():+.2f}/"
+                             f"{rest(sub, metric, ctrl).median():+.2f}")
+            print(f"{key[0]:15s} L{key[1]:<2d} " + "  ".join(cells))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--layers", default="3,6,9")
     ap.add_argument("--n", type=int, default=200, help="sentences per (dataset, perturbation)")
     ap.add_argument("--k-ctrl", type=int, default=5, help="random control draws per sentence")
+    ap.add_argument("--alphas", default="0.25,0.5,2,4",
+                    help="delta scales for the dose-response sweep (1 is the main run); '' to skip")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--summarize", action="store_true", help="only print stats from --out")
     a = ap.parse_args()
-    summarize(a) if a.summarize else (run(a), summarize(a))
+    if not a.summarize:
+        run(a)
+    summarize(a)
+    summarize_controls(a)
