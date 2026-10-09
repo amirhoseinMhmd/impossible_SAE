@@ -15,7 +15,14 @@ addressed here with the same sentences, layers and feature sets as before:
     have the right size, sparsity and "realistic feature" structure but the wrong identity;
     if the real intervention only beats random features because it approximates the oracle
     direction, a permuted donor should close part of that gap.
- 4. Controls kept from earlier: count-matched random features (`ctrl_lost`), mass-matched
+ 4. Condition-level controls (leave-one-out over the other sentences of the same condition):
+    `cond_dir` adds the mean per-sentence oracle direction of the other sentences (one vector
+    per condition, no sentence-specific information), also rescaled to the norm of the
+    sentence's own Lost+Noise vector (`cond_dir_at_both_norm`); `generic_noise` /
+    `generic_lost` remove / add the features that are most often NOISE / LOST in the other
+    sentences (count-matched, at their mean activations). If these match the sentence-specific
+    vectors, the per-sentence Lost/Noise decomposition adds little.
+ 5. Controls kept from earlier: count-matched random features (`ctrl_lost`), mass-matched
     shared active features (`ctrl_noise_mass`), equal-norm random direction (`ctrl_dir_*`),
     and the per-sentence mean-shift `oracle`.
 
@@ -117,7 +124,11 @@ def prepare(model, sae, hook, hooks, otext, itext):
     if len(lost) == 0 or len(noise) == 0:
         return None
     ref = summarize_state(ol, oacts, okeep, hooks)
-    return dict(itoks=itoks, ikeep=ikeep, O=O, I=I, ife=ife, lost=lost, noise=noise,
+    noise_dense = torch.zeros_like(ife)
+    noise_dense[noise] = ife[noise]
+    lost_dense = torch.zeros_like(ofe)
+    lost_dense[lost] = ofe[lost]
+    return dict(noise_dense=noise_dense, lost_dense=lost_dense,itoks=itoks, ikeep=ikeep, O=O, I=I, ife=ife, lost=lost, noise=noise,
                 a_lost=ofe[lost], b_noise=ife[noise], ref=ref,
                 none=distances(ref, summarize_state(il, iacts, ikeep, hooks)),
                 oracle=opre[okeep].mean(0) - ipre[ikeep].mean(0))
@@ -142,7 +153,7 @@ def donor_features(rng, donors, i, key, mkey, need):
     return idx, mags
 
 
-def interventions(model, sae, hook, hooks, W_dec, rng, k_ctrl, donors, i):
+def interventions(model, sae, hook, hooks, W_dec, rng, k_ctrl, donors, i, group):
     d = donors[i]
     lost, noise, a_lost, b_noise = d["lost"], d["noise"], d["a_lost"], d["b_noise"]
     d_lost = delta_from(W_dec, lost, a_lost)
@@ -211,6 +222,25 @@ def interventions(model, sae, hook, hooks, W_dec, rng, k_ctrl, donors, i):
     add_ctrl("ctrl_perm_noise", len(noise), c_perm_noise)
     for name, vec in (("lost", d_lost), ("noise", d_noise), ("both", d_both)):
         add_ctrl(f"ctrl_dir_{name}", 0, lambda n=vec.norm(): rand_dir(n))
+
+    # 4. condition-level controls, leave-one-out
+    if group["n"] > 1:
+        v = (group["oracle"] - d["oracle"]) / (group["n"] - 1)
+        add("cond_dir", 0, v)
+        add("cond_dir_at_both_norm", 0, v * (d_both.norm() / v.norm().clamp(min=1e-8)))
+
+        def generic(kind, k, sign):
+            cnt = group[f"{kind}_cnt"] - (d[f"{kind}_dense"] > 0).float()
+            tot = group[f"{kind}_sum"] - d[f"{kind}_dense"]
+            mean = tot / cnt.clamp(min=1)
+            idx = torch.topk(cnt + 1e-6 * mean, min(k, int((cnt > 0).sum().item()))).indices
+            idx = idx[cnt[idx] > 0]
+            return sign * delta_from(W_dec, idx, mean[idx]), len(idx)
+
+        for kind, k, sign, name in (("noise", len(noise), -1.0, "generic_noise"),
+                                    ("lost", len(lost), 1.0, "generic_lost")):
+            vec, n_used = generic(kind, k, sign)
+            add(name, n_used, vec)
     return rows
 
 
@@ -233,9 +263,15 @@ def run(args):
                 if p is not None:
                     ids.append(sid)
                     donors.append(p)
+            group = dict(n=len(donors),
+                         noise_cnt=sum((x["noise_dense"] > 0).float() for x in donors),
+                         noise_sum=sum(x["noise_dense"] for x in donors),
+                         lost_cnt=sum((x["lost_dense"] > 0).float() for x in donors),
+                         lost_sum=sum(x["lost_dense"] for x in donors),
+                         oracle=sum(x["oracle"] for x in donors))
             for i, sid in enumerate(ids):                     # pass 2
                 for name, (n, norm, m) in interventions(model, sae, hook, hooks, W_dec, rng,
-                                                        args.k_ctrl, donors, i).items():
+                                                        args.k_ctrl, donors, i, group).items():
                     records.append(dict(dataset=ds, perturbation=pert, layer=layer, sentence_idx=sid,
                                         intervention=name, n_features=n, vec_norm=norm,
                                         gap_k1=m[0], gap_k2=m[1], gap_final=m[2], kl_bag=m[3]))
@@ -304,6 +340,28 @@ def summarize(args):
         print(f"{key[0]:15s} L{key[1]:<2d} " + "  ".join(out))
 
 
+def summarize_condition_level(args):
+    df = pd.read_csv(args.out)
+    if "cond_dir" not in set(df["intervention"]):
+        print("\n(no condition-level controls in this CSV)")
+        return
+    idx = ["dataset", "perturbation", "layer", "sentence_idx"]
+    wide = df.pivot_table(index=idx, columns="intervention", values=["gap_final", "kl_bag"])
+    wide = wide.dropna(subset=[("gap_final", "none")])
+    rest = lambda sub, m, iv: np.nanmedian(1 - sub[(m, iv)] / sub[(m, "none")])
+    for m, label in (("gap_final", "final-layer state"), ("kl_bag", "next-token KL")):
+        print(f"\n=== 4. CONDITION-LEVEL CONTROLS, restoration of the {label}: real | generic (share of real) ===")
+        print("    noise vs generic_noise, lost vs generic_lost, both vs cond_dir (own norm / both norm), oracle")
+        for key, sub in wide.groupby(level=["perturbation", "layer"]):
+            r = {iv: rest(sub, m, iv) for iv in ("noise", "generic_noise", "lost", "generic_lost", "both",
+                                                 "cond_dir", "cond_dir_at_both_norm", "oracle")}
+            sh = lambda a, b: f"{r[a] / r[b]:+.2f}" if r[b] else "n/a"
+            print(f"{key[0]:15s} L{key[1]:<2d} noise {r['noise']:+.3f} | generic {r['generic_noise']:+.3f} ({sh('generic_noise','noise')})"
+                  f"   lost {r['lost']:+.3f} | generic {r['generic_lost']:+.3f} ({sh('generic_lost','lost')})"
+                  f"   both {r['both']:+.3f} | cond_dir {r['cond_dir']:+.3f} ({sh('cond_dir','both')}),"
+                  f" at both-norm {r['cond_dir_at_both_norm']:+.3f} ({sh('cond_dir_at_both_norm','both')})   oracle {r['oracle']:+.3f}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--layers", default="3,6,9")
@@ -316,3 +374,4 @@ if __name__ == "__main__":
     if not a.summarize:
         run(a)
     summarize(a)
+    summarize_condition_level(a)

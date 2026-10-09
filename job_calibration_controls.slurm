@@ -1,5 +1,7 @@
 #!/bin/bash
 # Null calibration (task 0) and Experiment 5 controls (task 1), one array task each.
+# Controls use 200 sentences per condition (the same sentences as Table 3: the n=100 sample is a prefix
+# of the n=200 sample with the same seed). Run AFTER the pooling-mask fix (see job_rerun_features.slurm).
 #
 # 1) Smoke test first (about 10 minutes, tiny sample, separate output files):
 #       sbatch --time=00:20:00 --export=ALL,MODE=smoke job_calibration_controls.slurm
@@ -40,6 +42,6 @@ if [ "$MODE" = "smoke" ]; then
 else
     case $SLURM_ARRAY_TASK_ID in
         0) python src/null_calibration.py --n 200 --out $R/null_calibration.csv ;;
-        1) python src/causal_controls.py  --n 100 --layers 3,6,9 --k-ctrl 3 --out $R/causal_controls.csv ;;
+        1) python src/causal_controls.py  --n 200 --layers 3,6,9 --k-ctrl 3 --out $R/causal_controls.csv ;;
     esac
 fi
