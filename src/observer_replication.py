@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.utils import MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
 from config import RESULTS_DIR, THRESHOLD_VALUE
+from keep_mask import marker_sequences
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 MARKERS = [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
@@ -79,7 +80,7 @@ def main():
 
     surface = pd.read_csv(f"{RESULTS_DIR}/surface.csv")
     model = HookedTransformer.from_pretrained(args.model).to(device).eval()
-    marker_seqs = [tuple(model.tokenizer.encode(m)) for m in MARKERS]
+    marker_seqs = marker_sequences(model.tokenizer)   # bare and after-a-space forms (see keep_mask.py)
 
     rows = []
     for layer in layers:
