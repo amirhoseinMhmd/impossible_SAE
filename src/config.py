@@ -1,3 +1,5 @@
+import os
+
 N_SAMPLES  = 999
 BATCH_SIZE = 4
 
@@ -35,3 +37,5 @@ MODELS = {
 RESULTS_BASE = "results"   
 # Per-run subfolder: results/N{n}_{pooling}/
 RESULTS_DIR  = f"{RESULTS_BASE}/N{N_SAMPLES}_{POOLING}"
+# Override for variant runs, e.g. RESULTS_DIR=results/N999_mean_joined (see src/join_perturbed.py)
+RESULTS_DIR  = os.environ.get("RESULTS_DIR", RESULTS_DIR)

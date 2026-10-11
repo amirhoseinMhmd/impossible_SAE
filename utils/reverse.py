@@ -62,6 +62,29 @@ def partial_reverse(text: str) -> str:
     return ' '.join(result).replace('  ', ' ')
 
 
+def partial_reverse_joined(text: str) -> str:
+    """Same perturbation as partial_reverse (same seed, marker position and token order), but the
+    decoded tokens are joined back into text instead of being separated by spaces. Each decoded
+    GPT-2 token already carries its own leading space, so ' '.join gives every token an extra one
+    and re-tokenization turns e.g. ',' into ' ,'. Used only as the observer's view of the
+    Perturbed text; the recovery models were trained and run on the space-separated form."""
+    random.seed(42)
+    text = text.strip()
+    token_ids = tokenizer.encode(text)
+    tokens = [tokenizer.decode([tid]) for tid in token_ids]
+
+    if len(tokens) < 3:
+        return None
+
+    insert_pos = random.randint(0, len(tokens) - 2)
+    before = tokens[:insert_pos]
+    after_reversed = tokens[insert_pos:][::-1]
+
+    # ' ' + marker keeps the marker a separate pre-token, so its byte tokens never merge with
+    # neighbouring punctuation and the pooling mask (keep_mask.py) still matches it
+    return ''.join(before) + ' ' + REVERSE_MARKER + ''.join(after_reversed)
+
+
 def full_reverse(text: str) -> str:
     text = text.strip()
     token_ids = tokenizer.encode(text)
