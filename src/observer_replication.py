@@ -73,6 +73,8 @@ def main():
     ap.add_argument("--layers", default="0,2,4")
     ap.add_argument("--n", type=int, default=500, help="sentences per condition")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--perturbations", default=None,
+                    help="comma-separated subset of perturbations to run (default: all)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     layers = [int(x) for x in args.layers.split(",")]
@@ -89,6 +91,8 @@ def main():
         sae = (result[0] if isinstance(result, tuple) else result).to(device)
 
         for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
+            if args.perturbations and pert not in args.perturbations.split(","):
+                continue
             g = g.sample(min(args.n, len(g)), random_state=args.seed)
             for _, r in g.iterrows():
                 O = feature_set(model, sae, hook, r["original"], marker_seqs)

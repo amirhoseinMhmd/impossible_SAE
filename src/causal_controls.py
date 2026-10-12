@@ -256,6 +256,8 @@ def run(args):
         sae, hook, hooks = load_sae(layer), hook_for_layer(layer), meas_hooks(layer)
         W_dec = sae.W_dec.detach()
         for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
+            if args.perturbations and pert not in args.perturbations.split(","):
+                continue
             g = g.sample(min(args.n, len(g)), random_state=args.seed)
             ids, donors = [], []
             for sid, r in g.iterrows():                       # pass 1
@@ -368,6 +370,8 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=100, help="sentences per (dataset, perturbation)")
     ap.add_argument("--k-ctrl", type=int, default=3, help="random control draws per sentence")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--perturbations", default=None,
+                    help="comma-separated subset of perturbations to run (default: all)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--summarize", action="store_true")
     a = ap.parse_args()

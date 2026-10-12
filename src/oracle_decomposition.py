@@ -171,6 +171,8 @@ def run(args):
     for layer in layers:
         sae, hook = load_sae(layer), hook_for_layer(layer)
         for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
+            if args.perturbations and pert not in args.perturbations.split(","):
+                continue
             g = g.sample(min(args.n, len(g)), random_state=args.seed)   # same sample as Exp. 5
             kept = 0
             for sid, r in g.iterrows():
@@ -229,6 +231,8 @@ if __name__ == "__main__":
     ap.add_argument("--layers", default="3,6,9")
     ap.add_argument("--n", type=int, default=200, help="sentences per (dataset, perturbation)")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--perturbations", default=None,
+                    help="comma-separated subset of perturbations to run (default: all)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--summarize", action="store_true", help="only summarize --out")
     a = ap.parse_args()

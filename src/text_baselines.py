@@ -35,6 +35,7 @@ Outputs (results/N999_mean/):
 Run from the repository root:  python src/text_baselines.py
 """
 import re
+import os
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +43,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 from transformers import GPT2TokenizerFast
 
-RESULTS = Path("results/N999_mean")
+RESULTS = Path(os.environ.get("RESULTS_DIR", "results/N999_mean"))
 DATASET_CSV = RESULTS / "dataset.csv"
 MARKERS = re.compile(r"[\U0001F13F\U0001F141\U0001F142]")
 NS = (1, 2, 3)

@@ -241,6 +241,8 @@ def run(args):
         sae, hook = load_sae(layer), hook_for_layer(layer)
         W_dec = sae.W_dec.detach()
         for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
+            if args.perturbations and pert not in args.perturbations.split(","):
+                continue
             g = g.sample(min(args.n, len(g)), random_state=args.seed)
             for sid, r in g.iterrows():
                 res = process_sentence(observer, sae, hook, W_dec, rng, args.k_ctrl, alphas,
@@ -367,6 +369,8 @@ if __name__ == "__main__":
     ap.add_argument("--alphas", default="0.25,0.5,2,4",
                     help="delta scales for the dose-response sweep (1 is the main run); '' to skip")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--perturbations", default=None,
+                    help="comma-separated subset of perturbations to run (default: all)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--summarize", action="store_true", help="only print stats from --out")
     a = ap.parse_args()
