@@ -15,10 +15,20 @@ Follows text_baselines.py (reviewer points N1/N2). Two questions:
    recovery, bigram contamination and BLEU (rank residuals), plus the increase in R^2 when
    adding the SAE rates to an OLS of Dep-F1 on those text measures.
 
+3. (reviewer points W3) Is the comparison fair? Bigram contamination is zero for most outputs, so
+   its weak correlation with Dep-F1 is partly a floor effect. dep_f1_check_v2 adds two finer
+   no-SAE competitors: chrF (character n-gram F-score against the Original) and the GPT-2
+   surprisal of the output (log perplexity under the same GPT-2, no SAE), which is the natural
+   control for "the observer finds this text unnatural". It tests whether SAE contamination
+   correlates with Dep-F1 more strongly than each competitor (Steiger's test for dependent
+   correlations, Meng et al. 1992, on Fisher-transformed Spearman rho) and recomputes the
+   partial correlation controlling for all text measures together.
+
 Requires results/N999_mean/text_baselines.csv (python src/text_baselines.py).
 Outputs (results/N999_mean/):
   bigram_floors.csv              mean and median bigram rates per condition and reference
   contamination_validity.csv     Dep-F1 correlations per condition and pooled
+  contamination_validity_v2.csv  the same with chrF and GPT-2 surprisal, Steiger tests
 Run from the repository root:  python src/contamination_validity.py
 """
 import sys
@@ -27,7 +37,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-from scipy.stats import spearmanr
+from scipy.stats import norm, spearmanr
+from sacrebleu.metrics import CHRF
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from text_baselines import RESULTS, DATASET_CSV, units, perturbed_units, ngrams, rate
@@ -115,10 +126,64 @@ def dep_f1_check() -> pd.DataFrame:
     return out
 
 
+def steiger(r1: float, r2: float, r12: float, n: int) -> tuple[float, float]:
+    """Meng, Rosenthal & Rubin (1992): are corr(x1,y)=r1 and corr(x2,y)=r2 different, given
+    corr(x1,x2)=r12? Returns (z, two-sided p)."""
+    rm2 = (r1 ** 2 + r2 ** 2) / 2
+    f = min((1 - r12) / (2 * (1 - rm2)), 1.0)
+    h = (1 - f * rm2) / (1 - rm2)
+    z = (np.arctanh(r1) - np.arctanh(r2)) * np.sqrt((n - 3) / (2 * (1 - r12) * h))
+    return z, 2 * norm.sf(abs(z))
+
+
+def dep_f1_check_v2() -> pd.DataFrame:
+    tb = pd.read_csv(RESULTS / "text_baselines.csv")
+    cols = ["sentence_idx", "dataset", "perturbation", "dep_f1_rec", "ppl_rec", "original", "recovered"]
+    ds = (pd.read_csv(DATASET_CSV, usecols=cols)
+            .drop_duplicates(["sentence_idx", "dataset", "perturbation"]))
+    df = tb.merge(ds, on=["sentence_idx", "dataset", "perturbation"])
+    df = df[(df.perturbation != "wordHop") & (df.em_rec < 1)].copy()
+    chrf = CHRF()
+    df["chrf"] = [chrf.sentence_score(str(r), [str(o)]).score / 100
+                  for o, r in zip(df.original, df.recovered)]
+    df["surprisal"] = np.log(df.ppl_rec)          # mean token NLL of the output under GPT-2
+    competitors = ["cont_2", "chrf", "surprisal", "bleu_rec"]
+    controls = ["rec_2", "cont_2", "bleu_rec", "chrf", "surprisal"]
+    groups = list(df.groupby(["dataset", "perturbation"])) + [(("pooled", "all"), df)]
+    rows = []
+    for (d, pt), g in groups:
+        g = g[["contamination_rate", "recovery_rate", "rec_2", "cont_2", "bleu_rec", "chrf",
+               "surprisal", "dep_f1_rec"]].dropna()
+        if len(g) < 30:
+            continue
+        n = len(g)
+        r_sae = spearmanr(g.contamination_rate, g.dep_f1_rec)[0]
+        row = {"dataset": d, "perturbation": pt, "n": n, "rho_sae_cont": r_sae,
+               "zero_share_cont_2": float((g.cont_2 == 0).mean())}
+        for c in competitors:
+            r_c = spearmanr(g[c], g.dep_f1_rec)[0]
+            r12 = spearmanr(g.contamination_rate, g[c])[0]
+            # compare magnitudes: both measures are oriented so that higher = worse output
+            sgn = -1 if c in ("chrf", "bleu_rec") else 1
+            z, p = steiger(r_sae, sgn * r_c, sgn * r12, n)
+            row.update({f"rho_{c}": r_c, f"steiger_z_{c}": z, f"steiger_p_{c}": p})
+        prho, p = spearmanr(rank_residual(g.contamination_rate, g[controls]),
+                            rank_residual(g.dep_f1_rec, g[controls]))
+        base = sm.OLS(g.dep_f1_rec, sm.add_constant(g[controls])).fit()
+        full = sm.OLS(g.dep_f1_rec, sm.add_constant(g[controls + ["contamination_rate", "recovery_rate"]])).fit()
+        row.update({"partial_rho_all": prho, "partial_p_all": p,
+                    "R2_text_all": base.rsquared, "dR2_sae_all": full.rsquared - base.rsquared})
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    out.to_csv(RESULTS / "contamination_validity_v2.csv", index=False, float_format="%.4f")
+    return out
+
+
 def main():
     pd.set_option("display.width", 220, "display.max_columns", 40)
     print(bigram_floors().round(3).to_string(index=False), "\n")
-    print(dep_f1_check().round(3).to_string(index=False))
+    print(dep_f1_check().round(3).to_string(index=False), "\n")
+    print(dep_f1_check_v2().round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
