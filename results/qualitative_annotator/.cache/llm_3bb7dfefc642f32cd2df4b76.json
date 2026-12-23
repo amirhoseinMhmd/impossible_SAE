@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often quotes, proper nouns, or distinctive phrases, which seem to be used to introduce or set up a notable statement, phrase, or concept. The activated tokens are frequently followed by a shift in tone, a notable event, or an interesting fact. The feature seems to detect a specific type of transition or introduction in the text, where the triggered token serves as a kind of anchor or precursor to something noteworthy."
-}

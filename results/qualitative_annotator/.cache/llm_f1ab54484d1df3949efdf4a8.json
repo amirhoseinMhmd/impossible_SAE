@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of the word \"and\" or \"as\" in various contexts, often used as a conjunction to connect clauses, phrases, or words, indicating a syntactic role. The peak-activation tokens are typically function words that serve to link or relate different parts of a sentence. The feature appears to be sensitive to the grammatical function of these words, rather than their semantic meaning. \nCategory: syntactic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often proper nouns, such as names of people, places, or organizations, and sometimes by pronouns or determiners that precede or follow these entities. The activated tokens are often at the beginning of a phrase or sentence, suggesting that the feature may be sensitive to the introduction of new entities or topics. The variety of contexts in which the feature is activated, including news articles, quotes, and announcements, suggests that it may be detecting a common pattern or structure related to the presentation of information."
-}

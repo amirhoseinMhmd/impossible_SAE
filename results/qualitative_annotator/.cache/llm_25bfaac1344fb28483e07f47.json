@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that appear to be names or identifiers of people, organizations, or sources, often in the context of quotes, interviews, or news transcripts, where the peak-activation token is typically a proper noun or a name. The feature seems to fire on words that indicate the source or speaker of a statement. Category: topical"
-}

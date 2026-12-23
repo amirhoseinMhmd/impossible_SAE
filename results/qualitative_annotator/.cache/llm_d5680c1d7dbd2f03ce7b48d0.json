@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the start of a new sentence, often following a special token or newline character, as indicated by the peak activation on the first word or quotation mark after a break.\nCategory: positional"
-}

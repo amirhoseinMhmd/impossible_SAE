@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words related to entertainment media, such as movie titles, anime, and comic book characters, often in the context of news or announcements about these topics. The peak-activation tokens are typically nouns or proper nouns, and the feature seems to be sensitive to the presence of specific names or titles. The feature is activated by a variety of words and phrases, but they are all related to the entertainment industry. Category: topical"
-}

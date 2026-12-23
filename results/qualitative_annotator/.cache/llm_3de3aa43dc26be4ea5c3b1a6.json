@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate a contrast, alternative, or secondary option, such as \"other\", \"then\", \"second\", and \"no\", which suggest a comparison or distinction between two things. The feature is activated by words that introduce a secondary or opposing idea. Category: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a comma (,) or the word \"and\" in a text, often used for listing or connecting items, and is strongly activated by these tokens in various contexts. The feature seems to be sensitive to the grammatical role of these tokens, particularly in phrases that list or connect items. Category: punctuation"
-}

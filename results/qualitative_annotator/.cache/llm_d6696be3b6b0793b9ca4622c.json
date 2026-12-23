@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects a non-linguistic character, specifically an invisible or non-printable character represented as \"Ċ\" in the text, often appearing after a special token like \"<|endoftext|>\".\nCategory: artifact"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often punctuation marks, particularly periods, semicolons, or other symbols that indicate the end of a sentence or a separation between clauses. The activation is strongest when these tokens are used to conclude a statement or separate items in a list. The feature seems to detect a pattern of sentence-final or clause-separating tokens, often in the context of formal or informative writing."
-}

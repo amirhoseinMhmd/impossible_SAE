@@ -1,7 +1,6 @@
 import argparse
 import os
 import random
-from typing import List
 
 from transformers import GPT2Tokenizer
 from tqdm import tqdm
@@ -21,21 +20,6 @@ def _init_tokenizer():
 _init_tokenizer()
 
 REVERSE_MARKER = '🅁'
-
-
-def noreverse(text: str) -> str:
-    text = text.strip()
-    token_ids = tokenizer.encode(text)
-    tokens = [tokenizer.decode([tid]) for tid in token_ids]
-
-    if len(tokens) == 0:
-        return text
-
-    # Insert 🅁 at a random position
-    insert_pos = random.randint(1, len(tokens))
-    tokens.insert(insert_pos, ' ' + REVERSE_MARKER)
-
-    return ''.join(tokens)
 
 
 def partial_reverse(text: str) -> str:
@@ -62,29 +46,28 @@ def partial_reverse(text: str) -> str:
     return ' '.join(result).replace('  ', ' ')
 
 
-def full_reverse(text: str) -> str:
+def partial_reverse_joined(text: str) -> str:
+    """Same perturbation as partial_reverse (same seed, marker position and token order), but the
+    decoded tokens are joined back into text instead of being separated by spaces. Each decoded
+    GPT-2 token already carries its own leading space, so ' '.join gives every token an extra one
+    and re-tokenization turns e.g. ',' into ' ,'. Used only as the observer's view of the
+    Perturbed text; the recovery models were trained and run on the space-separated form."""
+    random.seed(42)
     text = text.strip()
     token_ids = tokenizer.encode(text)
     tokens = [tokenizer.decode([tid]) for tid in token_ids]
 
-    if len(tokens) == 0:
-        return text
+    if len(tokens) < 3:
+        return None
 
-    # Insert 🅁 at a random position
-    insert_pos = random.randint(0, len(tokens))
-    tokens.insert(insert_pos, ' ' + REVERSE_MARKER)
+    insert_pos = random.randint(0, len(tokens) - 2)
+    before = tokens[:insert_pos]
+    after_reversed = tokens[insert_pos:][::-1]
 
-    # Reverse all tokens
-    tokens_reversed = tokens[::-1]
+    # ' ' + marker keeps the marker a separate pre-token, so its byte tokens never merge with
+    # neighbouring punctuation and the pooling mask (keep_mask.py) still matches it
+    return ''.join(before) + ' ' + REVERSE_MARKER + ''.join(after_reversed)
 
-    return ' '.join(tokens_reversed).replace('  ', ' ')
-
-
-def partial_reverse_batch(texts: List[str]) -> List[tuple]:
-    training_data = []
-    for sentence in tqdm(texts):
-        training_data.append((partial_reverse(sentence), sentence))
-    return training_data
 
 def pre_process(input_file, training_data_path):
     training_data = []

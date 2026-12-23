@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that introduce a topic, question, or piece of information, often in the form of prepositions or conjunctions that indicate a relationship between clauses or phrases. The peak-activation tokens are typically words like \"about\", \"if\", \"of\", \"regarding\", and \"that\", which suggest a connection or elaboration on a previous statement. The feature appears to capture a linguistic pattern related to clause structure and information introduction. \nCategory: syntactic"
-}

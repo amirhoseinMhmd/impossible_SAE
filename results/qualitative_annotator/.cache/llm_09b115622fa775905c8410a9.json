@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words related to time, such as \"now\", \"yet\", \"lately\", and \"most\", which indicate a specific point or period in time. The feature is activated by tokens that express temporal relationships or recent events. The common thread among these examples is the concept of time or recency. Category: lexical-semantic"
-}

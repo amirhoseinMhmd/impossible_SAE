@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a comma (,) and the conjunction \"and\" in various contexts, suggesting it is sensitive to punctuation and certain grammatical constructions. The peak-activation tokens are often commas or the word \"and\", indicating a potential focus on list items, conjunctions, or sentence structure. The feature may be capturing a specific syntactic or punctuation-related pattern. Category: punctuation"
-}

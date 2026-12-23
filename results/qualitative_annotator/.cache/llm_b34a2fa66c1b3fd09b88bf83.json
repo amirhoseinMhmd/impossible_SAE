@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that introduce or signal a change, announcement, or shift in context, often indicating a transition or a new development, as seen in words like \"announced\", \"usually\", and \"but\". The peak-activation tokens are often conjunctions, auxiliary verbs, or words that indicate a change in tone or direction. Category: syntactic"
-}

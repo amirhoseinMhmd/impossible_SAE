@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in clauses or phrases indicating purpose, consequence, or effect, and are typically preceded by a verb or a phrase that sets up a situation or action. The peak-activation tokens are often verbs or words that indicate a result or outcome. Category: syntactic"
-}

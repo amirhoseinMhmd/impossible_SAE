@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are part of a list of items or accusations, often introduced by phrases like \"among other\" or \"such as\", and the peak-activation tokens are typically nouns or noun phrases. The feature seems to capture a pattern of enumeration or itemization in text. Category: lexical-semantic"
-}

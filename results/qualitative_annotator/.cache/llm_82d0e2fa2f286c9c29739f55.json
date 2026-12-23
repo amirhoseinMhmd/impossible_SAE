@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often used to introduce a consequence, condition, or contrast, such as words or phrases that indicate a shift in the direction of a sentence or a turn of events. The activated tokens are frequently conjunctions, prepositions, or phrases that signal a transition or a reaction to a previous statement. The feature seems to detect a pattern of language use that involves responding to, contrasting with, or building upon previous information."
-}

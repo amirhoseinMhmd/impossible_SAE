@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects informal language and colloquial expressions, often accompanied by strong emotions or personal opinions, and is activated by words that are typically used in casual conversations or online forums. The peak-activation tokens are often profanities, slang, or emphatic expressions. The feature seems to capture a specific tone or register of language. Category: topical"
-}

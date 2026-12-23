@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects indefinite pronouns such as \"Some\", \"Who\", \"They\", and \"Many\" that are used at the beginning of a sentence or clause.\nCategory: lexical-semantic"
-}

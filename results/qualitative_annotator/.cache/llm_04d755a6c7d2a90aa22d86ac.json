@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to express a conclusion, final thought, or a turning point in a sentence, typically marked by phrases or words that indicate a shift or a decision. The peak-activation tokens are often verbs, nouns, or phrases that signal a change or a resolution. Category: lexical-semantic"
-}

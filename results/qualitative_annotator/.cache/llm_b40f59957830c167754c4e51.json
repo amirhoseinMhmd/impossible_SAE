@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of punctuation characters, particularly the period (.) and colon (:), which are often used to terminate sentences or introduce lists and quotations. The peak-activation tokens are usually punctuation marks, indicating that the feature is sensitive to these characters. The feature may be involved in processing the structure and syntax of text. \nCategory: punctuation"
-}

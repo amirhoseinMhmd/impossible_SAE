@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in phrases or sentences expressing negation, contradiction, or unexpectedness, typically marked by words or phrases that indicate a reversal or surprise. The peak-activation tokens are often found in sentences that convey a sense of opposition or unexpectedness. The feature seems to capture a semantic pattern related to the expression of contrast or surprise. Category: lexical-semantic"
-}

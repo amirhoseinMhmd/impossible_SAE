@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a specific token that appears to be related to the end of a text or sentence, often marked by the presence of \"<|endoftext|>\" or other similar tokens, and seems to fire on words or phrases that follow these tokens. The feature is activated by a variety of words and phrases, but they all seem to be related to the end of a text or sentence. The key activating token is often a word that follows a special token or punctuation mark. The feature appears to be sensitive to the position of the token in the text. \nCategory: artifact"
-}

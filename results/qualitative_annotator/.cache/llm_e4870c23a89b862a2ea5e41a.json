@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are part of titles, names, or phrases that are often italicized, quoted, or set apart from the surrounding text. The activated tokens often include proper nouns, such as song titles, movie or TV show names, and book titles, which suggests that the feature is sensitive to textual elements that are typically formatted or presented in a distinct way. The common thread among these examples is the presence of a unique or notable phrase that stands out from the rest of the text."
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects tokens that appear to be part of a sentence or phrase continuation, often following a period or other sentence-ending punctuation, and frequently preceded by a special token indicating the end of a text or context.\nCategory: artifact"
-}

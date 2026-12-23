@@ -14,15 +14,8 @@ from config import OBSERVER_MODEL, SAE_RELEASE, POOLING
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-# Standard GPT-2 tokenizer; markers tokenize as byte-level fragments
-_tokenizer = GPT2TokenizerFast.from_pretrained("gpt2")
-
-# Pre-compute the byte-level token ID sequences for each marker so we can
-# find and mask those positions after tokenisation.
-_MARKER_SEQS = [
-    tuple(_tokenizer.encode(m, add_special_tokens=False))
-    for m in [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
-]
+# Token-position mask and marker sequences live in keep_mask.py (testable without TransformerLens)
+from keep_mask import _tokenizer, _MARKER_SEQS, _build_keep_mask  # noqa: F401
 
 
 def hook_for_layer(layer: int) -> str:
@@ -43,25 +36,6 @@ def load_sae(layer: int) -> SAE:
     result = SAE.from_pretrained(release=SAE_RELEASE, sae_id=hook)
     sae = result[0] if isinstance(result, tuple) else result
     return sae.to(device)
-
-
-def _build_keep_mask(token_ids: list[int]) -> torch.BoolTensor:
-    """Return a boolean tensor (True = include in pooling) for a token sequence.
-
-    Position 0 (BOS) is always excluded since it is the same token across all
-    conditions and carries no sentence-specific information.
-    Marker token positions are also excluded.
-    """
-    keep = [True] * len(token_ids)
-    keep[0] = False  # exclude BOS
-    for seq in _MARKER_SEQS:
-        n = len(seq)
-        seq_l = list(seq)
-        for i in range(len(token_ids) - n + 1):
-            if token_ids[i : i + n] == seq_l:
-                for j in range(n):
-                    keep[i + j] = False
-    return torch.tensor(keep, dtype=torch.bool)
 
 
 def pool_features(activations: torch.Tensor, strategy: str, keep_mask: torch.BoolTensor) -> np.ndarray:

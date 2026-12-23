@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the presence of a specific token pattern, particularly the sequence \"h/<<t>>\" which seems to be a shorthand or prefix for a hyperlink or reference to an external source, often followed by a website or organization name. The activation is strongest when this pattern is present, regardless of the surrounding context or topic. The feature seems to detect this unique token sequence, which is often used to attribute a source or provide additional information."
-}

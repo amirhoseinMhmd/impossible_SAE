@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often used to indicate a transition, separation, or continuation of text, such as arrows, asterisks, or words like \"Read\" or \"via\". The activated tokens are frequently found at the boundaries between different sections or ideas, like the end of a sentence or the start of a new paragraph. The feature seems to detect a pattern of tokens that signal a shift or a connection between different pieces of information."
-}

@@ -7,12 +7,14 @@ import numpy as np, pandas as pd, yaml
 from sklearn.metrics import cohen_kappa_score, confusion_matrix
 
 _HERE = Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
-from config import ANNOTATIONS, MODELS, OUTPUT_DIR
+if __package__:
+    from .config import MODELS, OUTPUT_DIR, load_annotations
+else:
+    from config import MODELS, OUTPUT_DIR, load_annotations
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 log = logging.getLogger(__name__)
+logging.getLogger("fontTools").setLevel(logging.WARNING)
 
 CODEBOOK = _HERE / "codebook.yaml"
 KAPPA_BANDS = [(0.80, "almost perfect"), (0.60, "substantial"), (0.40, "moderate"),
@@ -50,39 +52,33 @@ def _fleiss(aligned: dict, labels: list) -> float:
 
 def _plot_per_model(aligned, human_key, model_slugs, label_order, out_path):
     import matplotlib.pyplot as plt
-    n = len(model_slugs)
-    fig, axes = plt.subplots(1, n, figsize=(7 * n, 6), squeeze=False)
-    fig.suptitle("Human vs. model confusion matrices", fontsize=12)
-
-    human = aligned[human_key]
-    for ax, slug in zip(axes[0], model_slugs):
-        cm = confusion_matrix(human, aligned[slug], labels=label_order)
-        im = ax.imshow(cm, cmap="Blues")
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-        ax.set(xticks=range(len(label_order)), yticks=range(len(label_order)),
-               xticklabels=label_order, yticklabels=label_order,
-               xlabel="Model", ylabel="Human", title=slug.replace("_", "\n"))
-        plt.setp(ax.get_xticklabels(), rotation=40, ha="right", fontsize=9)
-        thresh = cm.max() / 2
-        for i in range(len(label_order)):
-            for j in range(len(label_order)):
-                ax.text(j, i, str(cm[i, j]), ha="center", va="center", fontsize=9,
-                        color="white" if cm[i, j] > thresh else "black")
-
+    plt.rcParams.update({"font.family": "serif", "pdf.fonttype": 42})
+    fig, axes = plt.subplots(1, len(model_slugs), figsize=(11, 4.9), squeeze=False)
+    matrices = [confusion_matrix(aligned[human_key], aligned[slug], labels=label_order)
+                for slug in model_slugs]
+    vmax = max(cm.max() for cm in matrices)
+    categories = [name.capitalize() for name in label_order]
+    for ax, slug, cm in zip(axes[0], model_slugs, matrices):
+        ax.imshow(cm, cmap="Blues", vmin=0, vmax=vmax)
+        ax.set(xticks=range(len(categories)), yticks=range(len(categories)),
+               xticklabels=categories, yticklabels=categories,
+               xlabel="Model", ylabel="Human",
+               title=slug.removeprefix("meta_").replace("llama-", "Llama-"))
+        plt.setp(ax.get_xticklabels(), rotation=35, ha="right", rotation_mode="anchor")
+        for (i, j), count in np.ndenumerate(cm):
+            ax.text(j, i, str(count), ha="center", va="center", fontsize=12,
+                    color="white" if count > vmax / 2 else "black")
     fig.tight_layout()
     fig.savefig(out_path, bbox_inches="tight", dpi=150)
+    fig.savefig(Path(out_path).with_suffix(".pdf"), bbox_inches="tight")
     plt.close(fig)
     log.info(f"Confusion matrices -> {out_path.name}")
 
 
-def main(allow_missing=False, split=None):
+def main(allow_missing=False, split=None, candidates=None, output_dir=OUTPUT_DIR):
     label_order = _load_codebook_labels()
-
-    ann = pd.read_csv(ANNOTATIONS)
-    ann["category"] = ann["category"].str.lower().str.strip()
-    if split and "split" in ann.columns:
-        ann = ann[ann["split"] == split]
-        log.info(f"Filtered to split='{split}': {len(ann)} rows")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    ann = load_annotations(candidates, split)
     feature_keys = [_key(r) for _, r in ann.iterrows()]
     annotators   = {"human": {_key(r): r["category"] for _, r in ann.iterrows()}}
     log.info(f"Human: {len(feature_keys)} features")
@@ -146,7 +142,7 @@ def main(allow_missing=False, split=None):
     report["n_disagreements"] = len(disagreements)
     report["per_feature_disagreements"] = disagreements
 
-    out = OUTPUT_DIR / "agreement_report.json"
+    out = output_dir / "agreement_report.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     log.info(f"Report -> {out}")
 
@@ -179,12 +175,12 @@ def main(allow_missing=False, split=None):
                 })
                 log.info(f"  [{pert}] human vs {slug}: κ={k_pert:.4f}  [{_band(k_pert)}]")
 
-    kappa_csv = OUTPUT_DIR / "kappa_scores.csv"
+    kappa_csv = output_dir / "kappa_scores.csv"
     pd.DataFrame(kappa_rows).to_csv(kappa_csv, index=False)
     log.info(f"Kappa scores -> {kappa_csv}")
 
     _plot_per_model(aligned, "human", model_slugs, label_order,
-                    OUTPUT_DIR / "confusion_matrix.png")
+                    output_dir / "confusion_matrix.png")
 
     print("\n" + "=" * 60)
     for k, v in {**report["cohen_kappa"], **report["pairwise_kappa"]}.items():
@@ -199,5 +195,6 @@ if __name__ == "__main__":
     parser.add_argument("--allow-missing", action="store_true")
     parser.add_argument("--split", default=None,
                         help="Restrict evaluation to a split (e.g. 'test')")
-    args = parser.parse_args()
-    main(allow_missing=args.allow_missing, split=args.split)
+    parser.add_argument("--candidates", type=Path, help="Restrict annotations to this feature selection")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    main(**vars(parser.parse_args()))

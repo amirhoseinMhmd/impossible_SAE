@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in phrases or sentences expressing negation, disagreement, or contrast, typically marked by words or phrases that indicate a reversal or opposition of expectation. The peak-activation tokens are often found in sentences that express a negative or contrary view. Category: lexical-semantic"
-}

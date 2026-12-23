@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of certain pronouns or adverbs, such as \"they\", \"those\", \"still\", and \"been\", which often indicate a continuation or emphasis in a sentence. The peak-activation tokens are typically function words that provide grammatical information. The feature seems to be sensitive to words that have a specific grammatical role, particularly in phrases that express a relationship or a condition. Category: syntactic"
-}

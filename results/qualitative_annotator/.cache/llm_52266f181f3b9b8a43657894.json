@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the presence of a period (.) token, often accompanied by non-English characters or special tokens such as <|endoftext|>. The activation is strongest when the period is followed by a sequence of unusual or non-standard characters, suggesting that the feature is sensitive to the transition from a standard sentence-ending punctuation mark to unconventional or encoded text. The feature's response is consistent across examples, regardless of the surrounding context or language."
-}

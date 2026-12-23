@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that appear to be prepositions or conjunctions introducing a phrase or clause, often indicating a relationship between entities or ideas, such as \"Together\", \"Under\", \"More\", \"In\", \"Similar\", \"Follow\", \"For\", \"Overall\". Category: syntactic"
-}

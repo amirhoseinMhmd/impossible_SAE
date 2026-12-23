@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to indicate a transition or a connection between ideas or clauses, such as prepositions or conjunctions, and seems to fire on words that introduce a phrase or a clause. The peak-activation tokens are often function words that serve to link or relate different parts of a sentence. Category: syntactic"
-}

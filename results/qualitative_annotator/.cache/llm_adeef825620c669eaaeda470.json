@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of commas, as the peak-activation token is often a comma, and the surrounding text does not reveal a specific grammatical, topical, or semantic pattern. The feature fires on a variety of texts, including news articles, descriptions, and quotes, with no clear connection to a specific content domain or register. The common thread among the examples is the presence of a comma, which suggests that the feature is sensitive to punctuation. Category: punctuation"
-}

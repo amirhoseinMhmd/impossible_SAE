@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases that are often used in casual, informal settings, such as conversations, parties, or social gatherings, and may be related to leisure activities or everyday life. The peak-activation tokens are often nouns or verbs that evoke a sense of relaxation, socializing, or recreation. The feature may be sensitive to words that convey a sense of informality or colloquialism. Category: topical"
-}

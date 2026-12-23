@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens related to news articles, specifically those that indicate a continuation or further information, such as \"MORE\" or \"RELATED\", often used in online news headlines or summaries. The peak-activation tokens are typically used to link to additional content or provide further context. The feature appears to be sensitive to tokens that signal the presence of more information or a continuation of a story. Category: topical"
-}

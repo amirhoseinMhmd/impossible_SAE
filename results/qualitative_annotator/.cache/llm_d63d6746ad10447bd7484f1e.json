@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that mark the end of a statement or phrase, often followed by a shift in tone or a new idea. The activated tokens are typically punctuation marks, such as periods, that separate a completed thought from what comes next. The feature seems to detect a transition point in the text, where the tone or direction of the sentence is about to change."
-}

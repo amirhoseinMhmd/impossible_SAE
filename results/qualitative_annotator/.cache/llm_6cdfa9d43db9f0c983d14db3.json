@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often followed by explanatory or descriptive phrases, such as names of organizations, dates, or proper nouns. The activated tokens are typically commas or conjunctions that precede additional information or clarification about the preceding term. The pattern suggests that the feature is sensitive to transitions between main entities or concepts and subsequent elaborations or specifications."
-}

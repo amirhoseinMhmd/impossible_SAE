@@ -1,4 +1,0 @@
-{
-  "model": "deepseek-ai/deepseek-v4-flash",
-  "content": "This feature appears to activate on the token \"and\" when it is used to connect two nouns or noun phrases in a list or compound subject, particularly in contexts involving names, organizations, or geographical entities. The activation is strongest when \"and\" follows a proper name (e.g., \"Noah and company,\" \"China, and\") or appears in a listing structure. The pattern suggests the feature detects the coordinating conjunction \"and\" in specific syntactic positions, often after a comma or proper noun."
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by a specific phrase pattern, often involving the word \"Like\" followed by \"A Mechanical Robot\" or a similar structure, and sometimes preceded by phrases describing an object on the ground. The activation is strongest when this pattern is present, regardless of the surrounding context or the specific words used to describe the object or action. The feature seems to detect a particular sequence of words that convey a sense of comparison or similarity, often in a descriptive or narrative context."
-}

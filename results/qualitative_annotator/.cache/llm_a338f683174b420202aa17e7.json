@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to indicate a shift in attention, gaze, or direction, typically involving verbs or phrases that describe someone looking or turning towards something or someone. The peak-activation tokens are often verbs or verb phrases that imply movement or change in focus. The feature appears to capture a specific aspect of narrative or descriptive text, where the direction of attention is being described. Category: lexical-semantic"
-}

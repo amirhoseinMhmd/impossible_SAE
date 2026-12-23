@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a colon (:) followed by a specific number or code, often in the context of versioning, API levels, or other technical specifications. The peak-activation token is typically a colon (:) preceding a numerical value or a code. Category: topical"
-}

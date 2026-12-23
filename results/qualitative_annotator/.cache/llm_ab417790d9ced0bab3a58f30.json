@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are often used to conclude or finalize a statement, thought, or idea, such as \"period\", \"process\", \"forms\", \"area\", and \"alone\", which suggest a sense of completion or definiteness. The feature also fires on words that describe something as being singular, unique, or absolute, like \"staggering\", \"unfounded\", and \"alone\". Category: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often used to indicate transitions, separations, or demarcations in text, such as dashes, colons, or other punctuation marks used to set off or introduce new information. The activated tokens are frequently used to precede or follow specific details, like numbers, names, or descriptive phrases. The pattern suggests that the feature is sensitive to textual elements that serve as boundaries or separators between different types of content."
-}

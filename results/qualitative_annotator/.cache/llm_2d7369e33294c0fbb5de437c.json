@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often abbreviations, prefixes, or suffixes, and sometimes seem to be fragments or incomplete words. The activated tokens are frequently at the boundary of words or phrases, and may be punctuation marks, special characters, or short sequences of characters that don't form complete words. The feature seems to respond to a mix of alphanumeric and symbolic characters, often in contexts where the surrounding text is fragmented, abbreviated, or contains non-standard language."
-}

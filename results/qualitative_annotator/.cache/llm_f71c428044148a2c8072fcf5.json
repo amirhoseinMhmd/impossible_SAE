@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a transition, interruption, or separation in the text, often marked by punctuation or special characters. The activated tokens are frequently found at the end of a sentence or clause, suggesting that the feature is sensitive to boundaries or breaks in the text. The variety of contexts in which the feature is activated, including quotes, sentences, and lists, implies that it is detecting a general pattern of separation or demarcation rather than a specific semantic meaning."
-}

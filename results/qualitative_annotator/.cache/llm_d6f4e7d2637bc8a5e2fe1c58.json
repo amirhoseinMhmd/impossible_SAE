@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in phrases or clauses that indicate a relationship, condition, or contrast, typically introduced by a comma and preceding a subordinate clause or a phrase that provides additional information. The peak-activation tokens are usually commas that separate two clauses or phrases. Category: syntactic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the token \"<<Get>>\" which is consistently followed by a phrase related to subscribing to or receiving news or stories by email. The activation is strongest when this token is part of a sentence or phrase that invites the reader to subscribe to a newsletter or receive updates. The feature seems to detect a specific pattern of text that indicates a call to action for email subscription."
-}

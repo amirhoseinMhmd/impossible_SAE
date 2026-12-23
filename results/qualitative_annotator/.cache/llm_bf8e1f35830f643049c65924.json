@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the presence of a closing angle bracket (\">>\") typically following a quoted or special text segment, often related to HTML, XML, or other markup contexts.\nCategory: punctuation"
-}

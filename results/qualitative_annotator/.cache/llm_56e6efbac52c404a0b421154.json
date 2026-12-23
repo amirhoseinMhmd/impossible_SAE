@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used as command-line options or flags, typically preceded by a dash (-) and followed by a colon (:), and are usually related to configuration or parameter settings. The peak-activation tokens are often abbreviations or short words that are used to specify options or settings. The feature appears to be sensitive to the context in which these tokens are used, often in technical or instructional text. Category: lexical-semantic"
-}

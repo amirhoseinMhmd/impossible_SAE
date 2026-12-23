@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are part of a request, instruction, or command, often in the form of a verb or action word, where someone is being asked or told to do something. The peak-activation tokens are typically verbs or action words that indicate a request or instruction. The feature seems to capture a linguistic pattern related to directives or commands. Category: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in informal dialogue or conversational language, particularly in phrases that express a condition, consequence, or strong emotion, and are typically preceded by a pronoun or a phrase introducing a person or a situation. The peak-activation tokens are often verbs, nouns, or phrases that indicate a relationship or an action. Category: topical"
-}

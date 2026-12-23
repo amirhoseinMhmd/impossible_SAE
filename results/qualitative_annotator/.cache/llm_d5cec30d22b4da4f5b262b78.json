@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects informal language and colloquial expressions, often accompanied by strong emotions or personal opinions, and is activated by words or phrases that convey a sense of casual conversation or personal attitude. The peak-activation tokens are often used in sentences that express the speaker's feelings or thoughts in an unapologetic or unfiltered manner. Category: topical"
-}

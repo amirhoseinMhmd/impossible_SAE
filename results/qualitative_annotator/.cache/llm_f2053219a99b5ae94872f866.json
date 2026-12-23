@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to detect a pattern of tokens that indicate a transition, separation, or distinction between two pieces of information. The triggering tokens are often colons, dashes, or other punctuation marks that precede a label, title, or descriptor, such as \"Edit:\", \"From:\", \"Related Deals:\", or \"1st Place:\". These tokens seem to signal a shift in context or a new piece of information, which is consistently associated with high activation of this feature."
-}

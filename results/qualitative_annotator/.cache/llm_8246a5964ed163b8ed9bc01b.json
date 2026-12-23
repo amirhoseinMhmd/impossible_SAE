@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases that are often associated with casual, informal, or recreational activities, such as chatting, smoking, or partying, and may be related to a specific topical domain or register. The peak-activation tokens are often nouns or verb phrases that evoke a sense of leisure or socializing. The feature may be capturing a aspect of informal language or dialogue. Category: topical"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are abbreviations, acronyms, or shortened forms of words, often denoted by a combination of letters and numbers. The activated tokens are typically embedded within a larger context, such as names, locations, organizations, or technical terms. The feature seems to detect a pattern of condensed or abbreviated representations of concepts, which are often used to convey specific information or references in a concise manner."
-}

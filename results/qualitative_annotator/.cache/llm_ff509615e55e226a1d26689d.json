@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often related to news, politics, or formal reports, typically appearing in phrases that describe programs, technologies, or economic conditions, and are often followed by descriptive phrases or lists. The peak-activation tokens are usually nouns or noun phrases that are part of a larger discussion on current events, policies, or financial matters. Category: topical"
-}

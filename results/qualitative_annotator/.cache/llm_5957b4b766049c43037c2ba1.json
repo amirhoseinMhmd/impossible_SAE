@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by a specific token pattern, often involving a colon (:), followed by a value or a label, and sometimes accompanied by additional information or specifications. The token that activates the feature is typically a numerical value, a version number, or an identifier, and is often part of a structured or formatted text, such as a list, a specification, or a configuration. The feature seems to detect a particular type of delimiter or separator, specifically the colon, in combination with the subsequent token, which often represents a specific value, version, or attribute."
-}

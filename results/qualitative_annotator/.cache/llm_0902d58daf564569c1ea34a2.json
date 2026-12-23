@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often related to transitions, annotations, or metadata, such as editor's notes, version specifications, or markers of changes in text or code. The activating tokens are frequently special characters, symbols, or keywords that indicate a shift or addition in the text, like \"*\" or \"<|endoftext|>\". The feature seems to detect these transitional or annotative elements across various contexts, including text, code, and data."
-}

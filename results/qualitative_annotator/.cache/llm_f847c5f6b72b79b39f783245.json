@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are punctuation marks, specifically exclamation marks or periods, which are often used to indicate the end of a sentence or to add emphasis to a statement. The peak-activation tokens are all punctuation characters, suggesting that the feature is sensitive to these marks. The feature is activated by a variety of sentences and phrases, but the common thread is the presence of a punctuation mark. The feature appears to be focused on detecting these marks, regardless of the surrounding context. \nCategory: punctuation"
-}

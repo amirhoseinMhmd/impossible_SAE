@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often preceded or followed by a comma, typically in cases where the comma is used to separate clauses, items in a list, or to set off a nonessential phrase, suggesting a role in identifying grammatical structures that involve comma separation. The peak-activation tokens are usually words that appear near commas in various sentence constructions. Category: syntactic"
-}

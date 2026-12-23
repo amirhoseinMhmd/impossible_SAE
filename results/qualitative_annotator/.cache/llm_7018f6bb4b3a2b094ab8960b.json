@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a transition, separation, or distinction between different pieces of information, such as arrows, dashes, or phrases that signal a shift in topic or tone. The activated tokens often mark a boundary between two distinct sections of text, like a change in speaker, topic, or format. The feature seems to detect a specific type of textual demarcation, where the token serves as a separator or indicator of a new section or idea."
-}

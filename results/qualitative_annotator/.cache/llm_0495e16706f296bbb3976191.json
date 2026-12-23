@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects tokens that are part of a specific grammatical construction, often involving words that introduce a contrast, a question, or a specification, such as \"High\" in weather forecasts or interrogative words like \"Where\" and \"is\".\nCategory: syntactic"
-}

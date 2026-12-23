@@ -10,6 +10,7 @@ from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import RESULTS_DIR
+from figure_style import COLORS as PERT_PALETTE, LABELS as PERT_LABELS, STYLE
 
 # CLI
 
@@ -77,12 +78,7 @@ print(f"Figures dir  : {FIGURES_DIR}\n")
 
 # display helpers
 
-PERT_PALETTE = {
-    "wordHop":        "#2ca02c",   
-    "partialReverse": "#1f77b4",   
-    "localShuffle":   "#ff7f0e",   
-    "fullShuffle":    "#d62728",   
-}
+plt.rcParams.update(STYLE)
 DATASET_PALETTE = {
     "bnc_spoken": "#1f77b4",   
     "gutenberg":  "#ff7f0e",   
@@ -90,12 +86,6 @@ DATASET_PALETTE = {
 DATASET_LABELS = {
     "gutenberg":  "Gutenberg",
     "bnc_spoken": "bnc_spoken",
-}
-PERT_LABELS = {
-    "wordHop":        "Word Hop",
-    "partialReverse": "Partial Reverse",
-    "localShuffle":   "Local Shuffle",
-    "fullShuffle":    "Full Shuffle",
 }
 
 
@@ -109,6 +99,7 @@ def label_panel(ax, letter: str, title: str = "", offset: float = -0.22):
 def savefig(name: str):
     path = FIGURES_DIR / f"{name}.png"
     plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
     print(f"  Saved: {path.name}")
     if args.show:
         plt.show()
@@ -167,9 +158,8 @@ layer_agg = (
 
 n_rows, n_cols = len(DATASETS), len(PERTURBATIONS)
 fig, axes = plt.subplots(n_rows, n_cols,
-                         figsize=(4.5 * n_cols, 3.5 * n_rows),
+                         figsize=(3.25 * n_cols, 2.4 * n_rows),
                          sharey=True, sharex=True)
-fig.suptitle("Recovery and contamination rate across layers", fontsize=13)
 
 for r, ds in enumerate(DATASETS):
     for c, pt in enumerate(PERTURBATIONS):
@@ -179,16 +169,20 @@ for r, ds in enumerate(DATASETS):
                 label="Recovery rate",      color="#1f77b4")
         ax.plot(sub["layer"], sub["contamination_rate"], marker="s", linewidth=1.8,
                 label="Contamination rate", color="#ff7f0e", linestyle="--")
-        ax.set_title(f"{DATASET_LABELS.get(ds, ds)} / {PERT_LABELS.get(pt, pt)}", fontsize=10)
-        ax.set_xlabel("Layer")
-        ax.set_ylabel("Rate" if c == 0 else "")
-        ax.set_xticks(available_layers)
-        ax.set_ylim(0, 1)
+        if r == 0:
+            ax.set_title(PERT_LABELS[pt], fontsize=13)
+        if r == n_rows - 1:
+            ax.set_xlabel("Layer", fontsize=12)
+        if c == 0:
+            ax.set_ylabel(DATASET_LABELS[ds], fontsize=12)
+        ax.set_xticks(available_layers[::2])
+        ax.set_ylim(-.03, 1.03)
+        ax.tick_params(labelsize=11)
         ax.axhline(0.5, color="grey", linestyle=":", linewidth=0.8)
-        if r == 0 and c == 0:
-            ax.legend(fontsize=8, handlelength=3)
 
-plt.tight_layout()
+handles, labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, labels, ncol=2, loc="lower center", fontsize=12)
+plt.tight_layout(rect=(0, .09, 1, 1))
 savefig("recovery_contamination_by_layer")
 
 
@@ -231,8 +225,9 @@ savefig("jaccard_by_layer")
 # EXPERIMENT 3 Layer-wise dynamics
 print("Plotting Exp 3: layer-wise dynamics (1×2 grid) …")
 
+# Match the rescaled profiles. The dedicated WordHop figure below shows both samples.
 layer_agg_full = (
-    df.groupby(["layer", "dataset", "perturbation"])[
+    df.loc[~((df.perturbation == "wordHop") & df.is_passthrough)].groupby(["layer", "dataset", "perturbation"])[
         ["J_orig_imp", "J_orig_rec"]
     ]
     .mean()
@@ -241,7 +236,7 @@ layer_agg_full = (
 
 DS_LINESTYLES = {"bnc_spoken": "-", "gutenberg": "--"}
 
-fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(14, 5), sharey=True, sharex=True)
+fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(10.5, 4.0), sharey=True, sharex=True)
 fig.suptitle("")
 
 for pt in PERTURBATIONS:
@@ -270,15 +265,11 @@ for ax, ylabel, letter in [
     ax.set_ylim(0, 1)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    label_panel(ax, letter, offset=-0.16)
+    ax.set_title(f"({letter}) " + ("Perturbed" if letter == "a" else "Recovered"))
 
-handles, labels = ax_a.get_legend_handles_labels()
-fig.legend(handles, labels,
-           loc="lower center", ncol=4, fontsize=9,
-           handlelength=3, frameon=False,
-           bbox_to_anchor=(0.5, -0.01))
-
-plt.tight_layout(rect=[0, 0.10, 1, 1])
+handles = [plt.Line2D([], [], color=PERT_PALETTE[p], label=PERT_LABELS[p]) for p in PERTURBATIONS]
+fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=11)
+plt.tight_layout(rect=[0, .10, 1, 1])
 savefig("exp3_layer_dynamics")
 
 
@@ -355,7 +346,7 @@ df_viol["Perturbation"] = df_viol["perturbation"].map(PERT_LABELS)
 df_viol["Dataset"]      = df_viol["dataset"].map(DATASET_LABELS)
 dataset_order = [DATASET_LABELS[ds] for ds in DATASETS]
 
-fig, axes = plt.subplots(1, 2, figsize=(13, 5), sharey=False)
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.25), sharey=False)
 fig.suptitle("")
 
 for ax, (metric_col, metric_label, ref_line, letter) in zip(axes, VIOLIN_METRICS):
@@ -373,18 +364,14 @@ for ax, (metric_col, metric_label, ref_line, letter) in zip(axes, VIOLIN_METRICS
     ax.axhline(ref_line, color="grey", linestyle="--", linewidth=0.9)
     ax.set_ylim(-0.05, 1.05)
     ax.set_xlabel("")
-    ax.set_ylabel(metric_label, fontsize=11)
-    ax.tick_params(axis="x", labelrotation=10, labelsize=10)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    # legend only on first panel
-    if letter == "a":
-        ax.legend(title="", fontsize=9, loc="lower left")
-    else:
-        ax.get_legend().remove()
-    label_panel(ax, letter, title=metric_label, offset=-0.18)
+    ax.tick_params(axis="x", labelrotation=12, labelsize=10.5)
+    ax.set_title(f"({letter}) {metric_label}", fontsize=12)
+    ax.set_ylabel("Rate" if letter == "a" else "")
+    ax.get_legend().remove()
 
-plt.tight_layout()
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, ncol=2, loc="lower center", fontsize=11)
+plt.tight_layout(rect=(0, .1, 1, 1))
 savefig("exp2_violin")
 
 
@@ -461,7 +448,6 @@ savefig("active_feature_counts_by_layer")
 print("Plotting: sentence length vs recovery rate …")
 
 fig, axes = plt.subplots(1, len(DATASETS), figsize=(5.5 * len(DATASETS), 4.5), sharey=True)
-fig.suptitle(f"Sentence length vs recovery rate  ({layer_label})", fontsize=13)
 
 for col, ds in enumerate(DATASETS):
     ax = axes[col]
@@ -475,11 +461,11 @@ for col, ds in enumerate(DATASETS):
     ax.set_xlabel("Sentence length (words)")
     ax.set_ylabel("Recovery rate" if col == 0 else "")
     ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
-    ax.set_ylim(0, 1)
-    if col == 0:
-        ax.legend(fontsize=8, markerscale=2)
+    ax.set_ylim(-.03, 1.03)
 
-plt.tight_layout()
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, ncol=4, loc="lower center", fontsize=11, markerscale=2)
+plt.tight_layout(rect=(0, .09, 1, 1))
 savefig("sentence_length_vs_recovery")
 
 
@@ -510,12 +496,11 @@ savefig("lost_feature_distributions")
 print("Plotting: weighted vs binary recovery + contamination …")
 
 METRIC_PAIRS = [
-    ("recovery_rate",      "mag_recovery_rate",      "Binary recovery rate",      "Mag. recovery rate"),
-    ("contamination_rate", "mag_contamination_rate",  "Binary contamination rate", "Mag. contamination rate"),
+    ("recovery_rate",      "mag_recovery_rate",      "Binary recovery rate",      "Weighted recovery rate"),
+    ("contamination_rate", "mag_contamination_rate",  "Binary contamination rate", "Weighted contamination rate"),
 ]
 
 fig, axes = plt.subplots(2, len(DATASETS), figsize=(5 * len(DATASETS), 9), sharey="row")
-fig.suptitle(f"Binary vs magnitude-weighted metrics  ({layer_label})", fontsize=13)
 
 for row, (bin_col, mag_col, xlabel, ylabel) in enumerate(METRIC_PAIRS):
     for col, ds in enumerate(DATASETS):
@@ -530,16 +515,14 @@ for row, (bin_col, mag_col, xlabel, ylabel) in enumerate(METRIC_PAIRS):
         ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=0.8)
         ax.set_xlabel(xlabel, fontsize=10)
         ax.set_ylabel(ylabel if col == 0 else "", fontsize=10)
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
+        ax.set_xlim(-.025, 1.025)
+        ax.set_ylim(-.025, 1.025)
         if row == 0:
             ax.set_title(DATASET_LABELS.get(ds, ds), fontsize=11)
-        if row == 0 and col == 0:
-            ax.legend(fontsize=8, markerscale=2)
 
-plt.tight_layout()
+handles, labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, labels, ncol=4, loc="lower center", fontsize=11, markerscale=2)
+plt.tight_layout(rect=(0, .05, 1, 1))
 savefig("weighted_vs_binary_recovery")
 
 
@@ -576,7 +559,7 @@ print("Plotting appendix: WordHop passthrough analysis …")
 if "wordHop" in PERTURBATIONS:
     wh_layer = df[df["perturbation"] == "wordHop"].copy()
 
-    fig, axes = plt.subplots(1, len(DATASETS), figsize=(7 * len(DATASETS), 4.5), sharey=True)
+    fig, axes = plt.subplots(1, len(DATASETS), figsize=(5.25 * len(DATASETS), 3.7), sharey=True)
     fig.suptitle("")
 
     for col, ds in enumerate(DATASETS):
@@ -598,15 +581,12 @@ if "wordHop" in PERTURBATIONS:
 
         ax.set_xlabel("Layer", fontsize=12)
         ax.set_ylabel("Jaccard similarity" if col == 0 else "", fontsize=12)
-        ax.set_title(ds_label, fontsize=11)
+        ax.set_title(f"({'ab'[col]}) {ds_label}", fontsize=12)
         ax.set_xticks(available_layers)
         ax.set_ylim(0, 1.05)
-        ax.legend(fontsize=8, handlelength=3, loc="lower left")
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        label_panel(ax, "ab"[col], offset=-0.16)
-
-    plt.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=4, loc="lower center", fontsize=10)
+    plt.tight_layout(rect=(0, .11, 1, 1))
     savefig("appendix_wordhop_passthrough")
 
     # WordHop passthrough table: surface metrics with vs without passthrough sentences

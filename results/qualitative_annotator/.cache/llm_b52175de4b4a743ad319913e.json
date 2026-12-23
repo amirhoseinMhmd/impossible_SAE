@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a transition or a conclusion, often marked by punctuation such as periods or phrases that signal the end of a thought or a list. The tokens that activate this feature are typically found at the end of sentences or clauses, suggesting that the feature is sensitive to sentence-final positions or phrases that wrap up an idea. The activated tokens often precede a break in the text, such as a new sentence, a section, or a change in topic."
-}

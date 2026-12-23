@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects tokens that are part of a specific grammatical construction, often involving a verb or preposition, and frequently appears in quoted speech or code snippets.\nCategory: syntactic"
-}

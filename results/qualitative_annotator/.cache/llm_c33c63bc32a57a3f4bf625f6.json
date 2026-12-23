@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often prepositional phrases or verbs indicating location, direction, or action, typically in descriptive sentences. The peak-activation tokens are often near phrases describing someone's position or movement. The feature seems to capture a pattern related to spatial or physical descriptions. Category: topical"
-}

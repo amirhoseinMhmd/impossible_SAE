@@ -29,15 +29,12 @@ datasets==4.0.0
 spacy==3.8.7
 en_core_web_trf @ https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl#sha256=272a31e9d8530d1e075351d30a462d7e80e31da23574f1b274e200f3fff35bf5
 nltk==3.9.1
+sacrebleu==2.6.0
 bert-score>=0.3.13
-sentence-transformers==5.1.0
-benepar==0.2.0
-stanza==1.10.1
 
 # Qualitative AI annotation
 openai>=1.0.0
 statsmodels>=0.14.0
-google-genai>=1.0.0
 python-dotenv>=1.0.0
 
 # Utilities

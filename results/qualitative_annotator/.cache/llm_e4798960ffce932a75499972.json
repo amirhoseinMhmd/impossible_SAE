@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects adverbial or verbal tokens that intensify or modify the meaning of adjacent words or phrases, often indicating degree or possibility.\nCategory: lexical-semantic"
-}

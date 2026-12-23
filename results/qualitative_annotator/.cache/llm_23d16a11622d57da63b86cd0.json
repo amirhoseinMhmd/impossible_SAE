@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a sense of limitation, boundary, or extremity, such as \"clock\", \"out\", \"around\", \"outside\", \"last\", and \"not\". These tokens often mark a transition, a constraint, or a point of reference, and are frequently used in phrases that convey a sense of completion, exclusion, or comparison. The feature seems to detect a pattern of tokens that define or negotiate spatial, temporal, or quantitative boundaries."
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often associated with citations, references, or attributions, typically in the form of a website, organization, or author name, and are often preceded by a colon or other punctuation. The peak-activation tokens are usually part of a phrase that indicates the source of a quote, article, or information. The feature appears to be sensitive to the context in which these tokens appear, often at the end of a sentence or phrase. Category: topical"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects a colon (:) often used to introduce a continuation or related content, typically after phrases like \"READ MORE\" or \"MORE\".\nCategory: punctuation"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are often used to indicate a location, direction, or a return to a previous state, such as \"road\", \"office\", \"again\", and \"there\", suggesting a pattern related to spatial or temporal references. The feature fires on a variety of words that share a semantic property of indicating a place, direction, or a shift in state. Category: lexical-semantic"
-}

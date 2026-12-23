@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to introduce or describe a dramatic, intense, or vivid scene, and are typically found in descriptive phrases or clauses that add emphasis or create a strong image. The peak-activation tokens are often verbs, adjectives, or nouns that contribute to a sense of drama or intensity. Category: topical"
-}

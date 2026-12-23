@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a contrast, alternative, or sequence, such as \"other\", \"then\", \"second\", and \"nd\". These tokens often mark a transition or a distinction between two things, suggesting that the feature is sensitive to language that signals a shift or a comparison. The feature is activated by a variety of tokens that serve this purpose, including ordinal numbers, conjunctions, and prepositions that indicate a contrast or a sequence."
-}

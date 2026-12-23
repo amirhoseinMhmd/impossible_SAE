@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects punctuation characters, specifically periods or other sentence-ending punctuation, often used in dialogue or quoted speech.\nCategory: punctuation"
-}

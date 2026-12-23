@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate suggestion, expectation, or determination, such as \"suggest\", \"expect\", \"maybe\", and \"determined\", which are often used to express uncertainty, possibility, or inference. These words are typically used in clauses or phrases that introduce a hypothesis or a potential outcome. The feature is activated by a range of verbs and adverbs that convey a sense of tentativeness or speculation. Category: lexical-semantic"
-}

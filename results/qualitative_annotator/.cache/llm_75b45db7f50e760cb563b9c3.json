@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases related to various domains such as sports, finance, and health, often indicating a specific context or activity, with a focus on nouns or noun phrases that describe a particular field or concept. The feature seems to be activated by words that are central to the meaning of a sentence or phrase, often related to performance, economy, or competition. Category: topical"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens related to head or body movements, such as turning, looking, or lifting one's head, often in the context of social interactions or character actions. The peak-activation tokens are typically verbs or verb phrases that describe physical movements or changes in direction. The feature appears to capture a specific aspect of character behavior or nonverbal communication. Category: lexical-semantic"
-}

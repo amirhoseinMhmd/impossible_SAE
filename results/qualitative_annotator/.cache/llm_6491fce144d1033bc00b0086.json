@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects a linguistic pattern where the peak-activation token is often part of a phrase or sentence that lists or mentions multiple items, concepts, or categories, such as \"among other\", \"while alleging that\", or specific domains like \"charges\", \"measures\", or \"businesses\". The feature seems to capture a semantic relationship between the peak-activation token and the surrounding context, which often involves enumeration, accusation, or classification. Category: lexical-semantic"
-}

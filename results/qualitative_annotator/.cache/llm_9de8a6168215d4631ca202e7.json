@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words related to entertainment media, such as movie titles, anime, and Toonami, indicating a focus on topical content. The peak-activation tokens are often part of phrases discussing TV shows, movies, or other forms of media. Category: topical"
-}

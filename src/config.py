@@ -1,3 +1,5 @@
+import os
+
 N_SAMPLES  = 999
 BATCH_SIZE = 4
 
@@ -15,7 +17,6 @@ SAE_LAYERS = list(range(0, 12))
 THRESHOLD_VALUE = 0.01
 ACTIVE_MODE     = "threshold"   # "threshold" or "topk"
 TOPK            = 100
-HF_FILTER_PCT   = None
 
 DATASETS = {
     "gutenberg":  "data/1k_gutenberg.test",
@@ -35,3 +36,5 @@ MODELS = {
 RESULTS_BASE = "results"   
 # Per-run subfolder: results/N{n}_{pooling}/
 RESULTS_DIR  = f"{RESULTS_BASE}/N{N_SAMPLES}_{POOLING}"
+# Override for variant runs, e.g. RESULTS_DIR=results/N999_mean_joined (see src/join_perturbed.py)
+RESULTS_DIR  = os.environ.get("RESULTS_DIR", RESULTS_DIR)

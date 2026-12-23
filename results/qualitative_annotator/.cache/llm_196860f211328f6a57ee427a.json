@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the start of a new sentence or text fragment, often following a special token like <|endoftext|> or other non-standard text separators.\nCategory: positional"
-}

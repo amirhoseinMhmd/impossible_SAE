@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often abbreviations or acronyms, which can be seen in examples such as \"MMA\", \"UFC\", \"WHL\", \"ET\", \"DepEd\", and \"A2A R\", indicating a pattern related to shortened forms of names or phrases. Category: lexical-semantic"
-}

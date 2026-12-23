@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to introduce or signal a change in the direction of a sentence or text, such as words that precede announcements, introductions, or contrasts. The peak-activation tokens are often verbs or adverbs that indicate a shift in the narrative. The feature appears to capture a linguistic pattern related to transitions or introductions in text. Category: syntactic"
-}

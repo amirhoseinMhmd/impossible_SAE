@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a period (.) punctuation mark, as all the top-activating examples have a period as the peak-activation token, often followed by similar characters or symbols. The feature is activated by the period character itself, rather than the meaning or grammatical role of the surrounding words. The period is often used to end a sentence, but in these examples, it appears in a variety of contexts. The feature's activation is driven by the presence of this specific punctuation mark.\nCategory: punctuation"
-}

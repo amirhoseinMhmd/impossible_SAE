@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the presence of a specific token, \"<|endoftext|>\", which seems to be a delimiter or separator in the text. The activation is consistently high when this token is followed by a double angle bracketed token, often marking the end of a sentence or a transition to a new idea. The feature seems to detect this particular token sequence, regardless of the surrounding context or meaning."
-}

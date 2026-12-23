@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of commas, as the peak-activation tokens are often surrounded by commas or are commas themselves, indicating a potential role in parsing lists, clauses, or phrases. The feature is activated by a variety of tokens, including words and punctuation, but the common thread appears to be the comma. Category: punctuation"
-}

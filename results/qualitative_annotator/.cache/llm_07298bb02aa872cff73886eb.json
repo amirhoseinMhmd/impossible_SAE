@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to detect tokens that indicate the end of a clause, sentence, or thought, often marked by punctuation or transitional phrases. The triggering tokens are frequently followed by a shift in topic, tone, or narrative direction, suggesting that the feature is sensitive to textual boundaries or transitions. The activated tokens themselves are diverse, but they tend to occur at points where the text is about to introduce new information, contrast, or a change in perspective."
-}

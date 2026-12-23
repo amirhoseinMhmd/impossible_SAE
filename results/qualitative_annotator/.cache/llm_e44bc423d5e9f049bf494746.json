@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words related to concepts of limitation, restriction, or boundary, often in the context of financial, social, or political discussions, as evidenced by the presence of words like \"cutting\", \"term\", \"costs\", and \"loans\". The feature appears to fire on tokens that indicate a sense of constraint or demarcation. Category: lexical-semantic"
-}

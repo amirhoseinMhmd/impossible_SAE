@@ -12,15 +12,28 @@ __pycache__/
 env/
 venv/
 
-# Large binary result files (SAE feature vectors — too big for GitHub)
-results/**/features/**
+# Pipeline outputs (regenerate with the steps in the README)
+results/
+output/
 *.npz
 
 # Reproducibility lock file (platform-specific, not portable across OS)
 requirements_lock.txt
 
-# Auto-generated caches
-results/**/.neuronpedia_cache/
-
 # IDE / tool config
 .claude/
+.idea/
+.qodo/
+.DS_Store
+
+# Superseded results kept locally
+archive/
+
+# Paper: separate git repository
+report/
+
+# Cluster scripts and logs (local only)
+jobs/
+*.slurm
+/out_*.txt
+/err_*.txt

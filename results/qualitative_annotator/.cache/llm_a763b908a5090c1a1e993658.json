@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects nouns that are objects of verbs or prepositions, often related to actions or events, such as \"report\", \"testing\", \"vote\", or \"published\".\nCategory: lexical-semantic"
-}

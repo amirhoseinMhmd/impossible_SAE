@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate negation, contrast, or exception, often used to express a distinction or opposition, such as \"not\", \"in\", \"of\", \"a\", and \"likely\". The peak-activation tokens are typically function words or prepositions that introduce a contrasting idea or clause. Category: lexical-semantic"
-}

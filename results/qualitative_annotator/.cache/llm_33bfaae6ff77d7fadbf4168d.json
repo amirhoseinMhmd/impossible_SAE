@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a colon (:) symbol, often used to introduce a quotation, a title, or a subtitle, and is activated by the token immediately following the colon. The feature is sensitive to the context in which the colon appears, but the common thread among the examples is the presence of the colon and the word that follows it. Category: punctuation"
-}

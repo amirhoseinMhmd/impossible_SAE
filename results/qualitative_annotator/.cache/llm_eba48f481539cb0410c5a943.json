@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a specific token or sequence that appears to be related to formatting, editing, or metadata, often indicated by the presence of symbols, notes, or tags such as \"Editor's note\", \"Note\", or \"*\". The peak-activation tokens are often surrounded by or adjacent to these indicators. The feature may be sensitive to the context in which these tokens appear, which can include a variety of topics and domains. Category: artifact"
-}

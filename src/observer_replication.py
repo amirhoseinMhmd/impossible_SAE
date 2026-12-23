@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.utils import MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
 from config import RESULTS_DIR, THRESHOLD_VALUE
+from keep_mask import marker_sequences
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 MARKERS = [MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR]
@@ -72,6 +73,8 @@ def main():
     ap.add_argument("--layers", default="0,2,4")
     ap.add_argument("--n", type=int, default=500, help="sentences per condition")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--perturbations", default=None,
+                    help="comma-separated subset of perturbations to run (default: all)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     layers = [int(x) for x in args.layers.split(",")]
@@ -79,7 +82,7 @@ def main():
 
     surface = pd.read_csv(f"{RESULTS_DIR}/surface.csv")
     model = HookedTransformer.from_pretrained(args.model).to(device).eval()
-    marker_seqs = [tuple(model.tokenizer.encode(m)) for m in MARKERS]
+    marker_seqs = marker_sequences(model.tokenizer)   # bare and after-a-space forms (see keep_mask.py)
 
     rows = []
     for layer in layers:
@@ -88,6 +91,8 @@ def main():
         sae = (result[0] if isinstance(result, tuple) else result).to(device)
 
         for (ds, pert), g in surface.groupby(["dataset", "perturbation"]):
+            if args.perturbations and pert not in args.perturbations.split(","):
+                continue
             g = g.sample(min(args.n, len(g)), random_state=args.seed)
             for _, r in g.iterrows():
                 O = feature_set(model, sae, hook, r["original"], marker_seqs)

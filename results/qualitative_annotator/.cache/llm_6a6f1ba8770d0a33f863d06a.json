@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects prepositions or words that function similarly in various contexts, often indicating location, direction, or other relational concepts.\nCategory: lexical-semantic"
-}

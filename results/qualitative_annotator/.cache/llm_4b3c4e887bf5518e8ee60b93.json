@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects sentence-final periods, often preceding a dialogue tag or another sentence that continues the narrative, typically in the context of written dialogue.\nCategory: punctuation"
-}

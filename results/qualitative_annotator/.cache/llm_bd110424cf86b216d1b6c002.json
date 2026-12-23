@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a comma (,) in the text, often used to separate clauses, items in a list, or to set off nonessential phrases. The peak-activation token is usually a comma, indicating that the feature is sensitive to this specific punctuation mark. The feature is activated by commas in various contexts, including after proper nouns, in lists, and in clauses. \nCategory: punctuation"
-}

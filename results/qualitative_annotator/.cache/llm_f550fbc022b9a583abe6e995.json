@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a lack, absence, or negation of something, often in the context of financial, social, or political aspects. The activated tokens are often prepositions, conjunctions, or phrases that imply a contrast, limitation, or exception, such as \"less\", \"not\", \"without\", or \"as well\". The feature seems to detect a pattern of expressing a subtraction, exclusion, or insufficiency in various domains."
-}

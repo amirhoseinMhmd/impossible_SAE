@@ -11,7 +11,7 @@ sys.path.insert(0, str(_root))
 
 from config import RESULTS_DIR
 from sae_features import load_observer, load_sae, hook_for_layer, pool_features, _build_keep_mask
-from utils.reverse import partial_reverse
+from utils.reverse import partial_reverse_joined as partial_reverse  # observer view (src/join_perturbed.py)
 from utils.utils import MARKER_REV
 
 LAYERS       = [0, 6, 11]

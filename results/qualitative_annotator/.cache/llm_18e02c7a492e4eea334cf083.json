@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of punctuation characters, particularly the period (. ) and semicolon (; ), which are often used to separate clauses, items in a list, or indicate the end of a sentence. The peak-activation tokens are mostly punctuation characters, suggesting that the feature is sensitive to these symbols. The feature may be involved in parsing or understanding the structure of text. \nCategory: punctuation"
-}

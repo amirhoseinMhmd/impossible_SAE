@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to express surprise, confusion, or strong emotions, and are typically marked by punctuation such as exclamation marks or question marks, but the key activating token is a word that follows such punctuation. The feature seems to fire on words that come after a pause or a shift in tone, often indicating a change in the direction of the sentence or a strong emotional response. Category: syntactic"
-}

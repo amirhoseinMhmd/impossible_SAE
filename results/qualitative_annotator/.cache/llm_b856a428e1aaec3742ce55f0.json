@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects dialogue or quoted speech attribution, often firing on the colon (:) character that follows a speaker's name or identifier.\nCategory: punctuation"
-}

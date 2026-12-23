@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects phrases that indicate a strong or emphatic statement, often with a sense of finality or conclusion, typically preceded by a period or other sentence-final punctuation.\nCategory: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to detect the presence of a specific format or structure, particularly the introduction or transition to a speaker or host in a conversational or interview setting. The triggering tokens are often names, such as \"AMY GOODMAN\" or \"STEVE INSKEEP\", which seem to indicate a shift in speaker or a new segment. The feature is activated by these names when they are followed by a colon or used in a context that signals a change in speaker or topic."
-}

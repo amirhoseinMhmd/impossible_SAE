@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to detect a transition or separation between different types of content, often marked by a colon (:), which is consistently the token that triggers the activation. The examples show a pattern of this token being used to introduce a new piece of information, a title, a name, or a specification, indicating a shift in the text. The feature seems to be sensitive to this specific token and its role in dividing or connecting different elements within the text."
-}

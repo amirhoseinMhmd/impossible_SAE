@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often followed by a comma and appear to be part of a list or sequence of items, phrases, or names, suggesting a pattern related to enumeration or separation of entities. The peak-activation tokens are typically nouns, proper nouns, or phrases that are listed or separated by commas. Category: lexical-semantic"
-}

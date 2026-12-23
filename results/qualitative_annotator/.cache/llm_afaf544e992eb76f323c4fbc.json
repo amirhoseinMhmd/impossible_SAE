@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in dialogue or to indicate a pause or transition in speech, such as when a character is about to say something or is interrupted, and the peak-activation tokens are typically punctuation marks or words that precede or follow them. The feature is activated by a variety of phrases and sentences that involve conversation or speech. Category: punctuation"
-}

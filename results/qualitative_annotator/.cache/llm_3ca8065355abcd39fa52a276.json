@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often related to nouns, particularly those that refer to concepts, objects, or entities with distinct meanings. The activated tokens tend to be words that are complete or nearly complete, with the angle brackets often enclosing a suffix or the final part of a word. The feature seems to respond to a wide range of words from different domains, including proper nouns, common nouns, and words related to various fields such as entertainment, geography, and medicine."
-}
