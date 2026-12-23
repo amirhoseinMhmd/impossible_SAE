@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by definite articles, pronouns, and other tokens that refer to specific, previously mentioned entities or concepts. The activated tokens are often function words, such as \"the\", \"this\", and \"it\", which serve to clarify or specify the noun or idea being discussed. The feature seems to detect instances where the text is referencing or pointing to something particular, whether an object, event, or situation."
-}

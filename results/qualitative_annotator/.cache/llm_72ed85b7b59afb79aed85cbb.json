@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often related to concepts of limitation, restriction, or high-risk activities, and are typically nouns or noun phrases that convey a sense of constraint or danger. The peak-activation tokens are often words that imply a sense of warning or caution. Category: topical"
-}

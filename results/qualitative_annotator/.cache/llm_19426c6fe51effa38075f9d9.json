@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often prepositional phrases or phrases indicating location or direction, typically involving words that describe physical positioning or movement. The peak-activation tokens are often prepositions or words that indicate spatial relationships. Category: syntactic"
-}

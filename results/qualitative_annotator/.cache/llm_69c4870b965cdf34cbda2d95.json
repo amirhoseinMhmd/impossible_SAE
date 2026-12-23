@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that indicate addition, expansion, or continuation, often marked by words like \"more\" or \"trend\", which suggest an increase or growth in some context. The feature appears to fire on words that imply a sense of extension or augmentation. Category: lexical-semantic"
-}

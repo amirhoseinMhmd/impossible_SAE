@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often related to concepts of limitation, restriction, or boundary, such as costs, numbers, or territories, and are typically preceded by prepositions or used in phrases that indicate a threshold or a limit. The peak-activation tokens are often nouns or noun phrases that denote a specific quantity or extent. Category: lexical-semantic"
-}

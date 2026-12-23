@@ -367,7 +367,12 @@ def selfcheck(args):
         hf_f = sae.encode(center(hf_resid))
     print("TL vs HF-centred feature max-abs diff:", (tl_f - hf_f).abs().max().item(),
           "| uncentred diff:", (tl_f - sae.encode(hf_resid)).abs().max().item())
-    surface = pd.read_csv(f"{RESULTS_DIR}/surface.csv").head(20)
+    # The transfer check in Appendix A uses the first 20 bnc_spoken originals, irrespective of corpus order.
+    surface = pd.read_csv(f"{RESULTS_DIR}/surface.csv")
+    surface = surface.loc[surface["dataset"] == "bnc_spoken"].head(20)
+    if len(surface) != 20:
+        raise ValueError("The SAE transfer check requires 20 bnc_spoken sentences.")
+    print(f"SAE transfer check: {len(surface)} bnc_spoken sentences")
     for ds, pert in [("gutenberg", "fullShuffle"), ("bnc_spoken", "localShuffle")]:
         try:
             tok2, m2 = load_recovery(ds, pert)

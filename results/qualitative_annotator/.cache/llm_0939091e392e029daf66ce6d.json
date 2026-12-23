@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases related to leisure activities, social interactions, and everyday life, often in informal settings, as evidenced by the presence of words like \"chat\", \"smoke\", \"party\", and \"fun\". The feature appears to capture a topical domain related to casual social interactions and recreational activities. Category: topical"
-}

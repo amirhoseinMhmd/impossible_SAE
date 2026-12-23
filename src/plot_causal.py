@@ -1,7 +1,7 @@
 """Figure for Experiment 5: dose-response of the `both` intervention (re-add Lost +
 remove Noise) vs a norm-matched random direction, per layer and perturbation.
 
-Usage:  python src/plot_causal.py [--csv results/N999_mean/causal_patching_v21.csv]
+Usage:  python src/plot_causal.py --csv results/N999_mean_joined/causal_patching_v21_merged.csv
 """
 import argparse
 import sys
@@ -13,15 +13,13 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import RESULTS_DIR
+from figure_style import COLORS as PERT_PALETTE, LABELS as PERT_LABELS, STYLE
 
-PERT_PALETTE = {"wordHop": "#2ca02c", "partialReverse": "#1f77b4",
-                "localShuffle": "#ff7f0e", "fullShuffle": "#d62728"}
-PERT_LABELS = {"wordHop": "Word Hop", "partialReverse": "Partial Reverse",
-               "localShuffle": "Local Shuffle", "fullShuffle": "Full Shuffle"}
+plt.rcParams.update(STYLE)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--csv", default=f"{RESULTS_DIR}/causal_patching_v21.csv")
-ap.add_argument("--out", default="report/exp5_dose_response.png")
+ap.add_argument("--out", default="report/figures/exp5_dose_response.png")
 args = ap.parse_args()
 
 df = pd.read_csv(args.csv)
@@ -41,7 +39,7 @@ def med_ci(x, n=2000, seed=0):
     return np.median(x), *np.percentile(m, [2.5, 97.5])
 
 
-fig, axes = plt.subplots(1, 3, figsize=(14, 4.2), sharey=True)
+fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.65), sharey=True)
 for ax, layer in zip(axes, [3, 6, 9]):
     for pt, color in PERT_PALETTE.items():
         sub = w.xs((pt, layer), level=("perturbation", "layer"))
@@ -55,14 +53,12 @@ for ax, layer in zip(axes, [3, 6, 9]):
     ax.set_xscale("log", base=2)
     ax.set_xticks(alphas)
     ax.set_xticklabels([f"{a:g}" for a in alphas])
-    ax.set_xlabel(r"steering scale $\alpha$")
+    ax.set_xlabel(r"Steering scale $\alpha$")
     ax.set_title(f"Layer {layer}")
-axes[0].set_ylabel("median restoration of observer state")
-axes[0].legend(fontsize=8, loc="lower left")
-handles = [plt.Line2D([], [], color="k", linestyle="-", marker="o", markersize=3.5),
-           plt.Line2D([], [], color="k", linestyle="--", marker="s", markersize=3.5)]
-axes[1].legend(handles, ["SAE feature delta (Both)", "random direction, same norm"],
-               fontsize=8, loc="lower left")
-plt.tight_layout()
+axes[0].set_ylabel("Median state restoration")
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, fontsize=10, ncol=4, loc="lower center")
+plt.tight_layout(rect=(0, .1, 1, 1))
 plt.savefig(args.out, dpi=200, bbox_inches="tight")
+plt.savefig(Path(args.out).with_suffix(".pdf"), bbox_inches="tight")
 print("saved", args.out)

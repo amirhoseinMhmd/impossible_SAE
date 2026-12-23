@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that often indicate the end or completion of a thought, idea, or statement, such as \"math\", \"alone\", \"period\", and \"process\", which suggest a sense of finality or conclusion. The feature also fires on words that describe a concept or entity in a specific context, like \"farming\", \"forms\", and \"area\". Category: lexical-semantic"
-}

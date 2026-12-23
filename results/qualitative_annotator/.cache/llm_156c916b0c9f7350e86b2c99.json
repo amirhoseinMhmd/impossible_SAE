@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a transition or movement from one location to another, often marked by actions such as walking, exiting, or approaching a door. The activated tokens are frequently prepositions or verbs that signify a change in physical position or a shift in scene. The common thread across examples is the notion of something or someone moving out of or into a space, often accompanied by a door or a threshold."
-}

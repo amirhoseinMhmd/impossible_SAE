@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that convey a sense of interest, curiosity, or attention-grabbing, often related to abstract concepts or ideas, as evidenced by peak activations on words like \"intrigued\", \"dreams\", \"alert\", and \"story\". The feature appears to fire on words that have a strong semantic meaning related to engagement or fascination. Category: lexical-semantic"
-}

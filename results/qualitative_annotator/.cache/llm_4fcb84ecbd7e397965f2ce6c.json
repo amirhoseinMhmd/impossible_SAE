@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a request, ask, or instruction for someone to take a specific action or assume responsibility. The activated tokens often involve verbs such as \"take\", \"ask\", \"tell\", or phrases that imply a directive or invitation, suggesting a pattern of interaction or communication where one person is being asked or told to do something. The feature seems to detect a shift in agency or a call to action, where someone is being directed to perform a task or intervene in a situation."
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a quantity, provision, or gathering of something, often marked by words or phrases that introduce a numerical value, a collection, or an event. The activated tokens are often prepositions, verbs, or conjunctions that precede or follow a noun or a numerical value, suggesting a relationship between entities or a presentation of information. The common thread across examples is the introduction or highlighting of a specific amount, collection, or assembly of things, which seems to be the core pattern that this feature detects."
-}

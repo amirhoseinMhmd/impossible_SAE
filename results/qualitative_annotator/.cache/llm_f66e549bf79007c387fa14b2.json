@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to indicate a request, instruction, or command, typically in the form of a verb or action word, and are frequently followed by a quote or a specific action. The peak-activation tokens are often verbs or actions that initiate a conversation, request, or command. The feature seems to capture a linguistic pattern related to dialogue, instructions, or interactions. Category: syntactic"
-}

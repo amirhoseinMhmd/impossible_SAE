@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to indicate the founding or establishment of an organization, event, or concept, typically marked by phrases such as \"founded in\" or \"launched in\", and also appears to be activated by tokens in similar contexts, such as announcements or introductions of new entities. The feature seems to be sensitive to words and phrases that signal the beginning or introduction of something. Category: topical"
-}

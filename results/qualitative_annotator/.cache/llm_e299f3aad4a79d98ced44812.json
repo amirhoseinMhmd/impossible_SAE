@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are often used to introduce or specify a particular concept, idea, or entity, often in a descriptive or explanatory context, and tend to appear in phrases that provide additional information or clarification. The peak-activation tokens are often nouns, adjectives, or phrases that provide more details about a topic. The feature seems to capture a linguistic pattern related to the introduction of specific concepts or ideas. Category: topical"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to indicate the end of a clause or phrase, or to introduce a contrasting idea, and are typically preceded by a comma or other punctuation. The peak-activation tokens are often function words or phrases that serve to connect or contrast ideas. The feature appears to be sensitive to the grammatical role of the token, particularly in relation to clause boundaries. Category: syntactic"
-}

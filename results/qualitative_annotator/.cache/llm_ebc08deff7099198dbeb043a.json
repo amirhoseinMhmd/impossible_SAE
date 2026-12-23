@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to express surprise, confusion, or strong emotions, and are typically marked by punctuation such as exclamation marks or question marks, but the key activating token is a word that precedes or follows such punctuation. The feature is activated by a variety of words in different contexts, but they often indicate a shift or a strong reaction in the sentence. Category: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects linguistic patterns related to dialogue, particularly phrases or sentences that indicate a change in conversation, apology, or a shift in tone, often accompanied by punctuation marks such as periods. The peak-activation tokens are typically found in sentences that express hesitation, regret, or a transition in thought. The feature seems to capture a semantic aspect of language related to communication and interaction. Category: topical"
-}

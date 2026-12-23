@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a shift or transition in the text, often marking the end of a sentence, clause, or thought. The activated tokens are typically punctuation marks, such as periods, exclamation points, or question marks, that signal a pause or a change in direction. The feature seems to detect these transitional points, where the text moves from one idea to another or from a statement to a question or exclamation."
-}

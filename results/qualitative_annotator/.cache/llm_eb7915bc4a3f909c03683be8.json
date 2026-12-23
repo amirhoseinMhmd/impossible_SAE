@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases that are often used to describe a dramatic or intense situation, such as cliffs, murder, or combat, and may be related to vivid or descriptive language. The peak-activation tokens are often nouns or verbs that evoke strong imagery. The feature may be capturing a sense of drama or tension in the text. Category: topical"
-}

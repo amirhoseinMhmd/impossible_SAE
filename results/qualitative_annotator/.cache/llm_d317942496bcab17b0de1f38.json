@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects proper nouns, specifically names of people, likely capturing a mix of historical figures, public personalities, and notable individuals across various domains.\nCategory: lexical-semantic"
-}

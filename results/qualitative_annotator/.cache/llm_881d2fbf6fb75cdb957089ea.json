@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the presence of a specific pattern, where a colon (:) is followed by a name, often in a format resembling \"LAST NAME<<:>>\". The token that activates the feature is typically the colon or the name immediately after it. The pattern suggests that the feature is detecting a transition or introduction of a speaker or host in a dialogue or interview setting."
-}

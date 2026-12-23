@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases related to political, economic, or social topics, often indicating a change, impact, or consequence, such as cuts, programs, or effects on states or countries. The peak-activation tokens are often nouns or noun phrases that represent entities or concepts in these domains. Category: topical"
-}

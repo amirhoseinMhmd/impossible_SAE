@@ -8,7 +8,7 @@ Writes:  results/qualitative_annotator/qualitative_categories.png
 
 Usage (from repo root):
     python src/qualitative/stage4_plot.py
-    python src/qualitative/stage4_plot.py --set LOST
+    python src/qualitative/stage4_plot.py --candidates results/N999_mean/exp4_candidates.csv
     python src/qualitative/stage4_plot.py --set RECOVERED
 """
 
@@ -18,13 +18,13 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
-import pandas as pd
 
-_HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent.parent
+if __package__:
+    from .config import OUTPUT_DIR, load_annotations
+else:
+    from config import OUTPUT_DIR, load_annotations
 
-ANNOT      = _ROOT / "data" / "human_annotations.csv"
-OUTPUT_DIR = _ROOT / "results" / "qualitative_annotator"
+plt.rcParams.update({"font.family": "serif", "pdf.fonttype": 42})
 
 CANONICAL = ["Syntactic", "Positional", "Punctuation", "Topical", "Lexical-semantic", "Artifact"]
 NORMALIZE  = {c.lower(): c for c in CANONICAL}
@@ -32,19 +32,16 @@ NORMALIZE  = {c.lower(): c for c in CANONICAL}
 GROUPS      = ["early", "middle", "late"]
 GROUP_SHORT = ["Early", "Middle", "Late"]
 
-PERT_LABELS = {
-    "fullShuffle":    "Full Shuffle",
-    "localShuffle":   "Local Shuffle",
-    "partialReverse": "Partial Reverse",
-}
+PERT_LABELS = {"partialReverse": "PartialReverse", "localShuffle": "LocalShuffle",
+               "fullShuffle": "FullShuffle"}
 
 DATASET_LABELS = {"bnc_spoken": "bnc_spoken", "gutenberg": "Gutenberg"}
 
 CAT_COLORS = {
     "Syntactic":        "#4878d0",
-    "Positional":       "#ee854a",
-    "Punctuation":      "#6acc65",
-    "Topical":          "#d65f5f",
+    "Positional":       "#c75d28",
+    "Punctuation":      "#348652",
+    "Topical":          "#bc4654",
     "Lexical-semantic": "#956cb4",
     "Artifact":         "#8c613c",
 }
@@ -57,22 +54,9 @@ def _proportions(sub, g):
              for cat in CANONICAL}, total)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default="LOST", choices=["LOST", "RECOVERED", "both"])
-    args = parser.parse_args()
-
-    df = pd.read_csv(ANNOT)
-    df["category"] = df["category"].str.lower().str.strip().map(NORMALIZE).fillna("Artifact")
-    if "split" in df.columns:
-        df = df[df["split"] == "test"]
-    if args.set != "both":
-        df = df[df["set"] == args.set]
-    if df.empty:
-        raise SystemExit("No rows after filtering.")
-
+def main(df, output_dir):
     datasets      = sorted(df["dataset"].unique())
-    perturbations = sorted(df["perturbation"].unique())
+    perturbations = [p for p in PERT_LABELS if p in df.perturbation.values]
     n_ds   = len(datasets)
     n_pert = len(perturbations)
 
@@ -90,6 +74,13 @@ def main():
             sub = df[(df["dataset"] == ds) & (df["perturbation"] == pert)]
 
             bottoms = np.zeros(len(GROUPS))
+            if ri == 0:
+                ax.set_title(PERT_LABELS[pert], fontsize=13, pad=6)
+            if sub.empty:
+                ax.set_axis_off()
+                ax.text(.5, .5, "No qualifying features", transform=ax.transAxes,
+                        ha="center", va="center", fontsize=12, color="#555555")
+                continue
             x_labels = []
             for gi, g in enumerate(GROUPS):
                 _, n = _proportions(sub, g)
@@ -106,7 +97,7 @@ def main():
                 for xi, (h, b) in enumerate(zip(heights, bottoms)):
                     if h >= 0.07:
                         ax.text(xi, b + h / 2, f"{h:.0%}",
-                                ha="center", va="center", fontsize=9,
+                                ha="center", va="center", fontsize=10,
                                 color="white", fontweight="bold")
                 bottoms += heights
 
@@ -117,10 +108,7 @@ def main():
             ax.tick_params(axis="y", labelsize=10)
             ax.spines[["top", "right"]].set_visible(False)
 
-            # column titles (perturbation) on top row only
-            if ri == 0:
-                ax.set_title(PERT_LABELS.get(pert, pert), fontsize=13, pad=6)
-            # row labels (dataset) on left column only
+            # Row labels on the first column only.
             if ci == 0:
                 ax.set_ylabel(DATASET_LABELS.get(ds, ds), fontsize=12)
 
@@ -129,33 +117,19 @@ def main():
     fig.legend(handles=handles, loc="lower center", ncol=len(CANONICAL),
                fontsize=11, bbox_to_anchor=(0.5, -0.04), frameon=False)
 
-    fig.suptitle(f"SAE feature category proportions ({args.set})", fontsize=13, y=1.02)
     plt.tight_layout()
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUTPUT_DIR / "qualitative_categories.png"
+    out = output_dir / "qualitative_categories.png"
     fig.savefig(out, bbox_inches="tight", dpi=150)
+    fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight")
     print(f"Saved: {out}")
 
 
-def main_punctuation():
+def main_punctuation(df, output_dir):
     """Binary Punctuation vs Non-punctuation version of the category chart."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default="LOST", choices=["LOST", "RECOVERED", "both"])
-    args = parser.parse_args()
-
-    df = pd.read_csv(ANNOT)
-    df["category"] = df["category"].str.lower().str.strip().map(NORMALIZE).fillna("Artifact")
-    if "split" in df.columns:
-        df = df[df["split"] == "test"]
-    if args.set != "both":
-        df = df[df["set"] == args.set]
-    if df.empty:
-        raise SystemExit("No rows after filtering.")
-
     df["binary"] = df["category"].apply(lambda c: "Punctuation" if c == "Punctuation" else "Non-punctuation")
 
     datasets      = sorted(df["dataset"].unique())
-    perturbations = sorted(df["perturbation"].unique())
+    perturbations = [p for p in PERT_LABELS if p in df.perturbation.values]
     n_ds   = len(datasets)
     n_pert = len(perturbations)
 
@@ -212,14 +186,26 @@ def main_punctuation():
     fig.legend(handles=handles, loc="lower center", ncol=2,
                fontsize=11, bbox_to_anchor=(0.5, -0.04), frameon=False)
 
-    fig.suptitle(f"SAE feature category proportions — Punctuation ({args.set})", fontsize=13, y=1.02)
     plt.tight_layout()
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUTPUT_DIR / "qualitative_punctuation.png"
+    out = output_dir / "qualitative_punctuation.png"
     fig.savefig(out, bbox_inches="tight", dpi=150)
     print(f"Saved: {out}")
 
 
 if __name__ == "__main__":
-    main()
-    main_punctuation()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--set", default="LOST", choices=["LOST", "RECOVERED", "both"])
+    parser.add_argument("--candidates", type=Path, help="Restrict annotations to this feature selection")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    args = parser.parse_args()
+    df = load_annotations(args.candidates, split="test")
+    if args.set != "both":
+        df = df[df["set"] == args.set].copy()
+    if df.empty:
+        raise SystemExit("No rows after filtering.")
+    df["category"] = df["category"].map(NORMALIZE)
+    if df["category"].isna().any():
+        raise ValueError("Unknown feature category")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    main(df, args.output_dir)
+    main_punctuation(df, args.output_dir)

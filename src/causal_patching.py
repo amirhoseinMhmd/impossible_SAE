@@ -61,7 +61,7 @@ from sae_features import load_observer, load_sae, hook_for_layer, _build_keep_ma
 from config import RESULTS_DIR, THRESHOLD_VALUE
 
 FINAL_HOOK = "blocks.11.hook_resid_post"
-DEFAULT_OUT = f"{RESULTS_DIR}/causal_patching_v2.csv"
+DEFAULT_OUT = f"{RESULTS_DIR}/causal_patching_v21.csv"
 
 
 @torch.no_grad()

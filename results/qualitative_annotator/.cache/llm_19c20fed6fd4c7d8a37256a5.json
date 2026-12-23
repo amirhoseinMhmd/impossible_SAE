@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects sentence-final punctuation, specifically periods.\nCategory: punctuation"
-}

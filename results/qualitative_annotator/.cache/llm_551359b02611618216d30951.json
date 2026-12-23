@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are related to the direction or movement of a person's head or body, often indicating a shift in attention or action. The peak-activation tokens are typically verbs or nouns that describe physical movement or orientation. The feature appears to capture a specific aspect of human behavior or interaction. Category: topical"
-}

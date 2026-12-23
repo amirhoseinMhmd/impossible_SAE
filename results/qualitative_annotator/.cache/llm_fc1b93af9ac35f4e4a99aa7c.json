@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects commas and verbs that often follow a clause or phrase, typically connecting it to the next part of the sentence. The tokens that activate it most strongly are often conjunctions, verbs, or commas that serve to link or contrast ideas. \nCategory: syntactic"
-}

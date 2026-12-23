@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects tokens that indicate a transition, conclusion, or emphasis, often at the end of a sentence or clause, and frequently followed by a period or other sentence-final punctuation.\nCategory: lexical-semantic"
-}

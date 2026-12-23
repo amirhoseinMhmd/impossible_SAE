@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects short, often abbreviated or flag-like tokens, frequently appearing in command-line or technical contexts, typically preceded by a hyphen.\nCategory: lexical-semantic"
-}

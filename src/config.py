@@ -17,7 +17,6 @@ SAE_LAYERS = list(range(0, 12))
 THRESHOLD_VALUE = 0.01
 ACTIVE_MODE     = "threshold"   # "threshold" or "topk"
 TOPK            = 100
-HF_FILTER_PCT   = None
 
 DATASETS = {
     "gutenberg":  "data/1k_gutenberg.test",

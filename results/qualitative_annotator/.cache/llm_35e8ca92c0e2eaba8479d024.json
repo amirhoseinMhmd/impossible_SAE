@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects sentences or clauses ending with a period, often indicating the conclusion of a statement or action before another action or dialogue occurs.\nCategory: punctuation"
-}

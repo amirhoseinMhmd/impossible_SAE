@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a conjunction, specifically the word \"and\", often used to connect words, phrases, or clauses. The peak-activation tokens are mostly the word \"and\" in various contexts, indicating its importance in triggering this feature. The feature seems to be sensitive to the grammatical role of the word \"and\" in connecting elements. Category: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often punctuation or special characters, but the peak-activation tokens are mostly words or parts of words that appear to be fragments or mixed with non-standard characters, indicating no clear linguistic pattern. The feature seems to be activated by a mix of different types of tokens, including words, punctuation, and special characters, with no obvious shared property. The presence of <|endoftext|> and other special tokens in the examples also suggests that the feature may be sensitive to artifacts of the text processing pipeline. Category: artifact"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often associated with quotation marks, greater-than symbols, or other types of brackets or delimiters. The activated tokens frequently occur at the boundary of a quoted string or a formatted text segment, such as a URL, code snippet, or product description. The feature seems to respond to the presence of these boundary tokens, which often indicate a shift in context or formatting within the text."
-}

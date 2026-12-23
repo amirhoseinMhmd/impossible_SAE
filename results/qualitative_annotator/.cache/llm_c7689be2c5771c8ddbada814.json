@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in phrases or clauses that indicate a relationship, condition, or contrast, typically involving a comma-separated list or a subordinate clause. The peak-activation tokens are often conjunctions or prepositions that introduce a dependent clause or a phrase that provides additional information. The feature appears to be sensitive to the grammatical structure of the sentence, particularly the use of commas to separate clauses or phrases. Category: syntactic"
-}

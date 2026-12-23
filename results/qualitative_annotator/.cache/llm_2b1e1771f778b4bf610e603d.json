@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases that express negation, contradiction, or opposition, often indicating a turn or shift in the direction of the sentence or text. The peak-activation tokens are typically words or phrases that signal a contrast or a challenge to a previous statement. The feature appears to capture a linguistic pattern related to the expression of disagreement or alternative perspectives. Category: lexical-semantic"
-}

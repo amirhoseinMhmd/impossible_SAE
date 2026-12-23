@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature appears to detect a specific token or character, possibly a subword fragment or special token, as the peak-activation token is consistently <<Ċ>>, which seems to be a non-linguistic or artifact token. The feature is activated by a variety of texts with no clear linguistic pattern. Category: artifact"
-}

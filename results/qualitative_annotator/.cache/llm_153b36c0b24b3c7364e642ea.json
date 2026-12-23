@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects quotation marks, as all peak-activation tokens are wrapped in <<double angle brackets>> and are immediately preceded or followed by a quotation mark. The feature is activated by the presence of quoted text, indicating a potential change in speaker or context. The examples suggest that the feature is sensitive to the boundaries of quoted text. The feature's activation is driven by the quotation mark itself, rather than the content or meaning of the quoted text. \nCategory: punctuation"
-}

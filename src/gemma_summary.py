@@ -124,33 +124,13 @@ def depf1(m):
 
 
 def figure(lay):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    colors = dict(zip(PERT, ["#4C72B0", "#DD8452", "#55A868", "#C44E52"]))
-    fig, axes = plt.subplots(2, 2, figsize=(10, 6.5), sharex=True, sharey=True)
-    for c, (dname, title) in enumerate([("bnc_spoken", "bnc_spoken"), ("gutenberg", "Gutenberg")]):
-        s = lay[lay.dataset == dname]
-        for r, (col, lab) in enumerate([("J_OI_resc", "Perturbed"), ("J_OR_resc", "Recovered")]):
-            ax = axes[r, c]
-            for p in PERT:
-                q = s[s.perturbation == p]
-                ax.plot(q.layer, q[col], marker="o", ms=3, color=colors[p], label=p)
-            sw = s.groupby("layer").J_OS_resc.mean()
-            ax.plot(sw.index, sw.values, "k--", label="one swap")
-            ax.set_title(f"{title}: {lab}")
-            ax.set_ylim(-0.05, 1.02)
-            ax.grid(alpha=0.3)
-            if r == 1:
-                ax.set_xlabel("layer (Gemma-2-2B, resid_post)")
-            if c == 0:
-                ax.set_ylabel("rescaled J(O, .)")
-    axes[0, 0].legend(fontsize=8)
-    fig.tight_layout()
+    from plot_rescaled import plot_overlap
+    overlap = lay.set_index(KEYS + ["layer"]).sort_index().rename(
+        columns={"J_OI_resc": "J_orig_imp_resc", "J_OR_resc": "J_orig_rec_resc"})
+    swap = lay.groupby(["dataset", "layer"]).J_OS_resc.mean()
     out = RESULTS / "figures" / "gemma_rescaled.png"
     out.parent.mkdir(exist_ok=True)
-    fig.savefig(out, dpi=200)
-    print("figure ->", out)
+    plot_overlap(overlap, swap, out)
 
 
 def main():

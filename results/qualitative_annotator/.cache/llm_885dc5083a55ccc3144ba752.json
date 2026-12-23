@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by references to the United States, often abbreviated as \"U.S.\" or indicated by phrases that imply the country, such as \"U<<.>>S.\". The activation is strongest when the token is part of a phrase that includes the country's name or abbreviation, suggesting that the feature is sensitive to mentions of the United States in various contexts. The feature's activation across different examples suggests it is detecting a specific pattern related to the representation of the United States in text."
-}

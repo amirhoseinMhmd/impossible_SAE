@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the character 't' following the string '(h/' in a URL or citation, often associated with online news sources or blogs.\nCategory: artifact"
-}

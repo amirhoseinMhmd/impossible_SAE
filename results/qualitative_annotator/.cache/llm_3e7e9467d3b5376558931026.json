@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the linguistic pattern of definite articles and demonstrative pronouns, such as \"this\", \"the\", and \"it\", which are often used to refer to specific nouns or events in a sentence. The feature is activated by these words regardless of their position in the sentence, suggesting a focus on their semantic role rather than their grammatical function. The feature is also activated by words like \"single\" and \"current\", which may indicate a specific or particular instance of something. Category: lexical-semantic"
-}

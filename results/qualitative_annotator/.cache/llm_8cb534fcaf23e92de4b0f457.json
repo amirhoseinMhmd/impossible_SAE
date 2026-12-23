@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often preceded by descriptive phrases or clauses and followed by a change in scene, action, or topic. The activated tokens seem to mark a transition or a shift in the narrative, such as moving from one location to another, introducing a new character or activity, or changing the focus of the story. The common thread among these examples is the presence of a token that signals a break or a new development in the text."
-}

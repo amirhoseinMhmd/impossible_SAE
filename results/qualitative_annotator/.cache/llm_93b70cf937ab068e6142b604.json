@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a colon (:), as all peak-activation tokens are immediately before or after a colon, indicating a strong association with this punctuation mark. The feature fires on a variety of tokens, but the common thread is their proximity to a colon. Category: punctuation"
-}

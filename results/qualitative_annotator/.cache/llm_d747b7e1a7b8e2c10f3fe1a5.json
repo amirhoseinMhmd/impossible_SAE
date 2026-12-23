@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects words that indicate temporal or sequential relationships, such as \"now\", \"yet\", \"lately\", or \"most\", often used to convey timing or order.\nCategory: lexical-semantic"
-}

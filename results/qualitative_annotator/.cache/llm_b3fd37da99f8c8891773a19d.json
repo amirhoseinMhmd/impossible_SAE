@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a colon (:) punctuation mark, often used to introduce a quotation, a list, or an explanation, as seen in the provided examples where the peak-activation token is frequently preceded or followed by a colon. The feature is activated by the colon's presence, regardless of the surrounding context or meaning. Category: punctuation"
-}

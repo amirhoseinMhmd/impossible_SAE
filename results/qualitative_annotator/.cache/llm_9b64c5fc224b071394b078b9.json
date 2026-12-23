@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a shift in attention, interaction, or emotional tone between characters in a scene, often marked by physical proximity, gaze, or subtle changes in expression. The activating tokens frequently involve prepositions, pronouns, or verbs that suggest movement, direction, or social interaction, such as looking, passing, or touching. The common thread among these examples is a sense of interpersonal awareness or tension, where the focus is on how characters perceive and respond to each other."
-}

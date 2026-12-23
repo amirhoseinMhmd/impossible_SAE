@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by numerical values, often embedded within text that discusses sports, scores, or rankings. The activating tokens are typically numbers, such as scores, statistics, or game results, and are often part of a larger phrase or sentence that provides context for the numerical value. The feature seems to detect the presence of these numerical values in a specific structural context, such as in phrases like \"X-Y\" or \"X vs. Y\", where X and Y are numbers."
-}

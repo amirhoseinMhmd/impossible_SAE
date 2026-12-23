@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate suggestion, implication, or introduction of a concept, such as \"suggesting\", \"suggest\", \"expect\", \"maybe\", and \"assume\". These tokens often mark a shift in the text, introducing a new idea, possibility, or perspective. The feature seems to detect verbs or phrases that signal a connection or relationship between ideas, or that indicate a degree of uncertainty or speculation."
-}

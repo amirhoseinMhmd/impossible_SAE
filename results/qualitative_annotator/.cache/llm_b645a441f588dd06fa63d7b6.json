@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate a contrast, alternative, or secondary option, often introducing a different perspective or exception to a previous statement. The peak-activation tokens, such as \"other\", \"then\", \"second\", and \"nd\", suggest a pattern of highlighting differences or subsequent items. Category: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the first word of a sentence or a new clause, often being a transition word or a word starting a new thought.\nCategory: positional"
-}

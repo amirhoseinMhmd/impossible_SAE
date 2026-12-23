@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens related to numbers, particularly in the context of sports, such as team numbers, scores, or game statistics. The peak-activation tokens are often numbers or words associated with numerical values. The feature appears to be sensitive to the presence of numbers in a specific context, rather than the grammatical role or position of the token. \nCategory: topical"
-}

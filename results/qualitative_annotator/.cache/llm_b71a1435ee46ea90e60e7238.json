@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects informal or colloquial language, particularly words or phrases that express casual or conversational tone, often with a touch of profanity, sarcasm, or playfulness. The peak-activation tokens are often interjections, exclamations, or emphatic expressions. The feature seems to capture a linguistic pattern related to spoken or informal written language. Category: topical"
-}

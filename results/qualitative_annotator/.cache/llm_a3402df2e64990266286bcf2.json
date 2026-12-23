@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the presence of quotation marks or apostrophes, often accompanied by the word \"it's\". The activation is strongest when these punctuation marks are used to set off a quote or to form a contraction, suggesting that the feature is sensitive to the syntax and structure of quoted speech or informal language. The consistent appearance of \"it's\" in the triggering tokens across various contexts implies that the feature is detecting a specific linguistic pattern or construction."
-}

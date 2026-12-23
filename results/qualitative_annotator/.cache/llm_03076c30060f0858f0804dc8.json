@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are function words, specifically articles (\"the\", \"a\") and conjunctions (\"and\", \"as\"), which are often used to connect phrases or clauses. The activation is strongest when these tokens are used in a linking or introductory capacity, such as preceding a noun phrase or a dependent clause. The feature seems to detect a pattern of tokens that serve to establish relationships between entities or ideas in a sentence."
-}

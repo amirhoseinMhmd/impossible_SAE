@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often numerical values, mathematical expressions, or indicators of a list or sequence, such as \"10\" or \"10^-9\". The activated tokens are frequently preceded or followed by special characters, punctuation, or formatting markers, suggesting a connection to structured or formatted text. The feature seems to detect a specific pattern of token usage that involves numerical or sequential information, often in a context that implies a list, ranking, or measurement."
-}

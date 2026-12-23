@@ -21,11 +21,6 @@ def _init_tokenizer():
 _init_tokenizer()
 
 
-def noshuffle(text: str) -> str:
-    text = text.strip()
-    return text
-
-
 def local_shuffle(text: str, window_size: int = 3, seed: int = None) -> str:
     text = ' ' + text + ' '
 
@@ -70,13 +65,6 @@ def full_shuffle(text: str, seed: int = None) -> str:
 
     # Decode back to text
     return tokenizer.decode(shuffled_tokens)
-
-
-def local_shuffle_batch(texts: List[str]) -> List[tuple]:
-    training_data = []
-    for sentence in tqdm(texts):
-        training_data.append((local_shuffle(sentence), sentence))
-    return training_data
 
 
 def local_shuffle_batch_with_window(texts: List[str], window_size: int) -> List[tuple]:

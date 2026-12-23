@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by non-English characters, particularly those from Asian languages such as Chinese and Japanese, as well as some non-standard or special characters. The activating tokens often involve a mix of scripts, such as Cyrillic, Latin, and logographic characters, and may include symbols or punctuation marks. The feature seems to respond to the presence of these unique or exotic characters within a text, regardless of the surrounding context or meaning."
-}

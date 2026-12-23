@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to separate clauses or phrases, typically following a comma or at the start of a new clause, and are often conjunctions or prepositions. The peak-activation tokens are usually words that connect ideas or introduce new information. The feature seems to be sensitive to the grammatical role of the token, particularly when it is used to link two clauses or phrases. Category: syntactic"
-}

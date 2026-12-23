@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that appear to be related to numbers, particularly in the context of sports, such as team numbers, scores, or game statistics. The peak-activation tokens are often numbers or words associated with numbers, like \"6\" or \"6<<->>2\". The feature may be capturing a pattern related to the way numbers are used in sports reporting or commentary. Category: topical"
-}

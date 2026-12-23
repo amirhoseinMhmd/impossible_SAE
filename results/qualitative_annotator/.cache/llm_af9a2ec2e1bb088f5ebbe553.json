@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects determiners, particularly the definite article \"the\" and demonstratives like \"this\", often preceding nouns or noun phrases.\nCategory: syntactic"
-}

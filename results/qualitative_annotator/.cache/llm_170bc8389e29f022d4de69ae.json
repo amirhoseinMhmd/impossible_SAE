@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects commas used after discourse markers or transition words, often at the start of a sentence or clause.\nCategory: punctuation"
-}

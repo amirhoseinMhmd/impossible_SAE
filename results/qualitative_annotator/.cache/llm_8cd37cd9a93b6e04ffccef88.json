@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by the presence of a comma (<<,>>) often used in dialogue or to separate clauses, indicating a pause or a shift in thought. The activation is strongest when the comma is used in informal, conversational language, such as in quotes or dialogue tags. The feature seems to detect a pattern of punctuation that signals a break or a transition in the text, often accompanied by emphatic or emotional language."
-}

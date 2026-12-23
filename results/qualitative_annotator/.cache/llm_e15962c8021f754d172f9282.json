@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that introduce or indicate a quote, a redirection, or a transition in the text, often marked by words or symbols such as \"intoned\", \"with\", \"to\", \"find\", or punctuation like parentheses or commas. The activated tokens frequently precede or follow quoted speech, code snippets, or explanatory asides, suggesting a role in signaling shifts in context or voice. The feature seems to detect a pattern of tokens that facilitate the introduction of external or secondary information within a primary text."
-}

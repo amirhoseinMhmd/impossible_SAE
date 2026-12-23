@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects a linguistic pattern related to the use of sentence-final punctuation, particularly periods, which often indicate the end of a sentence or a statement, and are sometimes followed by a phrase or sentence that starts with a capitalized word or a proper noun. The peak-activation tokens are often periods that precede a new sentence or a signature. The feature seems to be sensitive to the boundary between sentences or utterances. Category: punctuation"
-}

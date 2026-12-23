@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects quotation marks or similar punctuation used to set off text, often indicating dialogue, titles, or special terms. The peak-activation tokens are typically symbols or marks used to denote quoted or special text. Category: punctuation"
-}

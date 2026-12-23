@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a comma (,) used to separate clauses or items in a list, often indicating a pause or a shift in the sentence. The peak-activation token is usually a comma surrounded by content-rich words or phrases. The feature seems to fire on commas that connect two independent clauses or introduce a non-essential phrase. Category: punctuation"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the linguistic pattern of definite articles (\"the\", \"this\") and similar function words, often in the context of noun phrases or sentences where these words play a crucial role in specifying or referencing entities. The feature appears to fire on tokens that serve as determiners or specifiers, helping to identify or quantify the nouns they precede. Category: syntactic"
-}

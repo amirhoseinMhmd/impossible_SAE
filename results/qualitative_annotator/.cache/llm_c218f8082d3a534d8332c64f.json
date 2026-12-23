@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate temporal or spatial relationships, such as prepositions or words that denote proximity, including phrases that imply a sense of location or timing. The peak-activation tokens often appear in phrases that describe something being \"out\" or \"around\" something else, or at a specific time. Category: lexical-semantic"
-}

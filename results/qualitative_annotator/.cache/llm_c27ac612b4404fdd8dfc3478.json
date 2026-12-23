@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words or phrases that indicate a contrast, replacement, or alternative, often introducing a new idea or perspective, and typically involve prepositions or conjunctions that signal a shift or comparison. The peak-activation tokens are often prepositions or words that introduce a new clause or phrase. The feature appears to capture a linguistic pattern related to clause structure and relationships between ideas. Category: syntactic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are articles or determiners, such as \"this\", \"the\", and \"single\", which are often used to specify or modify nouns in a sentence. The feature is activated by a variety of tokens that serve this grammatical function, regardless of their position in the sentence. The common thread among the activating tokens is their role in identifying or quantifying nouns. The feature appears to be sensitive to the grammatical function of the tokens rather than their meaning or position. \nCategory: syntactic"
-}

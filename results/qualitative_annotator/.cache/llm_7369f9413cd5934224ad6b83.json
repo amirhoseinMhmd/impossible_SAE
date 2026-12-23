@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate a continuation or a lack of change in a situation, such as \"still\", \"they\", and \"those\", which are often used to connect ideas or provide additional information. The peak-activation tokens are often function words that play a role in linking clauses or phrases. The feature appears to be sensitive to words that have a grammatical function, particularly in relation to tense, aspect, or pronoun reference. \nCategory: syntactic"
-}

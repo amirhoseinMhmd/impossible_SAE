@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are often used to initiate or introduce a new idea, clause, or sentence, such as \"Someone\", \"Put\", \"Here\", \"Now\", and \"New\", which are typically used to start a sentence or a new thought. The feature seems to fire on tokens that have a specific grammatical role, often as the first word in a sentence or clause. The words that activate this feature are often used to introduce a new concept or to transition to a new idea. Category: syntactic"
-}

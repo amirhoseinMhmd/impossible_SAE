@@ -1,4 +1,0 @@
-{
-  "model": "qwen/qwen3-next-80b-a3b-instruct",
-  "content": "The feature activates on tokens that follow abrupt, fragmented, or oddly punctuated transitions—often after incomplete phrases, unusual formatting, or non-standard syntax. These tokens frequently introduce a new clause, entity, or data point in a way that feels disconnected from the prior context, as if the text is stitching together disjointed fragments."
-}

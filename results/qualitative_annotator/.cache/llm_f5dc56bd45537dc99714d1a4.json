@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects a wide range of English words, often common verbs or pronouns, that appear to be part of normal sentence structure, with no clear semantic thread.\nCategory: syntactic"
-}

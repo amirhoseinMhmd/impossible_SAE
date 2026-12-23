@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a colon (:), as all peak-activation tokens are immediately followed by a colon, indicating that the feature fires on this specific punctuation character. The feature is activated by a variety of words and phrases, but the common thread is the presence of a colon. The colon is used in different contexts, such as introducing a quote, a list, or an explanation. Category: punctuation"
-}

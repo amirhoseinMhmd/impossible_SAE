@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are often nouns, particularly those related to concepts, objects, or entities, and tends to activate on tokens that are part of a larger noun phrase or proper noun. The peak-activation tokens are often words that could be part of various topical domains, but there isn't a clear grammatical or positional pattern. Category: topical"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are related to command-line options or flags, often preceded by a hyphen, in the context of programming or software development. The peak-activation tokens are mostly command-line flags or options, such as -w, -d, -o, and -L. Category: topical"
-}

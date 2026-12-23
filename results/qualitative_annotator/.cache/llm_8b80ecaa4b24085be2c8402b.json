@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often prepositions or words indicating a relationship between entities, such as \"of\", \"in\", \"to\", or \"with\", which are used to connect concepts or ideas in a sentence. The activated tokens are typically used to indicate a sense of belonging, location, or direction, and are often found in phrases that describe complex relationships or interactions. The feature seems to detect a specific type of syntactic or semantic connection between words or phrases, rather than a specific meaning or concept."
-}

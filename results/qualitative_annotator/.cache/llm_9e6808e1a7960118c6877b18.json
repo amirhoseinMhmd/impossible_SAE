@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the start of a parenthetical or bracketed expression, often containing abbreviations or URLs, typically following a newline or other separator token.\nCategory: punctuation"
-}

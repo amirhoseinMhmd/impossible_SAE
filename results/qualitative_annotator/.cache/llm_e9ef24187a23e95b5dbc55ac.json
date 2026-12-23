@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects quotation marks or speech, as the peak-activation tokens are often surrounded by quotes or indicate the start of a quote. The feature seems to fire on tokens that precede or follow quoted text, suggesting it is related to dialogue or reported speech. Category: lexical-semantic"
-}

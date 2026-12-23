@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by possessive forms, specifically words ending in \"'s\" that indicate ownership or association. The examples show a consistent pattern of activation when the token marked with double angle brackets is a noun or proper noun followed by \"'s\", suggesting that the feature is sensitive to this grammatical structure. The feature seems to detect instances where a person, organization, or entity is being referenced in a possessive or associative context."
-}

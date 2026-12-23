@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are related to user interactions or calls to action, such as \"Buy\", \"Share\", and \"Get\". These tokens are often found in contexts where a user is being prompted to take a specific action, such as subscribing to a newsletter or purchasing a product. The feature seems to detect a pattern of verbs or phrases that indicate a transactional or interactive element in the text."
-}

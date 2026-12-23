@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used in command-line interfaces, option flags, or technical specifications, typically preceded by a hyphen, and may be related to configuration or parameter settings. The peak-activation tokens are usually part of an option or flag, such as \"-f\", \"-as\", \"-end\", \"-rd\", \"-wn\", \"-w\", and \"-ic\". Category: lexical-semantic"
-}

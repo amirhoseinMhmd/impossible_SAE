@@ -1,4 +1,0 @@
-{
-  "model": "qwen/qwen3-next-80b-a3b-instruct",
-  "content": "The feature activates on the token \"and\" when it appears in a specific syntactic pattern: following a proper noun (often a company or entity name like \"Noah\") and preceding a phrase that begins with \"company the best sources for all your boots-on-the-\", typically cut off mid-phrase. It consistently occurs in contexts where \"and\" connects a subject to a promotional or exaggerated descriptor, often in incomplete or fragmented text."
-}

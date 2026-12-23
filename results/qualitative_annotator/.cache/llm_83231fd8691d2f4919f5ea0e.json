@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often associated with transitions or movements between locations, such as entering or exiting a room, turning a corner, or approaching someone. The peak-activation tokens are typically verbs or prepositions that indicate a change in location or direction. The feature appears to capture a sense of physical movement or transition. Category: syntactic"
-}

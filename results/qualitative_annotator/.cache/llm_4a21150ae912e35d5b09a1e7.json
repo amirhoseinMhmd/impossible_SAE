@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often related to news, politics, and finance, with a focus on phrases that indicate quantities, comparisons, or consequences, such as \"been hit with various cuts\", \"two million during its seven-year insurgency\", and \"significantly in the past decade\". The feature appears to capture a mix of topical and lexical-semantic information. Category: topical"
-}

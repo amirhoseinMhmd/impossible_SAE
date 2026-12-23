@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the end of a title or name, often of a song, TV show, or other media, as indicated by the presence of quotation marks and the peak activation on the final character of the title.\nCategory: punctuation"
-}

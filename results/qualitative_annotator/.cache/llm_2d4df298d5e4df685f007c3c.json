@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often associated with dialogue or interview transcripts, particularly those that indicate a speaker or an interviewee, such as names or titles. The peak-activation tokens are typically names or words that precede a person's statement. Category: topical"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects punctuation characters, specifically symbols or special characters that are often used in text formatting or separation, such as <<.>>, <<:>>, <<\">>, and others.\nCategory: punctuation"
-}

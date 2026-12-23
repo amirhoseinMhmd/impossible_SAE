@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often related to quantities, numbers, or measurements, as indicated by the presence of words like \"1000\", \"5K+\", \"40 pages\", and \"over\". The feature is activated by words that provide a sense of scale or amount. Category: lexical-semantic"
-}

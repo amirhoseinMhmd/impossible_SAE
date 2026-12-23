@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that indicate a shift or conclusion in thought, often marked by phrases that introduce a final point, a change in perspective, or a decisive statement. The activating tokens frequently follow a statement or clause and precede a phrase that drives home a point, provides a conclusion, or introduces a contrasting idea. The pattern suggests that the feature is sensitive to linguistic structures that signal the culmination or turning point of an argument, thought, or narrative."
-}

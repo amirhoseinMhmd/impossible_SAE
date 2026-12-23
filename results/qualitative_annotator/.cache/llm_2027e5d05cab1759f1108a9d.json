@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to be triggered by tokens that are often followed by a colon (:) and are typically part of a title, headline, or introductory phrase. The tokens that activate this feature seem to be transitional or introductory in nature, often preceding a proper noun, a name, or a descriptive phrase. The pattern suggests that the feature is sensitive to tokens that signal a shift or introduction to a new topic, entity, or concept."
-}

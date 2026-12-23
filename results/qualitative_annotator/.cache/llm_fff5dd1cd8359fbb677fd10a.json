@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the token \"and\" or \"as\" when it appears after a special token <|endoftext|> or other non-standard characters, often followed by an article (\"a\" or \"the\"). \nCategory: artifact"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words and phrases related to quantity expressions, such as \"more than\", \"at least\", and \"up to\", which indicate approximate quantities or amounts. The peak-activation tokens are often prepositions or conjunctions that introduce these quantity expressions. The feature appears to capture a semantic pattern related to numerical quantities and comparisons. Category: lexical-semantic"
-}

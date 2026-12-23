@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects nouns or noun-like words that represent abstract concepts, objects, or processes, often appearing in various contexts. The words are not limited to a specific domain but share a common property of being significant or notable entities. \nCategory: lexical-semantic"
-}

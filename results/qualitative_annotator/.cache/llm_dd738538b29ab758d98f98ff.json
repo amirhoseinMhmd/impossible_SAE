@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects phrases that indicate approximate quantities or comparisons, such as \"more than\", \"at least\", and \"up to\", often followed by a numerical value.\nCategory: lexical-semantic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often associated with quantities, numbers, or measurements, such as \"1000\", \"5K+\", \"40 pages\", and \"where\", which may indicate a specific amount or extent. The peak-activation tokens are often numerical values or words that provide a sense of scale or magnitude. Category: lexical-semantic"
-}

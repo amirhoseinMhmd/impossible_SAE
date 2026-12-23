@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects tokens that are often used to introduce or follow a clause or phrase that provides additional information, such as a reason, explanation, or consequence, and are typically found in positions where they connect ideas or provide transitions between clauses. The peak-activation tokens are often function words or phrases that serve to link or introduce ideas. The feature appears to be sensitive to the grammatical role of the token, particularly in relation to clause structure. Category: syntactic"
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that are often used to indicate a return, renewal, or continuation of something, such as \"again\", \"office\", \"again\", \"ident\", and other words that imply a sense of resumption or repetition. The feature is activated by a variety of words that share this semantic property. Category: lexical-semantic"
-}

@@ -1,7 +1,6 @@
 import argparse
 import os
 import random
-from typing import List
 
 from transformers import GPT2Tokenizer
 from tqdm import tqdm
@@ -21,21 +20,6 @@ def _init_tokenizer():
 _init_tokenizer()
 
 REVERSE_MARKER = '🅁'
-
-
-def noreverse(text: str) -> str:
-    text = text.strip()
-    token_ids = tokenizer.encode(text)
-    tokens = [tokenizer.decode([tid]) for tid in token_ids]
-
-    if len(tokens) == 0:
-        return text
-
-    # Insert 🅁 at a random position
-    insert_pos = random.randint(1, len(tokens))
-    tokens.insert(insert_pos, ' ' + REVERSE_MARKER)
-
-    return ''.join(tokens)
 
 
 def partial_reverse(text: str) -> str:
@@ -84,30 +68,6 @@ def partial_reverse_joined(text: str) -> str:
     # neighbouring punctuation and the pooling mask (keep_mask.py) still matches it
     return ''.join(before) + ' ' + REVERSE_MARKER + ''.join(after_reversed)
 
-
-def full_reverse(text: str) -> str:
-    text = text.strip()
-    token_ids = tokenizer.encode(text)
-    tokens = [tokenizer.decode([tid]) for tid in token_ids]
-
-    if len(tokens) == 0:
-        return text
-
-    # Insert 🅁 at a random position
-    insert_pos = random.randint(0, len(tokens))
-    tokens.insert(insert_pos, ' ' + REVERSE_MARKER)
-
-    # Reverse all tokens
-    tokens_reversed = tokens[::-1]
-
-    return ' '.join(tokens_reversed).replace('  ', ' ')
-
-
-def partial_reverse_batch(texts: List[str]) -> List[tuple]:
-    training_data = []
-    for sentence in tqdm(texts):
-        training_data.append((partial_reverse(sentence), sentence))
-    return training_data
 
 def pre_process(input_file, training_data_path):
     training_data = []

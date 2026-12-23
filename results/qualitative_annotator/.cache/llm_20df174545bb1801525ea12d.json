@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-4-maverick-17b-128e-instruct",
-  "content": "Description: This feature detects the presence of certain punctuation characters, specifically the less-than and greater-than symbols used together, often surrounding a word or character.\nCategory: punctuation"
-}

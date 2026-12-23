@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects the presence of a period (.) followed by a quotation or a sentence, often indicating the end of a thought or a statement, and the start of a new one, which is typically followed by a phrase or sentence that begins with a capitalized word or a proper noun. The feature seems to be activated by the period at the end of a sentence. Category: punctuation"
-}

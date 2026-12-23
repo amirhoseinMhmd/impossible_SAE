@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "This feature appears to detect tokens that introduce or emphasize degree, extent, or comparison, such as \"very\", \"provide\", \"have\", \"received\", and \"ranging\". The triggering tokens often seem to modify or intensify the meaning of adjacent words or phrases, indicating a sense of magnitude, scope, or relation. The feature is activated by a variety of tokens that serve to amplify, contrast, or connect ideas, suggesting a focus on the ways in which language conveys nuanced relationships and degrees of meaning."
-}

@@ -1,4 +1,0 @@
-{
-  "model": "meta/llama-3.3-70b-instruct",
-  "content": "Description: This feature detects words that indicate a high or maximum value, such as \"High\" or \"Where\", which often appear in contexts related to measurements, locations, or questions. The feature is activated by tokens that seem to represent peaks or extremes, like temperatures or scores. Category: lexical-semantic"
-}
