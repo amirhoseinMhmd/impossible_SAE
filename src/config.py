@@ -1,4 +1,11 @@
 import os
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:
+    pass   # settings can also be exported in the shell
 
 N_SAMPLES  = 999
 BATCH_SIZE = 4
@@ -23,16 +30,33 @@ DATASETS = {
     "bnc_spoken": "data/1k_bnc_spoken.test",
 }
 PERTURBATIONS = ["partialReverse", "localShuffle", "wordHop", "fullShuffle"]
+# Names of the recovery models. Their location is set in .env (see recovery_model below).
 MODELS = {
-    ("gutenberg",  "partialReverse"): "the-amirhosein/gutenberg-partialReverse",
-    ("gutenberg",  "localShuffle"):   "the-amirhosein/gutenberg-localShuffle-w3",
-    ("gutenberg",  "wordHop"):        "the-amirhosein/gutenberg-wordHop",
-    ("gutenberg",  "fullShuffle"):    "amirhoseinMhmD/gutenberg-fullshuffle-s57",
-    ("bnc_spoken", "partialReverse"): "the-amirhosein/bnc_spoken-partialReverse",
-    ("bnc_spoken", "localShuffle"):   "the-amirhosein/bnc_spoken-localShuffle-w3",
-    ("bnc_spoken", "wordHop"):        "the-amirhosein/bnc_spoken-wordHop",
-    ("bnc_spoken", "fullShuffle"):    "amirhoseinMhmD/bnc_spoken-fullShuffle-s57",
+    ("gutenberg",  "partialReverse"): "gutenberg-partialReverse",
+    ("gutenberg",  "localShuffle"):   "gutenberg-localShuffle-w3",
+    ("gutenberg",  "wordHop"):        "gutenberg-wordHop",
+    ("gutenberg",  "fullShuffle"):    "gutenberg-fullshuffle-s57",
+    ("bnc_spoken", "partialReverse"): "bnc_spoken-partialReverse",
+    ("bnc_spoken", "localShuffle"):   "bnc_spoken-localShuffle-w3",
+    ("bnc_spoken", "wordHop"):        "bnc_spoken-wordHop",
+    ("bnc_spoken", "fullShuffle"):    "bnc_spoken-fullShuffle-s57",
 }
+
+
+def recovery_model(dataset, perturbation):
+    """Full model path: <Hugging Face account or local folder>/<name in MODELS>.
+
+    RECOVERY_MODEL_SOURCE sets the account or folder, and RECOVERY_MODEL_SOURCE_FULLSHUFFLE
+    overrides it for fullShuffle.
+    """
+    source = os.environ.get("RECOVERY_MODEL_SOURCE", "")
+    if perturbation == "fullShuffle":
+        source = os.environ.get("RECOVERY_MODEL_SOURCE_FULLSHUFFLE", "") or source
+    if not source:
+        raise SystemExit("RECOVERY_MODEL_SOURCE is not set. Add it to .env (see .env.example).")
+    return f"{source.rstrip('/')}/{MODELS[(dataset, perturbation)]}"
+
+
 RESULTS_BASE = "results"   
 # Per-run subfolder: results/N{n}_{pooling}/
 RESULTS_DIR  = f"{RESULTS_BASE}/N{N_SAMPLES}_{POOLING}"

@@ -17,7 +17,7 @@ sys.path.insert(0, str(_src))
 sys.path.insert(0, str(_root))
 
 from config import (
-    BATCH_SIZE, DATASETS, MODELS, N_SAMPLES, PERTURBATIONS,
+    BATCH_SIZE, DATASETS, N_SAMPLES, PERTURBATIONS, recovery_model,
     POOLING, RESULTS_DIR,
 )
 from utils.shuffle import local_shuffle, full_shuffle
@@ -86,7 +86,7 @@ def _run_surface_condition(dataset_name, perturbation,
     sentences, impossibles = zip(*pairs) if pairs else ([], [])
     sentences, impossibles = list(sentences), list(impossibles)
 
-    model_name = MODELS[(dataset_name, perturbation)]
+    model_name = recovery_model(dataset_name, perturbation)
     tokenizer, model = load_translation_model(model_name)
     recovered = []
     for i in tqdm(range(0, len(impossibles), BATCH_SIZE),

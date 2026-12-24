@@ -93,6 +93,7 @@ Some steps need access to an external service:
 
 | Step | Needs |
 |---|---|
+| Recovery (step 1 below) | `cp .env.example .env`, then fill in `RECOVERY_MODEL_SOURCE` |
 | Gemma-2 observer and cross-lingual analysis | a Hugging Face login with access to `google/gemma-2-2b` and `google/gemma-2-9b` |
 | LLM feature annotation | `cp .env.example .env`, then fill in `NVIDIA_API_KEY` |
 
@@ -279,7 +280,8 @@ definitions are in `codebook.yaml`, and the output goes to `results/qualitative_
 | `fullShuffle` | shuffles all tokens (seed 57) | – |
 
 **Recovery models.** One fine-tuned GPT-2 per dataset and perturbation, downloaded from Hugging Face.
-Their names are in `MODELS` in `src/config.py`.
+Their names are in `MODELS` in `src/config.py`. Set the account (or a local folder with the models) as
+`RECOVERY_MODEL_SOURCE` in `.env`.
 
 **Observers.** GPT-2 small with `gpt2-small-res-jb` SAEs (main), Pythia-70M-deduped, and Gemma-2 with
 Gemma Scope.

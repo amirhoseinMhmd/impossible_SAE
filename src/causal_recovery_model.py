@@ -49,7 +49,7 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from config import RESULTS_DIR, THRESHOLD_VALUE, MODELS, DATASETS, PERTURBATIONS
+from config import RESULTS_DIR, THRESHOLD_VALUE, DATASETS, PERTURBATIONS, recovery_model
 from utils.utils import MARKER_REV, MARKER_HOP_SING, MARKER_HOP_PLUR
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -64,7 +64,7 @@ DECODE = {"none", "clean", "lost", "noise", "both", "oracle", "ctrl_noise_mass",
 # ----------------------------------------------------------------------------- model utils
 def load_recovery(ds, pert):
     from recovery import load_translation_model  # lazy: pulls in HF only when needed
-    return load_translation_model(MODELS[(ds, pert)])
+    return load_translation_model(recovery_model(ds, pert))
 
 
 def load_sae(layer):
