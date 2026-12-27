@@ -22,7 +22,10 @@ Follows text_baselines.py (reviewer points N1/N2). Two questions:
    control for "the observer finds this text unnatural". It tests whether SAE contamination
    correlates with Dep-F1 more strongly than each competitor (Steiger's test for dependent
    correlations, Meng et al. 1992, on Fisher-transformed Spearman rho) and recomputes the
-   partial correlation controlling for all text measures together.
+   partial correlation controlling for all text measures together. The controls (CONTROLS) also
+   include text length and unigram overlap: longer texts can have both higher contamination and
+   lower Dep-F1. Unigram recovery / contamination are undefined for most reorderings (no word is
+   lost), so unigram overlap is the Jaccard similarity of the Original and the output.
 
 Requires results/N999_mean/text_baselines.csv (python src/text_baselines.py).
 Outputs (results/N999_mean/):
@@ -44,6 +47,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from text_baselines import RESULTS, DATASET_CSV, units, perturbed_units, ngrams, rate
 
 SEED = 0
+# text measures without length and unigram overlap, and the full set used in the paper
+BASE_CONTROLS = ["rec_2", "cont_2", "bleu_rec", "chrf", "surprisal"]
+CONTROLS = BASE_CONTROLS + ["J_RO_1", "log_len_orig", "log_len_rec"]
 
 
 def swap_adjacent(words, rng):
@@ -126,6 +132,32 @@ def dep_f1_check() -> pd.DataFrame:
     return out
 
 
+def partial_spearman(g: pd.DataFrame, x: str, y: str, controls: list[str]) -> tuple[float, float]:
+    return spearmanr(rank_residual(g[x], g[controls]), rank_residual(g[y], g[controls]))
+
+
+def add_text_controls(df: pd.DataFrame) -> pd.DataFrame:
+    """chrF, surprisal and log token counts; needs original, recovered and ppl_rec."""
+    df = df.copy()
+    chrf = CHRF()
+    df["chrf"] = [chrf.sentence_score(str(r), [str(o)]).score / 100
+                  for o, r in zip(df.original, df.recovered)]
+    df["surprisal"] = np.log(df.ppl_rec)          # mean token NLL of the output under GPT-2
+    for col, text in [("log_len_orig", df.original), ("log_len_rec", df.recovered)]:
+        df[col] = np.log([max(len(units(t)), 1) for t in text])
+    return df
+
+
+def load_nonexact() -> pd.DataFrame:
+    """Non-exact outputs of the reordering conditions with Dep-F1 and all text controls."""
+    tb = pd.read_csv(RESULTS / "text_baselines.csv")
+    cols = ["sentence_idx", "dataset", "perturbation", "dep_f1_rec", "ppl_rec", "original", "recovered"]
+    ds = (pd.read_csv(DATASET_CSV, usecols=cols)
+            .drop_duplicates(["sentence_idx", "dataset", "perturbation"]))
+    df = tb.merge(ds, on=["sentence_idx", "dataset", "perturbation"])
+    return add_text_controls(df[(df.perturbation != "wordHop") & (df.em_rec < 1)])
+
+
 def steiger(r1: float, r2: float, r12: float, n: int) -> tuple[float, float]:
     """Meng, Rosenthal & Rubin (1992): are corr(x1,y)=r1 and corr(x2,y)=r2 different, given
     corr(x1,x2)=r12? Returns (z, two-sided p)."""
@@ -136,24 +168,13 @@ def steiger(r1: float, r2: float, r12: float, n: int) -> tuple[float, float]:
     return z, 2 * norm.sf(abs(z))
 
 
-def dep_f1_check_v2() -> pd.DataFrame:
-    tb = pd.read_csv(RESULTS / "text_baselines.csv")
-    cols = ["sentence_idx", "dataset", "perturbation", "dep_f1_rec", "ppl_rec", "original", "recovered"]
-    ds = (pd.read_csv(DATASET_CSV, usecols=cols)
-            .drop_duplicates(["sentence_idx", "dataset", "perturbation"]))
-    df = tb.merge(ds, on=["sentence_idx", "dataset", "perturbation"])
-    df = df[(df.perturbation != "wordHop") & (df.em_rec < 1)].copy()
-    chrf = CHRF()
-    df["chrf"] = [chrf.sentence_score(str(r), [str(o)]).score / 100
-                  for o, r in zip(df.original, df.recovered)]
-    df["surprisal"] = np.log(df.ppl_rec)          # mean token NLL of the output under GPT-2
+def dep_f1_table(df: pd.DataFrame) -> pd.DataFrame:
     competitors = ["cont_2", "chrf", "surprisal", "bleu_rec"]
-    controls = ["rec_2", "cont_2", "bleu_rec", "chrf", "surprisal"]
+    controls = CONTROLS
     groups = list(df.groupby(["dataset", "perturbation"])) + [(("pooled", "all"), df)]
     rows = []
     for (d, pt), g in groups:
-        g = g[["contamination_rate", "recovery_rate", "rec_2", "cont_2", "bleu_rec", "chrf",
-               "surprisal", "dep_f1_rec"]].dropna()
+        g = g[["contamination_rate", "recovery_rate", "dep_f1_rec"] + controls].dropna()
         if len(g) < 30:
             continue
         n = len(g)
@@ -167,15 +188,20 @@ def dep_f1_check_v2() -> pd.DataFrame:
             sgn = -1 if c in ("chrf", "bleu_rec") else 1
             z, p = steiger(r_sae, sgn * r_c, sgn * r12, n)
             row.update({f"rho_{c}": r_c, f"steiger_z_{c}": z, f"steiger_p_{c}": p})
-        prho, p = spearmanr(rank_residual(g.contamination_rate, g[controls]),
-                            rank_residual(g.dep_f1_rec, g[controls]))
+        base_rho, base_p = partial_spearman(g, "contamination_rate", "dep_f1_rec", BASE_CONTROLS)
+        prho, p = partial_spearman(g, "contamination_rate", "dep_f1_rec", controls)
         base = sm.OLS(g.dep_f1_rec, sm.add_constant(g[controls])).fit()
         full = sm.OLS(g.dep_f1_rec, sm.add_constant(g[controls + ["contamination_rate", "recovery_rate"]])).fit()
-        row.update({"partial_rho_all": prho, "partial_p_all": p,
+        row.update({"partial_rho_base": base_rho, "partial_p_base": base_p,
+                    "partial_rho_all": prho, "partial_p_all": p,
                     "R2_text_all": base.rsquared, "dR2_sae_all": full.rsquared - base.rsquared})
         rows.append(row)
-    out = pd.DataFrame(rows)
-    out.to_csv(RESULTS / "contamination_validity_v2.csv", index=False, float_format="%.4f")
+    return pd.DataFrame(rows)
+
+
+def dep_f1_check_v2() -> pd.DataFrame:
+    out = dep_f1_table(load_nonexact())
+    out.to_csv(RESULTS / "contamination_validity_v2.csv", index=False, float_format="%.6f")
     return out
 
 

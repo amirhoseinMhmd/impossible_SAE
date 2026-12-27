@@ -47,18 +47,22 @@ def profile(d):
 
 def peaks(d, rng):
     rows = []
+    rng_cos = np.random.default_rng(1)  # separate stream: the SAE intervals do not depend on the cosine rows
     for (m, pair, pool), g in d.groupby(["model", "pair", "pool"]):
-        piv = {c: g.pivot_table(index="k", columns="layer", values=c) for c in ["J_T", "J_Ux"]}
+        piv = {c: g.pivot_table(index="k", columns="layer", values=c) for c in ["J_T", "J_Ux", "cos_T", "cos_Ux"]}
         ks = piv["J_T"].index.to_numpy()
         n_l = MODELS[m]
-        for name, f in [("raw J_T", lambda t, u: t),
-                        ("J_T - J_Ux", lambda t, u: t - u),
-                        ("rescaled", lambda t, u: (t - u) / (1 - u))]:
+        raw, diff, resc = (lambda t, u: t), (lambda t, u: t - u), (lambda t, u: (t - u) / (1 - u))
+        for name, m_, f in [("raw J_T", "J", raw), ("J_T - J_Ux", "J", diff), ("rescaled", "J", resc),
+                            ("cos_T", "cos", raw), ("cos_T - cos_Ux", "cos", diff), ("cos rescaled", "cos", resc)]:
+            if m_ == "cos" and piv["cos_T"].empty:  # raw cosines exist for the mean pool only
+                continue
+            gen = rng_cos if m_ == "cos" else rng
             def peak(sel):
-                t, u = piv["J_T"].loc[sel].mean(), piv["J_Ux"].loc[sel].mean()
+                t, u = piv[f"{m_}_T"].loc[sel].mean(), piv[f"{m_}_Ux"].loc[sel].mean()
                 return int(np.nanargmax(f(t, u).to_numpy()))
             p = peak(ks)
-            bs = [peak(rng.choice(ks, len(ks))) for _ in range(B)]
+            bs = [peak(gen.choice(ks, len(ks))) for _ in range(B)]
             rows.append({"model": m, "pair": pair, "pool": pool, "profile": name, "peak_layer": p,
                          "peak_depth": p / (n_l - 1), "ci_lo": np.percentile(bs, 2.5) / (n_l - 1),
                          "ci_hi": np.percentile(bs, 97.5) / (n_l - 1)})
@@ -132,18 +136,31 @@ def figure_rescaled(s, pool="mean"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
     s = s[s.pool == pool]
     plt.rcParams.update(STYLE)
-    fig, ax = plt.subplots(figsize=(3.55, 2.35))
+    fig, ax = plt.subplots(figsize=(3.55, 2.50))
+    markers = {"en-de": "o", "en-ru": "^", "en-zh": "s"}
     for (m, pair), g in s.groupby(["model", "pair"]):
-        ax.plot(g.depth, g.resc, STYLES[m], color=COLORS[pair], lw=1.5)
+        # Stagger the symbols for the two models where their curves overlap.
+        step = (len(g) - 1) // 5
+        start = step // 2 if STYLES[m] == "-" else step
+        ax.plot(g.depth, g.resc, STYLES[m], color=COLORS[pair], lw=1.4,
+                marker=markers[pair], markevery=(start, step), markersize=4,
+                markeredgecolor="white", markeredgewidth=.4)
     ax.set_xlabel("Relative depth", fontsize=10)
     ax.set_ylabel("Rescaled overlap", fontsize=10)
     ax.tick_params(labelsize=9)
     ax.grid(alpha=0.25)
-    ax.legend(handles=pair_handles(), fontsize=9, ncol=3, loc="lower center",
+    pairs = [Line2D([], [], marker=markers[p], linestyle="none", color=c, label=p)
+             for p, c in COLORS.items()]
+    models = [Line2D([], [], color="0.2", linestyle=style, label=name)
+              for style, name in [("-", "Gemma-2-2B"), ("--", "Gemma-2-9B")]]
+    fig.legend(handles=models, fontsize=9, ncol=2, loc="upper center",
+               handletextpad=.45, columnspacing=1.3, borderaxespad=.1)
+    ax.legend(handles=pairs, fontsize=9, ncol=3, loc="lower center",
               handletextpad=.3, columnspacing=1.1, handlelength=.85, borderaxespad=.15)
-    fig.tight_layout(pad=.45)
+    fig.tight_layout(rect=(0, 0, 1, .91), pad=.45)
     fig.savefig(OUT / "crosslingual_rescaled_only.png", dpi=300)
     fig.savefig(OUT / "crosslingual_rescaled_only.pdf")
     plt.close(fig)

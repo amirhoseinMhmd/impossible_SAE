@@ -6,7 +6,8 @@ attention sink with a very large norm, entered the pooled vector, and the anisot
 residual stream compressed the cosines (99% of cos(O,I) between 0.97 and 1.00). This version
 reads the residuals exactly where the SAE pipeline does:
 
-  - BOS is prepended and excluded, and the perturbation markers are excluded with the same keep
+  - Both pipelines use GPT-2's 1,024 positions, including BOS. BOS is prepended and excluded,
+    and the perturbation markers are excluded with the same keep
     mask (keep_mask.py), so the pooled positions are identical to the SAE pipeline's;
   - the observer reads the joined PartialReverse text (RESULTS_DIR=results/N999_mean_joined);
   - besides the raw cosine we report two similarity measures that remove the shared direction:
@@ -24,7 +25,6 @@ Outputs ($RESULTS_DIR):
     raw_baseline_v2_summary.csv  within- and across-condition Spearman correlations with BLEU
 """
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -40,13 +40,14 @@ from keep_mask import build_keep_mask
 RESULTS = Path(os.environ.get("RESULTS_DIR", "results/N999_mean_joined"))
 SAMPLE = 250
 N_LAYERS = 12
-MAXLEN = 128
+MAXLEN = 1024
 B = 2000
 PERT_ORDER = ["wordHop", "partialReverse", "localShuffle", "fullShuffle"]
 
 tok = GPT2TokenizerFast.from_pretrained("gpt2")
 dev = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
 model = GPT2Model.from_pretrained("gpt2").to(dev).eval()
+assert model.config.n_positions == MAXLEN
 
 
 @torch.no_grad()
@@ -54,8 +55,8 @@ def pooled(text: str) -> np.ndarray:
     """(12, 768) mean-pooled resid_pre over the positions the SAE pipeline keeps."""
     ids = [tok.bos_token_id] + tok.encode(str(text))[:MAXLEN - 1]
     keep = build_keep_mask(ids)
-    if keep.sum() == 0:
-        keep[1:] = True
+    if not keep.any():
+        raise ValueError("No positions remain after masking BOS and perturbation markers")
     hs = model(torch.tensor([ids], device=dev), output_hidden_states=True).hidden_states
     k = keep.to(dev)
     return torch.stack([hs[L][0][k].mean(0) for L in range(N_LAYERS)]).float().cpu().numpy()
@@ -71,14 +72,18 @@ def main():
     df = pd.read_csv(RESULTS / "surface.csv")
     df["sentence_idx"] = np.arange(len(df))                   # = dataset.csv sentence_idx
     df["is_passthrough"] = df.impossible.astype(str).str.strip() == df.original.astype(str).str.strip()
-    df = (df.groupby(["dataset", "perturbation"], group_keys=False)
-            .apply(lambda g: g.sample(min(SAMPLE, len(g)), random_state=0)))
+    df = pd.concat([g.sample(min(SAMPLE, len(g)), random_state=0)
+                    for _, g in df.groupby(["dataset", "perturbation"])])
     df = df[~((df.perturbation == "wordHop") & df.is_passthrough)].copy()
     print(f"{len(df)} sentences on {dev}", flush=True)
 
     vecs = {c: np.zeros((len(df), N_LAYERS, 768), dtype=np.float32) for c in "OIR"}
-    for k, (o, i, r) in enumerate(zip(df.original, df.impossible, df.recovered)):
-        vecs["O"][k], vecs["I"][k], vecs["R"][k] = pooled(o), pooled(i), pooled(r if isinstance(r, str) and r.strip() else ".")
+    cache = {}
+    for k, texts in enumerate(zip(df.original, df.impossible, df.recovered)):
+        for col, text in zip("OIR", texts):
+            if text not in cache:
+                cache[text] = pooled(text)
+            vecs[col][k] = cache[text]
         if k % 250 == 0:
             print(k, flush=True)
 
@@ -104,7 +109,11 @@ def main():
 def summarize(out: pd.DataFrame) -> None:
     # layer-averaged per sentence, joined with the layer-averaged SAE overlap J(O,R)
     sent = out.groupby(["dataset", "perturbation", "sentence_idx"]).mean(numeric_only=True).reset_index()
-    ds = pd.read_csv(RESULTS / "dataset.csv", usecols=["sentence_idx", "J_orig_rec"])
+    ds = pd.read_csv(RESULTS / "dataset.csv", usecols=["sentence_idx", "J_orig_rec", "em_rec"])
+    # Identical texts have cosine 1. Floating-point variation around 1 otherwise
+    # breaks Spearman ties arbitrarily, particularly in high-exact-match conditions.
+    exact = ds.loc[ds.em_rec.eq(1), "sentence_idx"].unique()
+    sent.loc[sent.sentence_idx.isin(exact), ["cos_OR", "cosc_OR", "cosz_OR"]] = 1.0
     sent = sent.merge(ds.groupby("sentence_idx").J_orig_rec.mean().rename("J_OR").reset_index(),
                       on="sentence_idx", how="left")
 
@@ -136,7 +145,7 @@ def summarize(out: pd.DataFrame) -> None:
         row[f"rho_{m}_bleu"] = spearmanr(cm[m], cm.bleu_rec)[0]
     summ.append(row)
     summ = pd.DataFrame(summ)
-    summ.to_csv(RESULTS / "raw_baseline_v2_summary.csv", index=False, float_format="%.3f")
+    summ.to_csv(RESULTS / "raw_baseline_v2_summary.csv", index=False)
     pd.set_option("display.width", 200)
     print(summ.round(2).to_string(index=False))
 

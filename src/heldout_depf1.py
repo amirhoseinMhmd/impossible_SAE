@@ -7,6 +7,7 @@ of Dep-F1 on unseen sentences. Within each reordering condition, on the same out
 dep_f1_check_v2, we fit two linear models with identical repeated K-fold splits:
 
   baseline      Dep-F1 ~ bigram recovery + bigram contamination + BLEU + chrF + surprisal
+                + unigram overlap + log length of the Original and of the output
   + SAE cont.   baseline + SAE contamination rate
   + shuffled    baseline + SAE contamination rate permuted across sentences (null control:
                 a useless extra predictor should not help on held-out data)
@@ -24,30 +25,15 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sacrebleu.metrics import CHRF
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import RepeatedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from text_baselines import RESULTS, DATASET_CSV
+from contamination_validity import CONTROLS as TEXT, load_nonexact
+from text_baselines import RESULTS
 
 SEED = 0
-K, REPEATS, BOOT = 10, 5, 2000
-TEXT = ["rec_2", "cont_2", "bleu_rec", "chrf", "surprisal"]
-
-
-def load() -> pd.DataFrame:
-    tb = pd.read_csv(RESULTS / "text_baselines.csv")
-    cols = ["sentence_idx", "dataset", "perturbation", "dep_f1_rec", "ppl_rec", "original", "recovered"]
-    ds = (pd.read_csv(DATASET_CSV, usecols=cols)
-            .drop_duplicates(["sentence_idx", "dataset", "perturbation"]))
-    df = tb.merge(ds, on=["sentence_idx", "dataset", "perturbation"])
-    df = df[(df.perturbation != "wordHop") & (df.em_rec < 1)].copy()
-    chrf = CHRF()
-    df["chrf"] = [chrf.sentence_score(str(r), [str(o)]).score / 100
-                  for o, r in zip(df.original, df.recovered)]
-    df["surprisal"] = np.log(df.ppl_rec)
-    return df
+K, REPEATS, BOOT = 10, 5, 10000
 
 
 def cv_predictions(X: np.ndarray, y: np.ndarray, splits) -> np.ndarray:
@@ -64,7 +50,7 @@ def r2(y, p):
 
 def main():
     rng = np.random.default_rng(SEED)
-    df = load()
+    df = load_nonexact()
     rows = []
     for (d, pt), g in df.groupby(["dataset", "perturbation"]):
         g = g[TEXT + ["contamination_rate", "dep_f1_rec"]].dropna().reset_index(drop=True)

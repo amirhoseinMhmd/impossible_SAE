@@ -10,7 +10,8 @@ For each core claim of the paper, the same quantity for the second observer:
   tokens     PartialReverse read as space-separated vs joined text (check 4)
   raw        within-condition rho with BLEU of J(O,R) and of raw / centered / standardized residual
              cosine pooled over the same positions (check 2)
-  depf1      partial correlation of contamination with Dep-F1 after the five text measures
+  depf1      partial correlation of contamination with Dep-F1 after the text measures, length and
+             unigram overlap (CONTROLS in contamination_validity.py)
 
 Run from the repository root:
     RESULTS_DIR=results/N999_mean_joined python src/gemma_summary.py
@@ -32,8 +33,12 @@ KEYS = ["dataset", "perturbation"]
 
 def load():
     g = pd.read_csv(RESULTS / "gemma_observer.csv")
-    ds = (pd.read_csv(RESULTS / "dataset.csv", usecols=["sentence_idx", "is_passthrough", "bleu_rec"])
+    ds = (pd.read_csv(RESULTS / "dataset.csv", usecols=["sentence_idx", "is_passthrough", "bleu_rec", "em_rec"])
             .drop_duplicates("sentence_idx"))
+    # Preserve exact-match ties in Spearman correlations, as for GPT-2.
+    exact = ds.loc[ds.em_rec.eq(1), "sentence_idx"]
+    g.loc[g.sentence_idx.isin(exact), ["raw_OR", "rawc_OR", "rawz_OR"]] = 1.0
+    ds = ds.drop(columns="em_rec")
     g = g.merge(ds, on="sentence_idx", how="left")
     return g[~((g.perturbation == "wordHop") & (g.is_passthrough == 1))]
 
@@ -46,7 +51,7 @@ def rates_table(sent):
 
 
 def ranking(sent):
-    tb = pd.read_csv(RESULTS / "text_baselines.csv")[KEYS + ["sentence_idx", "rec_2", "cont_2", "bleu_rec"]]
+    tb = pd.read_csv(RESULTS / "text_baselines.csv")[KEYS + ["sentence_idx", "rec_2", "cont_2", "J_RO_1", "bleu_rec"]]
     m = sent.drop(columns=["bleu_rec"]).merge(tb, on=KEYS + ["sentence_idx"])
     cm = m.groupby(KEYS)[["rec_R", "cont_R", "rec_2", "cont_2", "bleu_rec"]].mean()
     rows = [{"level": "across conditions (means)", "condition": "all", "pair": f"{a}~{b}",
@@ -103,21 +108,16 @@ def raw(sent, B=1000):
 
 
 def depf1(m):
-    from contamination_validity import rank_residual
-    from sacrebleu.metrics import CHRF
+    from contamination_validity import CONTROLS, add_text_controls, partial_spearman
     ds = (pd.read_csv(RESULTS / "dataset.csv", usecols=["sentence_idx", "dep_f1_rec", "ppl_rec", "em_rec",
                                                          "original", "recovered"])
             .drop_duplicates("sentence_idx"))
     m = m.merge(ds, on="sentence_idx")
-    m = m[(m.perturbation != "wordHop") & (m.em_rec < 1)].copy()
-    chrf = CHRF()
-    m["chrf"] = [chrf.sentence_score(str(r), [str(o)]).score / 100 for o, r in zip(m.original, m.recovered)]
-    m["surprisal"] = np.log(m.ppl_rec)
-    ctrl = ["rec_2", "cont_2", "bleu_rec", "chrf", "surprisal"]
+    m = add_text_controls(m[(m.perturbation != "wordHop") & (m.em_rec < 1)])
     rows = []
     for (d, p), s in m.groupby(KEYS):
-        s = s[ctrl + ["cont_R", "dep_f1_rec"]].dropna()
-        pr, pv = spearmanr(rank_residual(s.cont_R, s[ctrl]), rank_residual(s.dep_f1_rec, s[ctrl]))
+        s = s[CONTROLS + ["cont_R", "dep_f1_rec"]].dropna()
+        pr, pv = partial_spearman(s, "cont_R", "dep_f1_rec", CONTROLS)
         rows.append({"dataset": d, "perturbation": p, "n": len(s),
                      "rho_cont_dep": spearmanr(s.cont_R, s.dep_f1_rec)[0], "partial_rho": pr, "p": pv})
     return pd.DataFrame(rows)
@@ -142,7 +142,7 @@ def main():
     rt = rates_table(sent); rt.to_csv(RESULTS / "gemma_summary_rates.csv", index=False, float_format="%.3f")
     rk, m = ranking(sent); rk.to_csv(RESULTS / "gemma_summary_ranking.csv", index=False, float_format="%.3f")
     lay, order = depth(g); lay.to_csv(RESULTS / "gemma_summary_depth.csv", index=False, float_format="%.3f")
-    rw = raw(sent); rw.to_csv(RESULTS / "gemma_summary_raw.csv", index=False, float_format="%.3f")
+    rw = raw(sent); rw.to_csv(RESULTS / "gemma_summary_raw.csv", index=False)
     dp = depf1(m); dp.to_csv(RESULTS / "gemma_summary_depf1.csv", index=False, float_format="%.3f")
 
     print("== rates (means, layer-averaged) ==\n", rt.round(2).to_string(index=False))
